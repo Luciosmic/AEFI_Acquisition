@@ -225,7 +225,7 @@ def wire_dashboard(
     logger.debug("Inertial probe panel wired")
 
     # Two docks, two contexts: "Configuration du banc" holds the component catalog and its
-    # mountings (test_bench_configuration); "Calibration" holds the calibrations and the
+    # mountings (test_bench_configuration); "Calibration et caractérisation" holds the calibrations and the
     # characterization measurements (test_bench_calibration), whose values prefill the catalog forms.
     bench_configuration_panel = dashboard.panels["bench_configuration"]
     calibration_panel = dashboard.panels["calibration"]
