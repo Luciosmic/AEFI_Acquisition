@@ -31,7 +31,7 @@ Tout le banc est branché en USB.
 | 1-5 | 1589:a101 | Performax USB | `arcus_performax_4ex` |
 | 1-10 | 0957:1798 | USB Test and Measurement Device (IVI) | `oscilloscope_dsox2014` |
 | 6-1 | 0403:6015 | USB Serial Converter (COM5) | `lsm9ds1` d'après sa config |
-| 6-4 | 0403:6001 | USB Serial Converter (COM10) | à identifier |
+| 6-4 | 0403:6001 | USB Serial Converter (COM10) | `micro_controller` (ADS131A04, AD9106), d'après le port par défaut du code |
 
 La config de la sonde de champ électrique vise COM8, absent au moment du relevé. Les ports de l'ADS131A04, du microcontrôleur et du LIDAR ESP32 restent à relever.
 
