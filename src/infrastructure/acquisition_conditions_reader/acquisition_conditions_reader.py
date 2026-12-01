@@ -19,6 +19,7 @@ from application.shared.acquisition_parameters.acquisition_conditions_dtos impor
     HostLinkDTO,
     MotorsSettingsDTO,
     MountedComponentDTO,
+    QuadratureSignCorrectionDTO,
     SensorDeploymentDTO,
     SignalGenerationSettingsDTO,
     SynchronousDetectionStateDTO,
@@ -28,6 +29,9 @@ from application.shared.acquisition_parameters.i_acquisition_conditions_port imp
 )
 from application.test_bench_calibration.motion_control_service.ports.i_motion_port import IMotionPort
 from application.test_bench_calibration.sensor_calibration_service.dtos.sensor_calibration_dto import ActiveSensorRotationDTO
+from application.test_bench_configuration.quadrature_sign_correction_handler.dtos.quadrature_sign_correction_status_dto import (
+    QuadratureSignCorrectionStatusDTO,
+)
 from domain.test_bench_configuration.bench_configuration import BenchConfiguration
 from domain.test_bench_configuration.physical_bench_limits.physical_bench_limits import X_TRAVEL_INCREMENTS, Y_TRAVEL_INCREMENTS
 from domain.test_bench_configuration.repositories.i_hardware_component_repository import IHardwareComponentRepository
@@ -61,6 +65,7 @@ class AcquisitionConditionsReader(IAcquisitionConditionsPort):
         motion_port: IMotionPort,
         hardware_backends: Mapping[str, str],
         applied_microns_per_pulse: Callable[[], Optional[float]],
+        quadrature_sign_correction: Callable[[], QuadratureSignCorrectionStatusDTO],
     ) -> None:
         self._snapshot_reader = snapshot_reader
         self._hardware_components = hardware_component_repository
@@ -73,6 +78,7 @@ class AcquisitionConditionsReader(IAcquisitionConditionsPort):
         self._motion = motion_port
         self._hardware_backends = dict(hardware_backends)
         self._applied_microns_per_pulse = applied_microns_per_pulse
+        self._quadrature_sign_correction = quadrature_sign_correction
 
     # -- IAcquisitionConditionsPort ----------------------------------------------------
 
@@ -89,6 +95,9 @@ class AcquisitionConditionsReader(IAcquisitionConditionsPort):
             synchronous_detection=self._read(
                 "synchronous_detection", unknown,
                 lambda: SynchronousDetectionStateDTO(compensation_enabled=bool(self._compensation_enabled())),
+            ),
+            quadrature_sign_correction=self._read(
+                "quadrature_sign_correction", unknown, self._applied_quadrature_sign_correction
             ),
             sensor_deployment=self._read("sensor_deployment", unknown, self._sensor_deployment),
             motors=self._read("motors", unknown, self._motors_settings),
@@ -124,6 +133,16 @@ class AcquisitionConditionsReader(IAcquisitionConditionsPort):
         if microns_per_pulse is None:
             raise ValueError("aucune transmission mécanique appliquée au mouvement")
         return _motors_settings(microns_per_pulse)
+
+    def _applied_quadrature_sign_correction(self) -> QuadratureSignCorrectionDTO:
+        """The factor APPLIED at the ADC reading (QuadratureSignCorrectionHandler), not the catalog
+        value: the catalog may hold a sign not applied yet (change deferred during a scan)."""
+        status = self._quadrature_sign_correction()
+        return QuadratureSignCorrectionDTO(
+            applied_factor=int(status.applied_factor),
+            declared_sign=status.declared_sign,
+            conditioning_board_name=status.conditioning_board_name,
+        )
 
     @staticmethod
     def _read(field: str, unknown: Dict[str, str], read: Callable[[], Any]) -> Any:

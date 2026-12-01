@@ -31,6 +31,10 @@ produit `resolve_config` : deux lectures différentes d'une même config).
     politique (`link_dds1_dds2`, quadrature, lien de gain DDS3/DDS4) depuis
     `hardware_settings.ad9106` ;
   - détection synchrone : compensation active ou non ;
+  - signe de la quadrature : le facteur appliqué à la lecture de l'ADC et le
+    signe déclaré par la carte de conditionnement montée, lus chez
+    `QuadratureSignCorrectionHandler` (la valeur appliquée, pas celle du
+    catalogue, qui peut attendre la fin d'un scan) ;
   - montage du capteur (identifiant, date) et rotation active, avec
     l'identifiant de l'entrée de calibration appliquée retrouvé dans le
     registre ;

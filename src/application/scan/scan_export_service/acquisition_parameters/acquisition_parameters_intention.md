@@ -1,6 +1,6 @@
 # acquisition_parameters — Intention
 
-> Référence du schéma `acquisition-parameters.json` (version 1.7), écrit à côté de
+> Référence du schéma `acquisition-parameters.json` (version 1.8), écrit à côté de
 > chaque export (scan pas-à-pas, scan en vol, série temporelle). Ce fichier est le contrat :
 > les scripts d'analyse le lisent, les tests garde-fous l'appliquent.
 
@@ -188,7 +188,8 @@ exports entre eux (toutes les acquisitions faites avec telle calibration).
                                                       "link_dds1_dds2": true, "enforce_dds3_dds4_quadrature": true, … } },
     "adc":                            { …, "settings": { "oversampling_ratio", "clkin_divider", "iclk_divider",
                                                          "reference_voltage", "reference_source", "high_resolution",
-                                                         "negative_charge_pump", "channels": { "1".."8": { "gain", "enabled" } } } },
+                                                         "negative_charge_pump", "channels": { "1".."8": { "gain", "enabled" } } },
+                                        "quadrature_sign_correction": { "applied_factor", "declared_sign", "conditioning_board", … } },  // 1.8
     "microcontroller":                { …, "settings": { "n_avg": { "value": 127, "unit": "{sample}" } } },
     "motors":                         { …, "settings": { "step_size": { "value": 21.8, "unit": "um/{step}" }, …,
                                                          "speed_mode": "fast" } },
@@ -347,112 +348,4 @@ exports :
   `averaging_per_position` échantillons. Les fichiers 1.0 à 1.4 gardent le champ : ne pas le lire comme une mesure.
 - **Fichiers allégés (1.6)** : `<…>_events.jsonl` n'est plus écrit (trop lourd pour ce qu'on en lisait). Le journal et le flux de l'accéléromètre, rarement lus, sont écrits en clair pendant le scan puis remplacés à son arrêt par une archive `.xz` chacun : `<…>_logs.log.xz` et `<…>_accelerometer.csv.xz`. `data.files` les liste sous leur nom d'archive, avec la taille et l'empreinte de l'archive, et les formats `text (xz)` et `CSV (xz)`. `data.columns[...].file` reste `accelerometer`. Si la compression échoue, le fichier en clair reste et est listé tel quel. Version mineure : aucun lecteur connu de ces fichiers (carte des contextes, § 2). Pour lire : `lzma.open`, ou `pandas.read_csv("….csv.xz")`.
 - **Plus de `.h5` dans `data.files` (1.7)** : l'acquisition n'exporte plus que des CSV (source brute unique) ; le `.h5` est un produit du post-traitement, qui le crée dans le dossier de l'acquisition une fois le CSV fermé et hache. `data.files` ne liste donc plus de fichier HDF5 (ni sa note « empreinte avant le post-traitement »), et l'empreinte de chaque fichier listé reste vraie : ces fichiers ne changent plus après l'arrêt. Le `.h5` du post-traitement porte sa provenance : le CSV source, son SHA-256 (comparable à celui de `data.files`) et `provenance.activity.id`. Version mineure : le seul lecteur d'un `.h5` listé est le post-traitement, qui ne lit pas cette entrée (carte des contextes, § 2). Les exports 1.0 à 1.6 gardent l'entrée HDF5 : son empreinte est celle du fichier avant le traitement, elle ne correspond plus.
-- **Section non pertinente vs inconnue** : non pertinente → présente, vide, avec
-  `notes` (ex. `auxiliary_probes.uses: []`) ; inconnue → `null` + avertissement.
-- **Langue** : clés et chemins en anglais, messages d'avertissement et `notes`
-  en français (lecteur : l'opérateur).
-
-### Avertissements
-
-- Liste **unique** en fin de document. Chaque entrée : `path` (chemin JSON de la
-  donnée concernée) + `message`.
-- Émis pour : composant non monté, grandeur non caractérisée, réglage inconnu ou
-  fichier illisible, rotation non calibrée (`origin` ≠ `calibrated`), arbre de
-  travail modifié, calibration de phase absente alors que la compensation est
-  active, `feature_of_interest.description` vide, acquisition non terminée
-  (`ended_at` nul).
-
-### Cycle de vie du document
-
-Écrit au **démarrage** de l'acquisition (`status: running`, `ended_at: null`),
-réécrit à la **fin** avec `ended_at`, `status` et `failure_reason`. Un document
-resté `running` signale une acquisition interrompue (plantage).
-
-### Inventaire des sources (ce que le garde-fou vérifie)
-
-Chaque fichier de `config_templates/` et chaque registre de
-`.aefi_acquisition/calibrations/` a une place, ou une exclusion motivée. Un
-nouveau fichier sans ligne ici fait échouer la suite de tests.
-
-| Source | Place dans le document |
-|---|---|
-| `ad9106_default_config.json` (+ `_last`) | `components.signal_generation_chip.settings` |
-| `ads131a04_default_config.json` (+ `_last`) | `components.adc.settings` |
-| `mcu_default_config.json` (+ `_last`) | `components.microcontroller.settings` |
-| `arcus_default_config.json` + `motion_last_config.json` | `components.motors.settings` |
-| `electric_field_probe_config.json` | `components.electric_field_probe.settings` |
-| `scan_default_config.json` | `procedure.step_scan` ou `procedure.fly_scan` (la config **utilisée**, venue du domaine `StepScanConfig`) |
-| `aefi_device_config.json` | exclu : amorce historique. Ses parties vivantes sont migrées (géométrie → registre ; angles idéaux → `rotation_applied` avec `origin: ideal` ; identités → catalogue des composants) |
-| `scan_config.json`, `export_default_config.json` | exclus : préférences d'interface (`UIConfigStore`), pas des paramètres de mesure |
-| `acquisition_config.json`, `additional_sensors_config.json`, `bench_config.json` | exclus : lus par aucun code |
-| registre des composants (`<kind>_calibration.json`, `hardware_components/`) | `components.<kind>.component` / `characterization` |
-| `sensor_calibration.json` | `measurement_chain.sensor.deployment.rotation_applied` (l'entrée **appliquée**) |
-| `source_geometry_calibration.json` | `measurement_chain.excitation.sources` (l'entrée **appliquée**) |
-| `synchronous_detection_phase_calibration.json` | `measurement_chain.synchronous_detection.state.phase_calibration_id` |
-| `.aefi_acquisition/operators/operators.json` (registre des opérateurs) | `provenance.operator {id, name}` — l'opérateur choisi au lancement |
-
-État d'exécution sans fichier, à lire chez son service : mode et niveaux
-d'excitation (`ExcitationConfigurationService`), rotation appliquée
-(`SensorCalibrationService.get_active_rotation`), état de la détection synchrone
-(`SynchronousDetectionService`), identité et batterie de la sonde, objet mesuré
-et opérateur (saisis au lancement de l'acquisition).
-
-### Standards de référence
-
-| Notion du schéma | Standard |
-|---|---|
-| `components`, `uses`, `deployment`, `feature_of_interest`, `procedure`, `data.columns.*.observed_property`, actuation | W3C/OGC SOSA/SSN (2023, aligné ISO 19156) |
-| `characterization` (+ `conditions`) | SSN System Capabilities (`SystemCapability`, `OperatingConditions`) |
-| `provenance.activity` / `software` / `operator`, `data.files` | W3C PROV-O (`Activity`, `SoftwareAgent`, `Person`, `wasGeneratedBy`) |
-| objets quantité `{value, unit}`, codes UCUM | QUDT `QuantityValue`, OGC SensorThings `unitOfMeasurement`, NeXus `@units` |
-| unicité, propriétés dérivées, liens porteurs de métadonnées, forme commune des composants | Palantir Ontology (structural guidance, interfaces, object-backed links) |
-
-Hors 1.0, gardés comme pistes : un `@context` JSON-LD reliant les clés à
-SOSA/PROV/QUDT (structure inchangée, lisible par machine) ; orientation et
-positions en chaîne `NXtransformations` (NeXus) ; un `ro-crate-metadata.json`
-autour du dossier d'export pour le dépôt des données ; un HDF5 structuré NeXus.
-
-### Ce qui change par rapport à 0.2-agile
-
-| 0.2-agile | 1.0 |
-|---|---|
-| `metadata_schema_version` | `schema.version` |
-| `acquisition_id` / `scan_id`, `acquisition_kind`, `generated_at` | `provenance.activity` + `provenance.generated_at` |
-| — | `provenance.software`, `provenance.operator`, `activity.ended_at` / `status` |
-| (nom du dossier) | `feature_of_interest` |
-| `scan` | `procedure.step_scan` (+ `differential`, `measurement_uncertainty`, absents avant) |
-| `export` (+ `units`) | `data` (`files`, `columns` : sens + repère + unité) |
-| `excitation` | `measurement_chain.excitation.state` (déclaré dérivé) |
-| `hardware_configuration.<kind>` + `hardware_settings.<chip>` | `components.<kind>` |
-| `hardware_configuration.sensor_calibration_latest` | `measurement_chain.sensor.deployment.rotation_applied` |
-| `hardware_configuration.source_geometry_latest` + `source_frame_reconstruction` | `measurement_chain.excitation.sources` |
-| `motion_last_config` | `components.motors.settings` |
-| `electric_field_probe`, `electric_field_probe_connection_defaults` | `components.electric_field_probe` |
-| `hardware_configuration.warnings`, `hardware_settings.warnings` | `warnings` (liste unique, avec chemin) |
-| — | `measurement_chain.synchronous_detection` |
-| valeurs nues + tables d'unités séparées | objets quantité `{value, unit}` (UCUM) |
-| dates locales sans fuseau / UTC mélangées | ISO 8601 avec décalage partout |
-
-Pas de compatibilité avec 0.2-agile : aucun code ne lit ce fichier
-(`aefi_post_processor_module` reçoit ses métadonnées autrement).
-
-### Questions ouvertes
-
-- **Saisie de l'objet mesuré et de l'opérateur** : fait le 2026-10-02, dans la
-  zone d'export des panneaux Scan et Continuous Reading (vide autorisé, mais
-  signalé). Objet mesuré : champ texte gardé pendant la session, jamais
-  sauvegardé (une description périmée rechargée serait une erreur
-  silencieuse). Opérateur : choisi dans le **registre des opérateurs**
-  (FA `_system/thoughts_interface/fa_operator_traceability.md`) — une seule
-  orthographe par personne, exporté avec son identifiant.
-- `aefi_device_config.json` contient deux faits physiques présents nulle part
-  ailleurs : `sensor.position_relative_to_sources` et
-  `sensor.counter_electrode_feedback_mode`. Les migrer dans le catalogue des
-  composants (caractérisation du capteur), ou les déclarer obsolètes ?
-- Fréquence du quartz de l'ADC (CLKIN) : absente partout. Sans elle, la cadence
-  ADC ne se recalcule pas depuis l'OSR et les diviseurs — l'ajouter à la
-  caractérisation du composant `adc` ?
-- **Conditions de caractérisation** : le catalogue des composants n'enregistre
-  pas encore sous quelles conditions (fréquence, température) une grandeur a été
-  caractérisée. À ajouter au domaine quand un premier cas l'exige (gain de la
-  carte de conditionnement en fonction de la fréquence ?).
+- **Signe de la quadrature corrigé à la lecture (1.8)** : la carte de conditionnement sort ses voies en quadrature broches P et N échangées ; l'ADC lisait −Q (constat du 2026-11-27, toutes les acquisitions antérieures). Le facteur `applied_factor` (−1 ou +1), tiré du signe déclaré sur la carte montée (`components.conditioning_electronics_board.characterization.quadrature_output_sign`), multiplie chaque tension en quadrature à la lecture de l'ADC : les colonnes `voltage_*_quadrature` (référence comprise) suivent la convention $e^{+j\omega t}$ de la thèse, les écarts-types sont inchangés. `components.adc.quadrature_sign_correction` est **toujours écrit** : `applied_factor`, `declared_sign` (`null` = non déclaré, facteur 1, avertissement), `conditioning_board`, `applies_to`, `convention`. Un document sans ce champ (1.0 à 1.7) n'est pas corrigé : sa quadrature a le signe de la carte (−Q pour la carte du banc). Version mineure : champ ajouté, aucun champ retiré ; le post-traitement doit le lire pour ne pas corriger deux fois.

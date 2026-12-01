@@ -22,7 +22,8 @@ changement.
 - Porter, en primitives et sans aucun format, les faits communs à toute
   acquisition : `MountedComponentDTO`, `AdcSettingsDTO`,
   `SignalGenerationSettingsDTO` (+ `DdsChannelSettingsDTO`),
-  `SynchronousDetectionStateDTO`, `SensorDeploymentDTO`, `HostLinkDTO`,
+  `SynchronousDetectionStateDTO`, `QuadratureSignCorrectionDTO` (signe de la
+  quadrature appliqué à la lecture de l'ADC), `SensorDeploymentDTO`, `HostLinkDTO`,
   `AcquisitionConditionsDTO` (le tout), `BenchPositionDTO`,
   `SoftwareProvenanceDTO`, `ExportedFileDTO`.
 - Les ports qui les lisent vivent à côté : `IAcquisitionConditionsPort`,

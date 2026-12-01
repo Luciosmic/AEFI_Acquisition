@@ -19,6 +19,7 @@ from typing import Optional
 
 from application.test_bench_calibration.motion_control_service.ports.i_motion_port import IMotionPort
 from application.shared.ports.i_acquisition_port import IAcquisitionPort
+from application.shared.ports.i_quadrature_sign_correction_port import IQuadratureSignCorrectionPort
 from application.shared.excitation_configuration_service.ports.i_excitation_port import IExcitationPort
 from application.shared.aefi_acquisition_service.ports.i_aefi_acquisition_executor import IAefiAcquisitionExecutor
 from application.electric_field_probes.electric_field_probe_service.ports.i_electric_field_probe_port import IElectricFieldProbePort
@@ -96,6 +97,9 @@ class HardwareCompositionRoot:
             )
         self.acquisition_averaging = self.mcu_root.acquisition_averaging
         self.adc_oversampling = self.mcu_root.adc_oversampling
+        # The ADS131A04 adapter itself (real or simulated transport): where the quadrature
+        # sign of the mounted conditioning board is applied, once, to every reading.
+        self.quadrature_sign_correction: IQuadratureSignCorrectionPort = self.mcu_root.acquisition
 
         # --- Oscilloscope on the ADC's DRDY pin (ODR characterization) ---
         # "real" (default): first VISA instrument naming the DSO-X 2014A, opened

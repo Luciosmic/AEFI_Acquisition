@@ -2,7 +2,12 @@
 
 import unittest
 
-from application.shared.acquisition_parameters.acquisition_conditions_dtos import BenchPositionDTO
+import dataclasses
+
+from application.shared.acquisition_parameters.acquisition_conditions_dtos import (
+    BenchPositionDTO,
+    QuadratureSignCorrectionDTO,
+)
 from infrastructure.acquisition_conditions_reader.fake.fake_acquisition_conditions_reader import make_bench_conditions
 from infrastructure.persistence.acquisition_parameters import acquisition_parameters_v1 as v1
 
@@ -39,6 +44,37 @@ class TestAcquisitionParametersV1(unittest.TestCase):
         # The conditioning board's quadrature output sign (-1 or +1).
         self.assertEqual(v1.ucum("±1", "components.conditioning_electronics_board", self.warn), "1")
         self.assertEqual(self.warnings, [])
+
+    def test_the_applied_quadrature_sign_is_written_under_the_adc(self):
+        correction = v1.components(self.conditions, self.warn)["adc"]["quadrature_sign_correction"]
+
+        self.assertEqual(correction["applied_factor"], {"value": -1, "unit": "1"})
+        self.assertEqual(correction["declared_sign"], {"value": -1, "unit": "1"})
+        self.assertEqual(correction["conditioning_board"], "aefi-conditionnement-differential-v1")
+        self.assertIn("e^{+jωt}", correction["convention"])
+        self.assertNotIn("components.adc.quadrature_sign_correction.declared_sign", [w["path"] for w in self.warnings])
+
+    def test_an_undeclared_sign_is_written_uncorrected_with_a_warning(self):
+        conditions = dataclasses.replace(
+            self.conditions,
+            quadrature_sign_correction=QuadratureSignCorrectionDTO(applied_factor=1, conditioning_board_name="Final_v4_ASSOCE"),
+        )
+
+        correction = v1.components(conditions, self.warn)["adc"]["quadrature_sign_correction"]
+
+        self.assertEqual(correction["applied_factor"], {"value": 1, "unit": "1"})
+        self.assertIsNone(correction["declared_sign"])
+        warning = [w for w in self.warnings if w["path"] == "components.adc.quadrature_sign_correction.declared_sign"]
+        self.assertEqual(len(warning), 1)
+        self.assertIn("Final_v4_ASSOCE", warning[0]["message"])
+
+    def test_an_unknown_correction_is_null_with_its_reason(self):
+        conditions = dataclasses.replace(
+            self.conditions, quadrature_sign_correction=None, unknown={"quadrature_sign_correction": "handler absent"}
+        )
+
+        self.assertIsNone(v1.components(conditions, self.warn)["adc"]["quadrature_sign_correction"])
+        self.assertIn("handler absent", [w for w in self.warnings if w["path"] == "components.adc.quadrature_sign_correction"][0]["message"])
 
     def test_a_present_but_undescribed_object_is_a_warning(self):
         v1.feature_of_interest(present=True, description=None, notes=None, warn=self.warn, lift_off_mm=8.0)

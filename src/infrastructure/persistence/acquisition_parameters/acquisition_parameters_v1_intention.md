@@ -21,7 +21,8 @@ fait, deux formes, et des scripts d'analyse qui doivent connaître les deux.
 
 - Écrire, à partir des DTO partagés (`application/shared/acquisition_parameters/`),
   les sections communes du schéma 1.0 : `provenance`, `feature_of_interest`,
-  `components` (catalogue, réglages ADC et AD9106), `host_link`,
+  `components` (catalogue, réglages ADC et AD9106, signe de la quadrature
+  appliqué à la lecture de l'ADC — 1.8, toujours écrit), `host_link`,
   `deployment` du capteur, état de la détection synchrone, `positioning_state`,
   `data.files` (+ colonnes fournies par l'appelant).
 - Tenir la liste unique d'avertissements (`new_warnings`) et la traduction des
