@@ -487,7 +487,7 @@ class AefiContinuousReadingPanel(QWidget):
 
         for name, curve in self.curves.items():
             ys = values_plot.get(name, [])
-            y_scaled = [val * self._scale_factor for val in ys]
+            y_scaled = ys * self._scale_factor
             curve.setData(t_plot, y_scaled)
 
     def _on_channel_toggled(self):
