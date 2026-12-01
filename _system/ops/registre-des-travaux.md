@@ -13,9 +13,8 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : Tranches 1 et 1 bis faites ; panneau Calibration renommé « Calibration et caractérisation » (2026-12-01), message de transmission manquante corrigé. Attente : essai de l'humain dans l'application, puis tranche 2.
 
 - **2026-12-01 13:19 — Publier les drivers avec adaptateurs.** Repos : aefi-acquisition. Plan : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-publier-les-drivers-avec-leurs-adaptateurs\plan - publier les drivers avec leurs adaptateurs.md`. Session : `a7fa5e17-d792-4063-824c-dc3e04fc4861`.
-  État : Arcus fusionné dans develop (validé au banc). LIDAR : paquet v0.1.0, banc II migré, AEFI sur feature/drivers-publies (poussée), essai au banc à faire. LSM9DS1, DSO-X, Narda bloqués sur une décision (voir plan). AD9106/ADS131A04/MCU reportés.
+  État : Paquet ad9106_ads131a04 v0.1.0 publié (repo driver-ad9106-ads131a04, 23 tests verts), scripts de caractérisation S1-S4 et sphère migrés (e47aacb). Côté AEFI pas commencé : le code MCU de develop bouge (mcu_link_process, session « Accélérer la boucle »).
   Éviter : `src/infrastructure/hardware/esp32_serial_lidar/`, `src/infrastructure/hardware/lsm9ds1/`, `src/infrastructure/hardware/oscilloscope_dsox2014/`, `src/infrastructure/hardware/narda_ep600/`, `pyproject.toml`, `uv.lock`.
-  Prochaine action : Humain : essai au banc du LIDAR depuis AEFI_Acquisition_dev_drivers, puis trancher les questions LSM9DS1 (noms d'AEFI ?), DSO-X (nouveau repo ?) et Narda (pousser le repo Dropbox depuis le Mac ?) du plan.
 
 ## En attente
 
