@@ -13,11 +13,11 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : Pilotes et caractérisation : Desktop, copies Dropbox et GitHub alignés ; Narda sur GitHub (driver-narda-ep600). En cours : passer tout EXPERIMENTAL (sauf AEFI_Data) par GitHub, PC sur les clones du Desktop, Mac seul dans Dropbox (règle du 2026-10-30).
   Éviter : `src/infrastructure/hardware/esp32_serial_lidar/`, `src/infrastructure/hardware/lsm9ds1/`, `src/infrastructure/hardware/oscilloscope_dsox2014/`, `src/infrastructure/hardware/narda_ep600/`, `pyproject.toml`, `uv.lock`.
 
-## En attente
-
-- **2026-12-01 13:48 — Portage Linux des pilotes matériels.** Repos : aefi-acquisition. Plan : `AEFI_Acquisition_dev\_system\ops\traces\portage-linux-des-pilotes-materiels\plan - portage linux des pilotes materiels.md`. Session : `20cd0c8e-586f-47d9-9460-28ac53d108c6`.
+- **2026-12-01 14:53 — Portage Linux des pilotes matériels.** Repos : aefi-acquisition. Plan : `AEFI_Acquisition_dev\_system\ops\traces\portage-linux-des-pilotes-materiels\plan - portage linux des pilotes materiels.md`. Session : `20cd0c8e-586f-47d9-9460-28ac53d108c6`.
   État : Tranches 1 à 3 codées sur feature/portage-linux (3 commits, non poussés) : recherche du port par numéro USB, port du microcontrôleur en configuration, latence USB sous Linux. 381 tests verts Windows, 169 Ubuntu. Rien essayé au banc.
   Prochaine action : Essai au banc sous Windows depuis AEFI_Acquisition_dev_linux (usb_serial_number null, puis AL03IC37), confirmer le refus, fusionner feature/portage-linux, puis lire le microcontrôleur depuis Ubuntu.
+
+## En attente
 
 - **2026-11-27 18:20 — Accélérer la boucle d'acquisition logicielle.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-accelerer-la-boucle-d-acquisition/`. Session : `ba41e867-56a6-41db-bf6f-2257fc382482`.
   État : Liaison MCU validée (207 points/s). Caractérisation bloquée par le panneau Logs en DEBUG (interface saturée). Correctif logs_panel.py (lignes regroupées toutes les 100 ms) en cours d'écriture, non vérifié. Historique de la lecture continue borné à 3 M points, non testé.
