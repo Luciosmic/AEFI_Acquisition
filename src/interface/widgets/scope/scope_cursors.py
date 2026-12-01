@@ -61,7 +61,7 @@ class ScopeCursors(QGroupBox):
 
     def sync_to_window(self, t_plot: List[float], sliding: bool):
         """Call once per plot update with the currently visible time slice."""
-        if not sliding or not t_plot:
+        if not sliding or len(t_plot) == 0:  # a list or a numpy array
             self._last_window_start = None
             return
         start = t_plot[0]
