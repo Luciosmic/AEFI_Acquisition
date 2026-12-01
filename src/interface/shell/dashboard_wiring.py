@@ -307,6 +307,7 @@ def wire_dashboard(
 
     # ADC output data rate measured on DRDY (Calibration), prefilling the ADC form (Configuration)
     odr_widget = calibration_panel.adc_output_rate_widget
+    adc_output_rate_presenter.setParent(odr_widget)  # same reason as the throughput presenter above
     odr_widget.start_requested.connect(adc_output_rate_presenter.on_start_requested)
     adc_output_rate_presenter.running_changed.connect(odr_widget.set_running)
     adc_output_rate_presenter.status_message.connect(odr_widget.set_status_message)
