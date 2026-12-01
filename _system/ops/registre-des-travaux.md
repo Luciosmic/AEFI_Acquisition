@@ -6,8 +6,7 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
 ## En cours
 
 - **2026-11-27 19:12 — Signe quadrature et unité de conversion.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\signe-de-la-quadrature-et-unite-de-conversion/`. Session : `e782ef82-a9e2-43a8-8b9b-7e6db3577e17`.
-  État : Tranche 2 en cours, en écriture directe (accord de l'humain du 2026-12-01, gate trop lent) : domaine et port faits ; restent handler, adaptateur ADS131A04, export (schéma 1.8), avertissement panneau Scan, câblage.
-  Éviter : `src/infrastructure/hardware/ads131a04/adapter_i_acquistion_port_ads131a04/`, `src/infrastructure/acquisition_conditions_reader/`, `src/infrastructure/persistence/acquisition_parameters/`, `src/application/shared/acquisition_parameters/`, `src/interface/widgets/panels/scan_control_panel.py`.
+  État : Tranche 2 faite (commits c1ab6afb..42bd45bc) : signe appliqué à la lecture de l'ADC, bandeau Scan, export 1.8. Attente : essai au banc par l'humain, recalibration de phase, puis tranche 3 (post-traitement).
 
 - **2026-12-01 13:19 — Publier les drivers avec adaptateurs.** Repos : aefi-acquisition. Plan : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-publier-les-drivers-avec-leurs-adaptateurs\plan - publier les drivers avec leurs adaptateurs.md`. Session : `a7fa5e17-d792-4063-824c-dc3e04fc4861`.
   État : Pilotes et caractérisation : Desktop, copies Dropbox et GitHub alignés ; Narda sur GitHub (driver-narda-ep600). En cours : passer tout EXPERIMENTAL (sauf AEFI_Data) par GitHub, PC sur les clones du Desktop, Mac seul dans Dropbox (règle du 2026-10-30).
