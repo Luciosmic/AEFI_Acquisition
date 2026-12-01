@@ -17,7 +17,7 @@ Relevé toutes les 0,25 s : processeur du moteur, apparition du fichier, commit.
 GRAPHE-THESE, `sk-archive`, `sk-ingest`, `sk-semantic-index`, `sk-research`, `sk-verify` et `sk-base-types-checks` ne sont plus montés.
 Le moteur surveille encore leurs dossiers : il fixe sa liste de surveillance à son démarrage.
 
-- 17:11 : réécriture de cette note ; résultat dans `trace.log`.
+- 17:13 : réécriture de cette note, moteur au repos, réponse « timed out ». Commit 4487679b, calcul de 17:13:04 à 17:13:27, 16,5 s de processeur.
 
 ## Après le redémarrage
 
