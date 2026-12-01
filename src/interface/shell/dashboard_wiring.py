@@ -291,6 +291,9 @@ def wire_dashboard(
 
     # Throughput / noise vs n_avg measurement (Calibration), prefilling the microcontroller form (Configuration)
     throughput_widget = calibration_panel.acquisition_throughput_widget
+    # Qt parent keeps the presenter alive: it and its service only reference each other, so
+    # without it the garbage collector deletes it and the button silently does nothing (2026-12-01).
+    acquisition_throughput_presenter.setParent(throughput_widget)
     throughput_widget.start_requested.connect(acquisition_throughput_presenter.on_start_requested)
     acquisition_throughput_presenter.running_changed.connect(throughput_widget.set_running)
     acquisition_throughput_presenter.status_message.connect(throughput_widget.set_status_message)
