@@ -37,6 +37,7 @@ from interface.presenters.adc_output_rate_characterization_presenter import AdcO
 from interface.presenters.event_log_presenter import EventLogPresenter
 from interface.presenters.operator_presenter import OperatorPresenter
 from interface.presenters.measured_object_presenter import MeasuredObjectPresenter
+from interface.presenters.quadrature_sign_presenter import QuadratureSignPresenter
 from interface.shell.fly_line_preview_overlay.fly_line_preview_overlay import wire_fly_line_preview
 
 logger = logging.getLogger(__name__)
@@ -62,6 +63,7 @@ def wire_dashboard(
     mechanical_transmission_presenter: MechanicalTransmissionPresenter,
     measured_object_presenter: MeasuredObjectPresenter,
     frequency_sweep_presenter: FrequencySweepPresenter,
+    quadrature_sign_presenter: QuadratureSignPresenter,
 ) -> None:
     """Connect every dashboard panel to its presenter. Called once from
     main.py right after the dashboard and presenters are constructed."""
@@ -336,6 +338,9 @@ def wire_dashboard(
     scan_presenter.status_updated.connect(scan_control_panel.update_status)
     scan_presenter.start_availability_changed.connect(scan_control_panel.set_start_availability)
     scan_presenter.refresh_start_availability()
+    # Quadrature not corrected (no sign declared on the mounted conditioning board): a warning, START allowed.
+    quadrature_sign_presenter.warning_changed.connect(scan_control_panel.set_quadrature_sign_warning)
+    quadrature_sign_presenter.refresh()
     scan_presenter.scan_started.connect(lambda scan_id, _: scan_control_panel.on_scan_started(scan_id))
     scan_presenter.scan_completed.connect(scan_control_panel.on_scan_completed)
     scan_presenter.scan_failed.connect(scan_control_panel.on_scan_failed)

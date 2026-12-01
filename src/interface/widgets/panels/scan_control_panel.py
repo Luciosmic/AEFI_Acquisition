@@ -354,6 +354,17 @@ class ScanControlPanel(QWidget):
         self.lbl_start_blocked.setVisible(False)
         layout.addWidget(self.lbl_start_blocked)
 
+        # --- "Quadrature not corrected" banner (no sign declared on the conditioning board) ---
+        # A warning only: START stays allowed, the export records the uncorrected sign.
+        self.lbl_quadrature_sign_warning = QLabel()
+        self.lbl_quadrature_sign_warning.setWordWrap(True)
+        self.lbl_quadrature_sign_warning.setStyleSheet(
+            "background-color: #4E3B00; color: #FFD54F; border: 1px solid #FFC107; "
+            "border-radius: 4px; padding: 4px; font-size: 11px; font-weight: bold;"
+        )
+        self.lbl_quadrature_sign_warning.setVisible(False)
+        layout.addWidget(self.lbl_quadrature_sign_warning)
+
         # --- Status ---
         self.lbl_status = QLabel("Status: Ready")
         self.lbl_status.setStyleSheet("color: #AAA; font-size: 11px;")
@@ -556,6 +567,11 @@ class ScanControlPanel(QWidget):
         self.btn_stop.setEnabled(True)
         self.btn_pause.setEnabled(True)
         self.btn_resume.setEnabled(False)
+
+    def set_quadrature_sign_warning(self, text: str):
+        """Show the "quadrature not corrected" banner; "" hides it."""
+        self.lbl_quadrature_sign_warning.setText(text)
+        self.lbl_quadrature_sign_warning.setVisible(bool(text))
 
     def set_start_availability(self, banner):
         """Block START (with the reason shown) while the bench is not calibrated."""

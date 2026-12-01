@@ -108,6 +108,9 @@ def _compose_and_start(hardware_config, app, startup_view, lifecycle_presenter, 
     )
     from application.test_bench_calibration.source_geometry_calibration_service.source_geometry_calibration_service import SourceGeometryCalibrationService
     from application.test_bench_configuration.hardware_component_service.hardware_component_service import HardwareComponentService
+    from application.test_bench_configuration.quadrature_sign_correction_handler.quadrature_sign_correction_handler import (
+        QuadratureSignCorrectionHandler,
+    )
     from application.test_bench_calibration.mechanical_transmission_calibration_service.mechanical_transmission_calibration_service import (
         MechanicalTransmissionCalibrationService,
     )
@@ -213,6 +216,7 @@ def _compose_and_start(hardware_config, app, startup_view, lifecycle_presenter, 
     from interface.presenters.inertial_probe_presenter import InertialProbePresenter
     from interface.presenters.scan_presenter import ScanPresenter
     from interface.presenters.hardware_advanced_config_presenter import HardwareAdvancedConfigPresenter
+    from interface.presenters.quadrature_sign_presenter import QuadratureSignPresenter
 
     startup_view.set_phase("Configuration matérielle...")
     app.processEvents()
@@ -367,6 +371,20 @@ def _compose_and_start(hardware_config, app, startup_view, lifecycle_presenter, 
     )
     logger.info("Services -> HardwareComponentService created (hardware signature=%s)", hardware_signature)
 
+    # Quadrature sign: the mounted conditioning board declares the sign of its quadrature
+    # outputs (P/N swapped on the bench board: the ADC reads -Q). Applied once, at the ADC
+    # reading, so display, phase corrections and export follow e^{+jwt}; not declared = not
+    # corrected, shown on the Scan panel and written in every export. Follows the catalog live.
+    quadrature_sign_handler = QuadratureSignCorrectionHandler(
+        hardware_component_service, hw.quadrature_sign_correction, event_bus
+    )
+    quadrature_sign_status = quadrature_sign_handler.apply_current_sign()
+    logger.info(
+        "Services -> QuadratureSignCorrectionHandler created (board=%s, declared=%s, applied factor=%+d)",
+        quadrature_sign_status.conditioning_board_name, quadrature_sign_status.declared_sign,
+        quadrature_sign_status.applied_factor,
+    )
+
     # Mechanical transmission (motor + stepper driver + their setting): the
     # only source of the mm/pulse conversion the motion controller needs.
     # First boot: motor and driver are recorded and mounted, then the
@@ -474,6 +492,7 @@ def _compose_and_start(hardware_config, app, startup_view, lifecycle_presenter, 
         motion_port=hw.motion_port,
         hardware_backends=hardware_config,
         applied_microns_per_pulse=lambda: motion_conversion_handler.get_status().microns_per_pulse,
+        quadrature_sign_correction=quadrature_sign_handler.get_status,
     )
     software_provenance = GitSoftwareProvenanceReader()
     usb_latency_timer = FtdiUsbLatencyTimerReader()
@@ -656,6 +675,7 @@ def _compose_and_start(hardware_config, app, startup_view, lifecycle_presenter, 
     
     # Scan Presenter
     scan_presenter = ScanPresenter(scan_service, scan_export_service, event_bus)
+    quadrature_sign_presenter = QuadratureSignPresenter(quadrature_sign_handler.get_status, event_bus)
     
     # Hardware Advanced Config Presenter
     hardware_config_presenter = HardwareAdvancedConfigPresenter(hardware_config_service, event_bus)
@@ -695,6 +715,7 @@ def _compose_and_start(hardware_config, app, startup_view, lifecycle_presenter, 
         mechanical_transmission_presenter,
         measured_object_presenter,
         frequency_sweep_presenter,
+        quadrature_sign_presenter,
     )
     closing_guard_presenter = ClosingGuardPresenter()
     wire_closing_guard(app, dashboard, CloseRequestAdapter(closing_guard_service, closing_guard_presenter), closing_guard_presenter)
