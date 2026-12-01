@@ -10,7 +10,7 @@ from domain.shared_kernel.value_objects.hardware_configuration.hardware_advanced
 
 
 def test_parametertype_liste_ses_membres() -> None:
-    assert [m.name for m in ParameterType] == ['NUMBER', 'ENUM', 'BOOLEAN']
+    assert [m.name for m in ParameterType] == ['NUMBER', 'ENUM', 'BOOLEAN', 'DISPLAY']
 
 
 def test_hardwareadvancedparameterschema_garde_ses_champs() -> None:
