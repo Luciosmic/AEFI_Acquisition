@@ -6,7 +6,7 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
 ## En cours
 
 - **2026-11-27 18:20 — Accélérer la boucle d'acquisition logicielle.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-accelerer-la-boucle-d-acquisition/`. Session : `ba41e867-56a6-41db-bf6f-2257fc382482`.
-  État : Boucle d'acquisition déplacée dans un processus séparé (mcu_link_process) : 4,0 ms par point au banc. Lecture continue : coût Python du redessin constant (4 ms contre 1650 ms à 150k points), 10 redessins/s, traits d'1 px. Tests OK. À faire : essai dans l'application (l'humain occupe COM10).
+  État : Validé dans l'application le 2026-12-01 : 207 points/s (4,5 ms médiane), retard de publication médian 0 ms, max 125 ms, sur 13 748 points. Reste : démarrage lent (40-60 s, construction du tableau de bord + VTK), historique de la lecture continue non borné en mémoire.
   Éviter : `src/interface/widgets/panels/aefi_continuous_reading_panel.py`, `src/infrastructure/hardware/micro_controller/mcu_serial_communicator.py`, `src/infrastructure/hardware/micro_controller/mcu_link_process/`.
 
 - **2026-11-27 19:12 — Signe quadrature et unité de conversion.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\signe-de-la-quadrature-et-unite-de-conversion/`. Session : `e782ef82-a9e2-43a8-8b9b-7e6db3577e17`.
