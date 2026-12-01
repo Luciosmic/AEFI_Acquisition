@@ -1,7 +1,8 @@
 # Plan — Portage Linux des pilotes matériels
 
 **État :** étapes 1 et 2 faites le 2026-11-16 ; la centrale inertielle LSM9DS1 a été lue par son pilote depuis Linux. Le convertisseur de COM5 est rendu à Windows (partagé, non attaché à Linux).
-**Prochaine action :** étape 3, choisir comment une config désigne un port série sous les deux systèmes (aujourd'hui `COM5` en dur dans `lsm9ds1_config.json` et dans les tests de l'adaptateur), puis relever les ports des autres appareils série.
+Étape 3 conçue le 2026-12-01, aucun code écrit : `conception - designer un port serie.md`, dans ce dossier.
+**Prochaine action :** faire trancher le point ouvert de la conception (refus ou repli quand le port statique appartient à une autre puce), puis écrire la tranche 1 (`serial_port_locator` et ses tests). Relever les numéros USB de la sonde Narda et du LIDAR quand ils sont branchés.
 
 ## Fait
 
