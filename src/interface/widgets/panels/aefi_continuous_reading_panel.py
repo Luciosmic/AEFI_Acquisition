@@ -303,6 +303,9 @@ class AefiContinuousReadingPanel(QWidget):
         for ch in self.CHANNELS:
             pen = pg.mkPen(ch["color"], width=2, style=ch["style"])
             curve = self.plot.plot([], [], pen=pen, name=ch["label"])
+            # Draw at most about one point per pixel, whatever the history length.
+            curve.setDownsampling(auto=True, method="peak")
+            curve.setClipToView(True)
             curve.setVisible("In-Phase" in ch["name"])
             self.curves[ch["name"]] = curve
 
