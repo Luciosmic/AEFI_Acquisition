@@ -8,10 +8,6 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
 - **2026-11-27 19:12 — Signe quadrature et unité de conversion.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\signe-de-la-quadrature-et-unite-de-conversion/`. Session : `e782ef82-a9e2-43a8-8b9b-7e6db3577e17`.
   État : Tranches 1, 1 bis, 2 et simulateur faits. V4 à −1 confirmé par l'humain ; essai au banc fait par l'humain plus tard, hors chantier. Reste : décision de l'humain sur la tranche 3 (post-traitement des fichiers anciens).
 
-- **2026-12-01 16:49 — Démonter GRAPHE-THESE du dépôt dev.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-01-demonter-graphe-these-du-depot-de-dev/`. Session : `d7780783-a761-45a1-8596-0a31a4710591`.
-  État : Moteur redémarré (pid 69428). GRAPHE-THESE retiré mais remonté à 17:17 par discover: PILOTAGE, dont le dossier Dropbox vient d'arriver (PILOTAGE dépend de GRAPHE-THESE et MANUSCRIT). Attente : accord de l'humain pour retirer PILOTAGE, puis remesure.
-  Éviter : `.arsumbris/repo.yaml`, `.arsumbris/workspace.yaml`.
-
 ## En attente
 
 - **2026-11-27 18:20 — Accélérer la boucle d'acquisition logicielle.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-accelerer-la-boucle-d-acquisition/`. Session : `ba41e867-56a6-41db-bf6f-2257fc382482`.
