@@ -1,6 +1,8 @@
 # Plan : signe de la quadrature et unité de conversion
 
-**Prochaine action :** l'humain essaie les tranches 1 et 1 bis dans l'application (panneau « Configuration du banc » > Électronique) et y déclare −1 pour la carte de conditionnement montée ; puis tranche 2, appliquer le signe à la lecture de l'ADC.
+**Prochaine action :** l'humain essaie la tranche 2 au banc (carte `detection-synchrone-differential-v0`, signe −1 déjà déclaré) : vérifier le signe de Q sur une mesure connue, puis refaire la calibration de phase de la détection synchrone, mesurée sur −Q. Ensuite tranche 3 (post-traitement des fichiers anciens).
+
+**Fait (2026-12-01, tranche 2) :** écriture directe hors gate (accord de l'humain, gate trop lent). Règle `QuadratureSignCorrection` (domaine), événement `QuadratureSignCorrectionChanged`, port `IQuadratureSignCorrectionPort` implémenté par `ADS131A04Adapter.measurement_from_raw` (seul passage de toutes les lectures), `QuadratureSignCorrectionHandler` (suit le catalogue en direct, reporté à la fin d'un scan), bandeau dans le panneau Scan quand rien n'est déclaré, `components.adc.quadrature_sign_correction` toujours écrit dans l'export (schéma 1.8). Tests par simulation verts (1334 en interface, application et domaine ; un échec étranger, `ParameterType.DISPLAY` d'une autre session) ; application complète démarrée en simulation : facteur −1 appliqué pour la carte montée.
 
 **Fait (2026-11-27, tranche 1 bis) :** deux panneaux. « Configuration du banc » (`bench_configuration`) tient le catalogue et le montage, groupés en Capteur, Électronique (dont l'unité de conversion) et Mouvement ; « Calibration » tient la calibration du capteur, la géométrie des sources, la transmission et les deux mesures de l'unité de conversion (débit d'acquisition du microcontrôleur, cadence de sortie de l'ADC), qui pré-remplissent les formulaires du catalogue. Tests de l'interface verts (210), tableau de bord construit.
 
