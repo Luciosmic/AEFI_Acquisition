@@ -9,7 +9,7 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : Tranches 1, 1 bis, 2 et simulateur faits. V4 à −1 confirmé par l'humain ; essai au banc fait par l'humain plus tard, hors chantier. Reste : décision de l'humain sur la tranche 3 (post-traitement des fichiers anciens).
 
 - **2026-12-01 13:19 — Publier les drivers avec adaptateurs.** Repos : aefi-acquisition. Plan : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-publier-les-drivers-avec-leurs-adaptateurs\plan - publier les drivers avec leurs adaptateurs.md`. Session : `a7fa5e17-d792-4063-824c-dc3e04fc4861`.
-  État : EXPERIMENTAL sur GitHub privé et au Desktop, sauf AEFI_Data (choix humain) et AEFI-THESIS-DATA-EXPERIMENTAL : 73 objets git absents du PC, non reconstructibles d'ici, à pousser depuis le Mac. AEFI : paquet AD9106/ADS131A04 pas encore branché, attendre « Accélérer la boucle ».
+  État : AEFI-THESIS-DATA-EXPERIMENTAL sur GitHub (historique réécrit par le Mac, sans le CSV de 122 Mo) et cloné au Bureau. Tout EXPERIMENTAL passe par GitHub sauf AEFI_Data. Côté AEFI : paquet AD9106/ADS131A04 pas encore branché, attendre « Accélérer la boucle ».
   Éviter : `src/infrastructure/hardware/esp32_serial_lidar/`, `src/infrastructure/hardware/lsm9ds1/`, `src/infrastructure/hardware/oscilloscope_dsox2014/`, `src/infrastructure/hardware/narda_ep600/`, `pyproject.toml`, `uv.lock`.
 
 - **2026-12-01 16:49 — Démonter GRAPHE-THESE du dépôt dev.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-01-demonter-graphe-these-du-depot-de-dev/`. Session : `d7780783-a761-45a1-8596-0a31a4710591`.
