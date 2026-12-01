@@ -477,6 +477,37 @@ class AefiContinuousReadingPanel(QWidget):
         if not self._plot_timer.isActive():
             self._plot_timer.start()
 
+    def _visible_arrays(self):
+        """Visible (times, {name: values}) as numpy views. The history is copied
+        into arrays once, then only the new samples; the sliding window is found
+        by bisection. A redraw no longer converts the whole history (66 ms at
+        60 000 points with lists, 2026-12-01)."""
+        if getattr(self, "_mirror_source", None) is not self.times:  # new buffers (reset)
+            self._mirror_source = self.times
+            self._mirror_t = np.empty(1024)
+            self._mirror_v = {name: np.empty(1024) for name in self.values}
+            self._mirror_n = 0
+        n_old, n_new = self._mirror_n, len(self.times)
+        if n_new > self._mirror_t.size:
+            capacity = max(n_new, 2 * self._mirror_t.size)
+
+            def grown(array):
+                bigger = np.empty(capacity)
+                bigger[:n_old] = array[:n_old]
+                return bigger
+
+            self._mirror_t = grown(self._mirror_t)
+            self._mirror_v = {name: grown(array) for name, array in self._mirror_v.items()}
+        self._mirror_t[n_old:n_new] = self.times[n_old:n_new]
+        for name, array in self._mirror_v.items():
+            array[n_old:n_new] = self.values[name][n_old:n_new]
+        self._mirror_n = n_new
+        start = 0
+        if self.window_control.is_sliding() and n_new:
+            t_min = self._mirror_t[n_new - 1] - self.window_control.window_seconds()
+            start = int(np.searchsorted(self._mirror_t[:n_new], t_min, side="left"))
+        return self._mirror_t[start:n_new], {name: array[start:n_new] for name, array in self._mirror_v.items()}
+
     def _update_plot(self):
         """Refresh the plot based on display window settings."""
         if not self.times:
