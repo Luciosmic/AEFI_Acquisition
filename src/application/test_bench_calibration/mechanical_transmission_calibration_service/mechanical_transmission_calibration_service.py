@@ -102,7 +102,7 @@ class MechanicalTransmissionCalibrationService(IApiMechanicalTransmissionCalibra
                 motor_name,
                 "réglage de la transmission mécanique (moteur et driver montés, micro-pas, courant, µm par impulsion)",
                 "panneau « Configuration du banc », onglet « Mouvement » pour monter le moteur et le driver, "
-                "puis onglet « Transmission » pour enregistrer le réglage",
+                "puis panneau « Calibration et caractérisation », onglet « Transmission » pour enregistrer le réglage",
                 f"no transmission recorded for mounted motor={motor_name} "
                 f"driver={driver.component_name if driver else None}",
             )
