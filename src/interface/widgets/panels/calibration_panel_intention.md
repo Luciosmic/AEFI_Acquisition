@@ -36,4 +36,7 @@ to `test_bench_calibration`.
 
 - `QWidget` wrapping a `QTabWidget`. Zero business logic, zero Qt signals
   defined on `CalibrationPanel` itself.
-- Registered in `Dashboard.panels["calibration"]` — see `dashboard.py`.
+- Registered in `Dashboard.panels["calibration"]` — see `dashboard.py`. Its
+  title is « Calibration et caractérisation » (human's request, 2026-12-01):
+  it holds calibrations (sensor, source geometry, transmission) and
+  characterizations (acquisition throughput, ADC output rate).
