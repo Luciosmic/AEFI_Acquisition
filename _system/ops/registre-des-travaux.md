@@ -6,7 +6,7 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
 ## En cours
 
 - **2026-11-27 19:12 — Signe quadrature et unité de conversion.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\signe-de-la-quadrature-et-unite-de-conversion/`. Session : `e782ef82-a9e2-43a8-8b9b-7e6db3577e17`.
-  État : Tranche 2 en cours : signe de la quadrature appliqué dans ADS131A04Adapter.measurement_from_raw, handler applicatif, avertissement panneau Scan, signe appliqué dans l'export (schéma 1.8). Tests par mocks.
+  État : Tranche 2 en cours, en écriture directe (accord de l'humain du 2026-12-01, gate trop lent) : domaine et port faits ; restent handler, adaptateur ADS131A04, export (schéma 1.8), avertissement panneau Scan, câblage.
   Éviter : `src/infrastructure/hardware/ads131a04/adapter_i_acquistion_port_ads131a04/`, `src/infrastructure/acquisition_conditions_reader/`, `src/infrastructure/persistence/acquisition_parameters/`, `src/application/shared/acquisition_parameters/`, `src/interface/widgets/panels/scan_control_panel.py`.
 
 - **2026-12-01 13:19 — Publier les drivers avec adaptateurs.** Repos : aefi-acquisition. Plan : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-publier-les-drivers-avec-leurs-adaptateurs\plan - publier les drivers avec leurs adaptateurs.md`. Session : `a7fa5e17-d792-4063-824c-dc3e04fc4861`.
