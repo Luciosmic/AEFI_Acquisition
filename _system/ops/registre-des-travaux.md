@@ -16,5 +16,8 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : Paquet ad9106_ads131a04 v0.1.0 publié (repo driver-ad9106-ads131a04, 23 tests verts), scripts de caractérisation S1-S4 et sphère migrés (e47aacb). Côté AEFI pas commencé : le code MCU de develop bouge (mcu_link_process, session « Accélérer la boucle »).
   Éviter : `src/infrastructure/hardware/esp32_serial_lidar/`, `src/infrastructure/hardware/lsm9ds1/`, `src/infrastructure/hardware/oscilloscope_dsox2014/`, `src/infrastructure/hardware/narda_ep600/`, `pyproject.toml`, `uv.lock`.
 
+- **2026-12-01 13:48 — Portage Linux des pilotes matériels.** Repos : aefi-acquisition. Plan : `AEFI_Acquisition_dev\_system\ops\traces\portage-linux-des-pilotes-materiels\plan - portage linux des pilotes materiels.md`. Session : `20cd0c8e-586f-47d9-9460-28ac53d108c6`.
+  État : Étape 3, conception seulement : désigner un port série par le numéro de série de sa puce USB, avec repli sur le port statique actuel. Aucun code modifié.
+
 ## En attente
 
