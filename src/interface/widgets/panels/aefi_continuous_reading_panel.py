@@ -466,6 +466,7 @@ class AefiContinuousReadingPanel(QWidget):
             name = ch["name"]
             val = float(meas.get(name, 0.0))
             self.values[name].append(val)
+        self._bound_history()
 
         self._schedule_plot()
 
