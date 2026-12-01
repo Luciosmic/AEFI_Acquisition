@@ -303,7 +303,7 @@ class AefiContinuousReadingPanel(QWidget):
 
         self.curves: Dict[str, pg.PlotDataItem] = {}
         for ch in self.CHANNELS:
-            pen = pg.mkPen(ch["color"], width=2, style=ch["style"])
+            pen = pg.mkPen(ch["color"], width=1, style=ch["style"])  # wider pens paint much slower
             curve = self.plot.plot([], [], pen=pen, name=ch["label"])
             # Draw at most about one point per pixel, whatever the history length.
             curve.setDownsampling(auto=True, method="peak")
