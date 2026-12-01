@@ -479,6 +479,17 @@ class AefiContinuousReadingPanel(QWidget):
         # Free the previous acquisition's plot arrays now, not at the next redraw.
         self._mirror_source = self._mirror_t = self._mirror_v = None
 
+    def _bound_history(self):
+        """Keep the history under MAX_HISTORY_POINTS: past it, drop the oldest
+        tenth at once (one shift per tenth, not per sample)."""
+        if len(self.times) <= self.MAX_HISTORY_POINTS:
+            return
+        drop = len(self.times) - self.MAX_HISTORY_POINTS + self.MAX_HISTORY_POINTS // 10
+        del self.times[:drop]
+        for ys in self.values.values():
+            del ys[:drop]
+        self._mirror_source = self._mirror_t = self._mirror_v = None  # rebuilt from the trimmed lists
+
     def _schedule_plot(self):
         """Redraw within PLOT_INTERVAL_MS; points arriving meanwhile join that one redraw."""
         if not self._plot_timer.isActive():
