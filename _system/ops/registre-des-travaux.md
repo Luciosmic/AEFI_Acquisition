@@ -17,7 +17,7 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   Éviter : `src/infrastructure/hardware/esp32_serial_lidar/`, `src/infrastructure/hardware/lsm9ds1/`, `src/infrastructure/hardware/oscilloscope_dsox2014/`, `src/infrastructure/hardware/narda_ep600/`, `pyproject.toml`, `uv.lock`.
 
 - **2026-12-01 13:48 — Portage Linux des pilotes matériels.** Repos : aefi-acquisition. Plan : `AEFI_Acquisition_dev\_system\ops\traces\portage-linux-des-pilotes-materiels\plan - portage linux des pilotes materiels.md`. Session : `20cd0c8e-586f-47d9-9460-28ac53d108c6`.
-  État : Étape 3, conception seulement : désigner un port série par le numéro de série de sa puce USB, avec repli sur le port statique actuel. Aucun code modifié.
+  État : Étape 3 conçue (conception - designer un port serie.md), aucun code écrit. Attente : l'humain tranche refus ou repli quand le port statique appartient à une autre puce USB, puis tranche 1 (serial_port_locator).
 
 ## En attente
 
