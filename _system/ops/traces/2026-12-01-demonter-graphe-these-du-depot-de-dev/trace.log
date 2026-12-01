@@ -11,3 +11,4 @@
 17:51 | jalon | moteur seul redémarré (pid 40604, 82 Mo), passerelle gardée, gate répond au premier appel
 17:52 | mesure | édition de la note au repos : commit 04457313, calcul de 17:52:08 à 17:52:30, 16,6 s de processeur ; réponse encore « timed out » (délai de 4 s)
 17:54 | fin | GRAPHE-THESE et PILOTAGE démontés ; lecture par le skill lire-le-graphe-de-these ; calcul après écriture d'au moins 70 s à 22 s ; reste le délai de 4 s de la passerelle, .auignore et sk-weave, non décidés
+17:53 | fin | resultat=GRAPHE-THESE et PILOTAGE démontés, lecture par le skill lire-le-graphe-de-these ; calcul après une écriture d'au moins 70 s à 22 s ; délai de 4 s encore dépassé., entree=Démonter GRAPHE-THESE du dépôt dev, session=d7780783
