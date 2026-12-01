@@ -9,7 +9,7 @@
 - Tests des modules modifiés et de leurs importeurs : 381 verts sous Windows. Sous-ensemble du matériel et des paramètres exportés : 169 verts sous Ubuntu, sans appareil attaché. Application simulée : démarre.
 - Énumération réelle sous Windows, sans ouvrir de port : `AL03IC37` donne COM10, `FT421G4I` donne COM5. Le numéro rendu par pyserial sous Linux et la latence par sysfs restent à vérifier sur un vrai port.
 - Nom du worktree court : un chemin suivi fait 212 caractères, et un nom plus long dépasse la limite de 260 de Windows.
-- Ubuntu n'a pas d'identifiants GitHub, et `arcus-performax-4ex` est privé. Il est installé depuis une archive de `v0.1.0` du clone local (`~/paquets-locaux/arcus-v0.1.0`), après `uv sync --frozen --extra dev --no-install-package arcus-performax-4ex`.
+- Accès GitHub d'Ubuntu, à la demande de l'humain : `~/.gitconfig` appelle le gestionnaire d'identifiants de Git sous Windows (`credential.https://github.com.helper`), pour `github.com` seulement. Aucun secret n'est copié dans Ubuntu. `uv sync --frozen --extra dev` installe `arcus-performax-4ex`, dépôt privé. Si Git est réinstallé ailleurs sous Windows, corriger ce chemin. Pour retirer l'accès : `git config --global --unset credential.https://github.com.helper`.
 - Des tests existants réécrivent `ad9106_last_config.json` du dossier courant ; le garde-fou l'a restauré dans le worktree.
 - Tranche 5 (centrale, sonde Narda) : attend la libération de leurs dossiers par la session « Publier les drivers avec adaptateurs ». Relever alors les numéros USB de la sonde et du LIDAR.
 
