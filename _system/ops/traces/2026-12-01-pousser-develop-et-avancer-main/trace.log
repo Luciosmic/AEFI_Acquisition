@@ -1,0 +1,7 @@
+18:08 | depart | quoi=pousser develop et avancer main après la suite complète | session=45fa2768-9762-4fc9-9fb7-2503e26edad4
+18:25 | jalon | correction=hardware_advanced_parameter_schema_test attend le membre DISPLAY, ajouté le 2026-11-27
+18:35 | jalon | suite=src et external_modules, copie jetable au commit 9bdc9eda, ports série interdits | resultat=2289 réussis, 5 échecs, 2 ignorés
+18:35 | constat | echecs=amplitude_subtraction_test et phase_calibration_test : échouent aussi sur l'ancien main (57cc16c5)
+18:35 | constat | echecs=golden_master_test x3 : écarts identiques au commit qui a créé l'étalon (0ad67bce) sur ce PC, interpolated 4e-4 sur une échelle de 2 ; comparaison exacte d'un étalon fait sur une autre machine, cause de l'écart d'interpolation non cherchée
+18:40 | jalon | push=origin/develop et origin/main à 9bdc9eda ; checkout AEFI_Acquisition avancé, configs et calibrations inchangées, dépendance arcus-performax-4ex installée, import de interface.main réussi
+18:40 | constat | non_verifie=application lancée sur le banc ; signe de la quadrature et autres nouveautés matérielles attendent l'essai de l'humain | non_inclus=feature/drivers-publies, feature/portage-linux (essai au banc requis)
