@@ -16,10 +16,13 @@ Design:
 - Hexagonal Architecture: Adapter pattern
 - ADCHardwareConfig carries the ADC settings (gain, OSR, Vref)
 - Quantization estimate: Vref / (2^N · Gain · √OSR); input-referred noise is set by OSR, not by the digital gain (datasheet SBAS590E 8.1)
+- acquire_sample() = request_raw_sample() (serial round-trip, run by the MCU link process
+  when streaming) + measurement_from_raw() (parsing and conversion, run by the application)
 """
 
 from dataclasses import dataclass
-from typing import Callable, Dict, Optional, Any, List
+from datetime import datetime
+from typing import Callable, Dict, Optional, Any, List, Tuple
 import logging
 import math
 import time
@@ -123,19 +126,23 @@ class ADS131A04Adapter(IAcquisitionPort):
         Raises:
             RuntimeError: If acquisition or parsing fails
         """
-        from datetime import datetime
+        response, timestamp = self.request_raw_sample()
+        return self.measurement_from_raw(response, timestamp)
 
+    def request_raw_sample(self) -> Tuple[str, datetime]:
+        """One 'm<n_avg>' round-trip: (raw response line, time it came back).
+        Needs no ADC configuration: the MCU link process runs it alone."""
         n_avg = self._read_n_avg()
-
         # Acquire via MCU: command 'm{n_avg}' (n_avg samples averaged by MCU)
-        # DEBUG: Trace acquisition start
-        # print(f"[ADS131Adapter] Requesting sample 'm{n_avg}'")
         success, response = self._serial.send_command(f'm{n_avg}')
-        
+        timestamp = datetime.now()
         if not success:
             logger.warning("Acquisition failed. Response: %s", response)
             raise RuntimeError(f"Acquisition failed: {response}")
+        return response, timestamp
 
+    def measurement_from_raw(self, response: str, timestamp: datetime) -> AefiVoltageMeasurement:
+        """Parse a raw 'm<n>' response and convert it to volts."""
         # Parse response: tab-separated raw ADC codes (8 channels hardware, use first 6)
         try:
             raw_codes = [int(x) for x in response.split('\t') if x.strip()]
@@ -157,7 +164,7 @@ class ADS131A04Adapter(IAcquisitionPort):
             voltage_y_quadrature=self._convert_raw_to_volts(raw_codes[3], channel=4),
             voltage_z_in_phase=self._convert_raw_to_volts(raw_codes[4], channel=5),
             voltage_z_quadrature=self._convert_raw_to_volts(raw_codes[5], channel=6),
-            timestamp=datetime.now(),
+            timestamp=timestamp,
             uncertainty_estimate_volts=self._estimate_uncertainty()
         )
     
@@ -246,8 +253,3 @@ class ADS131A04Adapter(IAcquisitionPort):
     def is_ready(self) -> bool:
         """Check if ADC is ready for acquisition."""
         return self._current_config is not None
-
-    def is_ready(self) -> bool:
-        """Check if ADC is ready for acquisition."""
-        return self._current_config is not None
-
