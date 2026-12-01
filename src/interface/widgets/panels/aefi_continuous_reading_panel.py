@@ -482,7 +482,7 @@ class AefiContinuousReadingPanel(QWidget):
         if not self.times:
             return
 
-        t_plot, values_plot = self.window_control.visible_slice(self.times, self.values)
+        t_plot, values_plot = self._visible_arrays()
         self.cursors.sync_to_window(t_plot, self.window_control.is_sliding())
 
         for name, curve in self.curves.items():
