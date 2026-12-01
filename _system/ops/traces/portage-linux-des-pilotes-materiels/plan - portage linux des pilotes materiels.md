@@ -1,8 +1,17 @@
 # Plan — Portage Linux des pilotes matériels
 
 **État :** étapes 1 et 2 faites le 2026-11-16 ; la centrale inertielle LSM9DS1 a été lue par son pilote depuis Linux. Le convertisseur de COM5 est rendu à Windows (partagé, non attaché à Linux).
-Étape 3 conçue le 2026-12-01, aucun code écrit : `conception - designer un port serie.md`, dans ce dossier.
-**Prochaine action :** faire trancher le point ouvert de la conception (refus ou repli quand le port statique appartient à une autre puce), puis écrire la tranche 1 (`serial_port_locator` et ses tests). Relever les numéros USB de la sonde Narda et du LIDAR quand ils sont branchés.
+Étape 3 conçue le 2026-12-01 (`conception - designer un port serie.md`, dans ce dossier) ; tranches 1 à 3 codées le même jour sur `feature/portage-linux` (worktree `AEFI_Acquisition_dev_linux`, 3 commits, ni poussés ni fusionnés). Rien n'est essayé au banc.
+**Prochaine action :** au banc, depuis `AEFI_Acquisition_dev_linux` sous Windows, lancer l'application avec `usb_serial_number` à `null`, puis à `"AL03IC37"`, dans `.aefi_acquisition/configs/mcu_link_config.json`. Faire confirmer le refus (port statique tenu par une autre puce), puis fusionner dans `develop`. Ensuite tranche 4 : microcontrôleur lu depuis Ubuntu.
+
+## Tranches 1 à 3, 2026-12-01
+
+- Tests des modules modifiés et de leurs importeurs : 381 verts sous Windows. Sous-ensemble du matériel et des paramètres exportés : 169 verts sous Ubuntu, sans appareil attaché. Application simulée : démarre.
+- Énumération réelle sous Windows, sans ouvrir de port : `AL03IC37` donne COM10, `FT421G4I` donne COM5. Le numéro rendu par pyserial sous Linux et la latence par sysfs restent à vérifier sur un vrai port.
+- Nom du worktree court : un chemin suivi fait 212 caractères, et un nom plus long dépasse la limite de 260 de Windows.
+- Ubuntu n'a pas d'identifiants GitHub, et `arcus-performax-4ex` est privé. Il est installé depuis une archive de `v0.1.0` du clone local (`~/paquets-locaux/arcus-v0.1.0`), après `uv sync --frozen --extra dev --no-install-package arcus-performax-4ex`.
+- Des tests existants réécrivent `ad9106_last_config.json` du dossier courant ; le garde-fou l'a restauré dans le worktree.
+- Tranche 5 (centrale, sonde Narda) : attend la libération de leurs dossiers par la session « Publier les drivers avec adaptateurs ». Relever alors les numéros USB de la sonde et du LIDAR.
 
 ## Fait
 
