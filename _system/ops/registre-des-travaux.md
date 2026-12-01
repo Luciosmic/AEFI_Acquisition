@@ -10,7 +10,8 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   Éviter : `src/interface/widgets/panels/aefi_continuous_reading_panel.py`, `src/infrastructure/hardware/micro_controller/mcu_serial_communicator.py`, `src/infrastructure/hardware/micro_controller/mcu_link_process/`.
 
 - **2026-11-27 19:12 — Signe quadrature et unité de conversion.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\signe-de-la-quadrature-et-unite-de-conversion/`. Session : `e782ef82-a9e2-43a8-8b9b-7e6db3577e17`.
-  État : Tranches 1 et 1 bis faites ; panneau Calibration renommé « Calibration et caractérisation » (2026-12-01), message de transmission manquante corrigé. Attente : essai de l'humain dans l'application, puis tranche 2.
+  État : Tranche 2 en cours : signe de la quadrature appliqué dans ADS131A04Adapter.measurement_from_raw, handler applicatif, avertissement panneau Scan, signe appliqué dans l'export (schéma 1.8). Tests par mocks.
+  Éviter : `src/infrastructure/hardware/ads131a04/adapter_i_acquistion_port_ads131a04/`, `src/infrastructure/acquisition_conditions_reader/`, `src/infrastructure/persistence/acquisition_parameters/`, `src/application/shared/acquisition_parameters/`, `src/interface/widgets/panels/scan_control_panel.py`.
 
 - **2026-12-01 13:19 — Publier les drivers avec adaptateurs.** Repos : aefi-acquisition. Plan : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-publier-les-drivers-avec-leurs-adaptateurs\plan - publier les drivers avec leurs adaptateurs.md`. Session : `a7fa5e17-d792-4063-824c-dc3e04fc4861`.
   État : Paquet ad9106_ads131a04 v0.1.0 publié (repo driver-ad9106-ads131a04, 23 tests verts), scripts de caractérisation S1-S4 et sphère migrés (e47aacb). Côté AEFI pas commencé : le code MCU de develop bouge (mcu_link_process, session « Accélérer la boucle »).
