@@ -55,7 +55,9 @@ class AefiContinuousReadingPanel(QWidget):
     acquisition_start_requested = Signal(dict)  # parameters
     acquisition_stop_requested = Signal()
 
-    PLOT_INTERVAL_MS = 40  # at most 25 redraws per second, whatever the acquisition rate
+    # At most 10 redraws per second, whatever the acquisition rate: painting the
+    # curves costs ~20 ms per visible curve (2026-12-01), on the interface thread.
+    PLOT_INTERVAL_MS = 100
 
     CHANNELS = [
         # X Axis
