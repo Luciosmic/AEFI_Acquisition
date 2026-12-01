@@ -21,6 +21,6 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   Prochaine action : Vérifier les 4 modifications de logs_panel.py (QTimer, collections, _flush_pending_lines), lancer startup_view_compact_test et aefi_continuous_reading_panel_test, puis relancer la caractérisation du débit avec Debug décoché.
 
 - **2026-12-01 14:53 — Portage Linux des pilotes matériels.** Repos : aefi-acquisition. Plan : `AEFI_Acquisition_dev\_system\ops\traces\portage-linux-des-pilotes-materiels\plan - portage linux des pilotes materiels.md`. Session : `20cd0c8e-586f-47d9-9460-28ac53d108c6`.
-  État : Branche feature/portage-linux inchangée (3 commits locaux). Paquet serial_port_locator préparé dans Hardware - Drivers/Serial-Port-Locator, 16 tests verts Windows ; pas de git, pas de dépôt GitHub (commande refusée).
-  Prochaine action : L'humain dit comment publier driver-serial-port-locator v0.1.0 ; puis essai au banc sous Windows depuis AEFI_Acquisition_dev_linux (usb_serial_number null, puis AL03IC37) ; corriger dans le plan : Arcus passe par pylablib, pas ctypes.
+  État : Paquet serial_port_locator v0.1.0 publié (dépôt privé driver-serial-port-locator). Branche feature/portage-linux : 3 commits locaux, avec sa propre copie du code. Rien essayé au banc.
+  Prochaine action : Essai au banc sous Windows depuis AEFI_Acquisition_dev_linux (usb_serial_number null, puis AL03IC37). Remplacer la copie par le paquet quand pyproject.toml et uv.lock sont libres. Corriger le plan : Arcus passe par pylablib.
 
