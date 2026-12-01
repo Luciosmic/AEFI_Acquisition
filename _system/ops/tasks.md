@@ -8,7 +8,7 @@
 - `develop` = `origin/develop`, rien en attente. Les 13 commits du Mac (3 au 7 nov.) ont été fusionnés
   (`29241e8`, sans conflit, 1528 tests verts sur `src/`, 0 échec). Commits suivants : calibration → `test_bench`
   (`67e4350`) et onglet « Transmission » (`1b85d0c`).
-- `main` reste à `v1.0.2`, en retard sur `develop` mais en avance rapide possible. Le passage sur `main` n'a pas
+- `main` avancé sur `develop` le 2026-12-01 (`9bdc9eda`), sans nouveau tag. Avant cette date, son passage n'avait pas
   encore été décidé.
 - Tests : lancer `uv run pytest src`. Sans `src`, pytest ramasse `archives/` et `external_modules/` et s'arrête
   sur 27 erreurs d'import sans rapport avec le code.
