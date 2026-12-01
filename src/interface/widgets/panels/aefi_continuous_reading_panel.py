@@ -476,6 +476,8 @@ class AefiContinuousReadingPanel(QWidget):
         self._t0 = None
         for curve in self.curves.values():
             curve.setData([], [])
+        # Free the previous acquisition's plot arrays now, not at the next redraw.
+        self._mirror_source = self._mirror_t = self._mirror_v = None
 
     def _schedule_plot(self):
         """Redraw within PLOT_INTERVAL_MS; points arriving meanwhile join that one redraw."""
