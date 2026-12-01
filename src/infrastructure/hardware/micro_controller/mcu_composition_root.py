@@ -74,7 +74,9 @@ class MCUCompositionRoot:
         # 1. Instantiate Driver (Shared by all adapters)
         # Note: MCU_SerialCommunicator is a Singleton, but we can instantiate it.
         # Ideally we should use the instance.
-        self._driver = communicator if communicator is not None else MCU_SerialCommunicator()
+        # Real hardware: the serial link lives in its own process, which runs the
+        # acquisition loop; the UI cannot slow it (mcu_link_process_intention.md).
+        self._driver = communicator if communicator is not None else McuLinkProcessCommunicator()
         
         # 2. Instantiate Acquisition Adapter
         # Injects the driver
