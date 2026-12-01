@@ -21,4 +21,7 @@ Le moteur surveille encore leurs dossiers : il fixe sa liste de surveillance à 
 
 ## Après le redémarrage
 
-À mesurer au signal de l'humain.
+- 17:16 : premier redémarrage. À 17:17, Dropbox écrit le dossier `PILOTAGE`, déclaré en `discover` ; il se monte et ramène GRAPHE-THESE et MANUSCRIT.
+- 17:29 : édition de cette note dans cet état, commit 461704c8, calcul de plus de 85 s, mémoire de 87 à 717 Mo. Mesure non comparable : elle inclut le montage.
+- 17:50 : `PILOTAGE` retiré de `workspace.yaml` (5a115546). 17:51 : moteur seul redémarré (pid 40604), passerelle gardée, gates non gelés.
+- 17:53 : édition de cette note, moteur au repos ; résultat dans `trace.log`.
