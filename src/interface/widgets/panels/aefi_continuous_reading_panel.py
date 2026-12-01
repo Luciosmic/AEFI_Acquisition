@@ -58,6 +58,9 @@ class AefiContinuousReadingPanel(QWidget):
     # At most 10 redraws per second, whatever the acquisition rate: painting the
     # curves costs ~20 ms per visible curve (2026-12-01), on the interface thread.
     PLOT_INTERVAL_MS = 100
+    # History kept for the plot: ~340 bytes per point (lists + plot arrays), so
+    # ~1 GB, about 4 h at 200 points/s. Beyond, the oldest tenth is dropped.
+    MAX_HISTORY_POINTS = 3_000_000
 
     CHANNELS = [
         # X Axis
