@@ -118,7 +118,9 @@ class MCUCompositionRoot:
         
         # 5. Instantiate Continuous Acquisition Executor
         # Injects event bus
-        self.continuous: IAefiAcquisitionExecutor = AdapterAefiAcquisitionAds131a04(event_bus)
+        self.continuous: IAefiAcquisitionExecutor = AdapterAefiAcquisitionAds131a04(
+            event_bus, link=self._driver if isinstance(self._driver, McuLinkProcessCommunicator) else None
+        )
         
         # 6. Load Configuration
         self._load_and_apply_config()
