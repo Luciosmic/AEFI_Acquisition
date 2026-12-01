@@ -5,3 +5,9 @@
 17:09 | jalon | retrait=workspace.yaml 06d542e9, repo.yaml f251ac79 | diagnostics=10 erreurs avant, 10 après
 17:13 | mesure | écriture de la note au repos, moteur non redémarré : commit 4487679b, calcul de 17:13:04 à 17:13:27, 16,5 s de processeur ; réponse encore « timed out » (délai de 4 s)
 17:14 | attente | redémarrage du moteur au signal de l'humain, puis remesure
+17:16 | jalon | moteur et passerelle redémarrés ; gate de la session bloqué jusqu'au Reload Window (le relais garde sa connexion morte après un délai dépassé, au-mcp-adapter-cc/src/mcp-server.ts)
+17:17 | constat | Dropbox écrit PILOTAGE, en discover : il se monte et ramène GRAPHE-THESE et MANUSCRIT
+17:50 | decision | humain=retirer PILOTAGE | commit=5a115546
+17:51 | jalon | moteur seul redémarré (pid 40604, 82 Mo), passerelle gardée, gate répond au premier appel
+17:52 | mesure | édition de la note au repos : commit 04457313, calcul de 17:52:08 à 17:52:30, 16,6 s de processeur ; réponse encore « timed out » (délai de 4 s)
+17:54 | fin | GRAPHE-THESE et PILOTAGE démontés ; lecture par le skill lire-le-graphe-de-these ; calcul après écriture d'au moins 70 s à 22 s ; reste le délai de 4 s de la passerelle, .auignore et sk-weave, non décidés
