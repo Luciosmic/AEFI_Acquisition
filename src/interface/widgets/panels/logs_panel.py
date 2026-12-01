@@ -202,7 +202,15 @@ class LogsPanel(BasePanel):
     def append_line(self, text: str) -> None:
         text = text.rstrip("\n")
         if text:
-            self.text_edit.appendPlainText(text)
+            self._pending_lines.append(text)
+            if not self._flush_timer.isActive():
+                self._flush_pending_lines()  # the first line at once, the next ones batched
+                self._flush_timer.start()
+
+    def _flush_pending_lines(self) -> None:
+        if self._pending_lines:
+            self.text_edit.appendPlainText("\n".join(self._pending_lines))
+            self._pending_lines.clear()
 
 
 class EmittingStream(QObject):
