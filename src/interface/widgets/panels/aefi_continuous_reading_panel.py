@@ -23,6 +23,7 @@ from interface.widgets.measured_object_selector.measured_object_selector import 
 from interface.widgets.lift_off_input.lift_off_input import LIFT_OFF_LABEL, LIFT_OFF_TOOLTIP, LiftOffInput
 from interface.widgets.export_comment_input.export_comment_input import ExportCommentInput
 from PySide6.QtCore import Qt, Signal, QTimer
+import numpy as np
 import pyqtgraph as pg  # type: ignore[import]
 
 from interface.widgets.scope.scope_window_control import ScopeWindowControl
