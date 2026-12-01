@@ -1,1 +1,7 @@
 16:50 | depart | quoi=démonter GRAPHE-THESE du dépôt de dev et garder un moyen isolé de lire le graphe | session=d7780783-a761-45a1-8596-0a31a4710591
+17:04 | decision | humain=option A, skill par fichiers en lecture seule ; .auignore et sk-weave non décidés
+17:06 | jalon | skill=_system/manual/skills/lire-le-graphe-de-these.md | commits=eee741ef,ed2aadce | essais=cartes, chercher, lire, retroliens, note absente, dossier hors du graphe
+17:08 | jalon | lien co-inhabitant retiré de solidknowledge.yaml (le commentaire « modèle : PUBLICATIONS/IEEE-SENSORS-JOURNAL » est parti avec la ligne réécrite)
+17:09 | jalon | retrait=workspace.yaml 06d542e9, repo.yaml f251ac79 | diagnostics=10 erreurs avant, 10 après
+17:13 | mesure | écriture de la note au repos, moteur non redémarré : commit 4487679b, calcul de 17:13:04 à 17:13:27, 16,5 s de processeur ; réponse encore « timed out » (délai de 4 s)
+17:14 | attente | redémarrage du moteur au signal de l'humain, puis remesure
