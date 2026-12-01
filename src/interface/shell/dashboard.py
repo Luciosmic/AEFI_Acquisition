@@ -118,7 +118,7 @@ class Dashboard(QWidget):
             "excitation": ("Excitation & Lock-In Detection", "Hardware"),
             "hardware_config": ("Hardware Advanced Config", "Hardware"),
             "bench_configuration": ("Configuration du banc", "Hardware"),
-            "calibration": ("Calibration", "Hardware"),
+            "calibration": ("Calibration et caractérisation", "Hardware"),
             "external_modules": ("External Modules", "Système"),
             "logs": ("Logs", "Système"),
             "settings": ("Settings", "Système"),
