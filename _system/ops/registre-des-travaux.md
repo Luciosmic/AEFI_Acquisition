@@ -9,7 +9,7 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : Tranche 2 faite (commits c1ab6afb..42bd45bc) : signe appliqué à la lecture de l'ADC, bandeau Scan, export 1.8. Attente : essai au banc par l'humain, recalibration de phase, puis tranche 3 (post-traitement).
 
 - **2026-12-01 13:19 — Publier les drivers avec adaptateurs.** Repos : aefi-acquisition. Plan : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-publier-les-drivers-avec-leurs-adaptateurs\plan - publier les drivers avec leurs adaptateurs.md`. Session : `a7fa5e17-d792-4063-824c-dc3e04fc4861`.
-  État : EXPERIMENTAL passé sur GitHub privé et cloné au Desktop, sauf AEFI_Data (choix humain) et AEFI-THESIS-DATA-EXPERIMENTAL (.git incomplet vu du PC : à pousser depuis le Mac). Côté AEFI, paquet AD9106/ADS131A04 pas encore branché : attendre la session « Accélérer la boucle ».
+  État : EXPERIMENTAL sur GitHub privé et au Desktop, sauf AEFI_Data (choix humain) et AEFI-THESIS-DATA-EXPERIMENTAL : 73 objets git absents du PC, non reconstructibles d'ici, à pousser depuis le Mac. AEFI : paquet AD9106/ADS131A04 pas encore branché, attendre « Accélérer la boucle ».
   Éviter : `src/infrastructure/hardware/esp32_serial_lidar/`, `src/infrastructure/hardware/lsm9ds1/`, `src/infrastructure/hardware/oscilloscope_dsox2014/`, `src/infrastructure/hardware/narda_ep600/`, `pyproject.toml`, `uv.lock`.
 
 ## En attente
