@@ -86,6 +86,14 @@ class LogsPanel(BasePanel):
         self.text_edit.setMaximumBlockCount(5000)
         self.text_edit.setStyleSheet("font-family: Consolas; font-size: 11px;")
         logs_layout.addWidget(self.text_edit)
+        # Lines arrive from every thread, one queued signal each. Appended one by one,
+        # a burst (DEBUG of the per-sample events, 2026-12-01) froze the interface:
+        # they are batched, at most one append per interval, the oldest dropped first.
+        self._pending_lines = collections.deque(maxlen=5000)
+        self._flush_timer = QTimer(self)
+        self._flush_timer.setSingleShot(True)
+        self._flush_timer.setInterval(100)
+        self._flush_timer.timeout.connect(self._flush_pending_lines)
 
     def _build_manage_page(self) -> QWidget:
         page = QWidget()
