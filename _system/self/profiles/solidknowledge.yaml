@@ -1,13 +1,12 @@
 # Profil de l'humain dans un dossier de travail de la thèse, lancé par le wrapper VSCode
 # (claude-wrappers/au-vscode/launch.sh). Un seul inject propre, le contexte du repo ; tous les autres
-# sont partagés par lien qualifié, sans copie, depuis GRAPHE-THESE et les packages
-# (modèle : PUBLICATIONS/IEEE-SENSORS-JOURNAL).
+# sont partagés par lien qualifié, sans copie, depuis les packages. GRAPHE-THESE n'est plus monté
+# (2026-12-01) : son inject co-inhabitant est retiré, le graphe se lit par le skill lire-le-graphe-de-these.
 type: agent-profile::au-mcp-sdk
 inject:
   # Arscontexta
   # sh-agent-os d'abord : le socle, puis le domaine (creer-un-workspace)
   - "[[core-profile::sh-agent-os]]"
-  - "[[co-inhabitant::GRAPHE-THESE]]"
   - "[[core-profile::au-writing-style]]"
   - "[[core-profile::au-rules]]"
   - "[[capture-correction::au-govern]]"
