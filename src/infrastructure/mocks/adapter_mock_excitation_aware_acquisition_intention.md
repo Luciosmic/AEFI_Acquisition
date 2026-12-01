@@ -7,6 +7,7 @@ Mock spécialisé combinant une acquisition simulée sensible à la configuratio
 ## Responsibility
 
 - Simuler `IAcquisitionPort` avec des mesures dépendant de l'état d'excitation configuré.
+- Reproduire le signe de la quadrature du banc : la carte simulée sort signe·Q (son câblage, quel que soit le signe déclaré au catalogue), puis le facteur de correction de la lecture de l'ADC s'applique. Un signe faux ou absent donne −Q en simulation comme au banc.
 - Permettre la validation de la cohérence entre configuration d'excitation et données mesurées dans les tests.
 
 ## Design

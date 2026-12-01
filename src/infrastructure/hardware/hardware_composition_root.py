@@ -135,6 +135,9 @@ class HardwareCompositionRoot:
             self.acquisition_port: IAcquisitionPort = ExcitationAwareAcquisitionPort(
                 base_acquisition_port=base_acquisition_port,
                 excitation_port=self.excitation_port,
+                # The simulated board is wired like the bench one (quadrature P/N swapped).
+                simulated_board_quadrature_sign=-1,
+                quadrature_sign_correction=self.quadrature_sign_correction,
             )
             logger.info("Acquisition -> wrapped with ExcitationAwareAcquisitionPort (simulation)")
         else:

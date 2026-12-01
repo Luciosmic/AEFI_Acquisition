@@ -31,6 +31,9 @@ class TestHardwareCompositionRoot(unittest.TestCase):
         # The quadrature sign is applied by the ADC adapter the MCU root built, under the simulation wrapper.
         self.assertIsInstance(hw.quadrature_sign_correction, IQuadratureSignCorrectionPort)
         self.assertIs(hw.quadrature_sign_correction, hw.mcu_root.acquisition)
+        # Mock mode goes through the sign path too: board wired -Q, corrected by that same adapter.
+        self.assertEqual(hw.acquisition_port._board_quadrature_sign, -1)
+        self.assertIs(hw.acquisition_port._quadrature_sign_correction, hw.quadrature_sign_correction)
 
 
 if __name__ == '__main__':
