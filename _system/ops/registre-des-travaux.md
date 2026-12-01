@@ -13,7 +13,7 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   Éviter : `src/infrastructure/hardware/esp32_serial_lidar/`, `src/infrastructure/hardware/lsm9ds1/`, `src/infrastructure/hardware/oscilloscope_dsox2014/`, `src/infrastructure/hardware/narda_ep600/`, `pyproject.toml`, `uv.lock`.
 
 - **2026-12-01 16:49 — Démonter GRAPHE-THESE du dépôt dev.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-01-demonter-graphe-these-du-depot-de-dev/`. Session : `d7780783-a761-45a1-8596-0a31a4710591`.
-  État : GRAPHE-THESE retiré de repo.yaml et workspace.yaml, skill lire-le-graphe-de-these écrit, 0 erreur nouvelle. Calcul du moteur après une écriture : ≥ 70 s avant, 22 s après. Attente : signal de l'humain pour redémarrer le moteur, puis remesure.
+  État : Moteur redémarré (pid 69428). GRAPHE-THESE retiré mais remonté à 17:17 par discover: PILOTAGE, dont le dossier Dropbox vient d'arriver (PILOTAGE dépend de GRAPHE-THESE et MANUSCRIT). Attente : accord de l'humain pour retirer PILOTAGE, puis remesure.
   Éviter : `.arsumbris/repo.yaml`, `.arsumbris/workspace.yaml`.
 
 ## En attente
