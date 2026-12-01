@@ -18,6 +18,10 @@ Design:
 - Quantization estimate: Vref / (2^N · Gain · √OSR); input-referred noise is set by OSR, not by the digital gain (datasheet SBAS590E 8.1)
 - acquire_sample() = request_raw_sample() (serial round-trip, run by the MCU link process
   when streaming) + measurement_from_raw() (parsing and conversion, run by the application)
+- measurement_from_raw() is where every reading becomes volts: the quadrature sign
+  correction (IQuadratureSignCorrectionPort) is applied there, once, to the three
+  quadrature voltages. Factor 1 until QuadratureSignCorrectionHandler gives the
+  mounted conditioning board's declared sign (never corrected on a guess).
 """
 
 from dataclasses import dataclass
@@ -28,6 +32,7 @@ import math
 import time
 
 from application.shared.ports.i_acquisition_port import IAcquisitionPort
+from application.shared.ports.i_quadrature_sign_correction_port import IQuadratureSignCorrectionPort
 from domain.shared_kernel.value_objects.acquisition.aefi_voltage_measurement import AefiVoltageMeasurement
 import json
 import os
@@ -47,7 +52,7 @@ class ADCHardwareConfig:
     sampling_rate_hz: float  # Output data rate after decimation
 
 
-class ADS131A04Adapter(IAcquisitionPort):
+class ADS131A04Adapter(IAcquisitionPort, IQuadratureSignCorrectionPort):
     """
     Infrastructure adapter for ADS131A04 ADC.
     Implements IAcquisitionPort interface.
@@ -77,7 +82,20 @@ class ADS131A04Adapter(IAcquisitionPort):
         self._last_n_avg = 1  # last value read successfully from the config file
         self._n_avg_file_key = None  # (mtime_ns, size) of the file _last_n_avg was read from
         self._read_n_avg = n_avg_reader or self._read_n_avg_from_config_file
-    
+        self._quadrature_factor = 1  # IQuadratureSignCorrectionPort: nothing corrected until told
+
+    # -- IQuadratureSignCorrectionPort -------------------------------------------------
+
+    def set_quadrature_correction_factor(self, factor: int) -> None:
+        if factor not in (-1, 1):
+            raise ValueError(f"quadrature correction factor must be -1 or +1, got {factor}")
+        if factor != self._quadrature_factor:
+            logger.info("Quadrature voltages now multiplied by %+d at the ADC reading", factor)
+        self._quadrature_factor = factor
+
+    def get_quadrature_correction_factor(self) -> int:
+        return self._quadrature_factor
+
     def load_config(self, config_dict: dict) -> None:
         """
         Load hardware configuration from a dictionary (typically parsed from JSON).
@@ -156,14 +174,15 @@ class ADS131A04Adapter(IAcquisitionPort):
             logger.error("Parsing error: %s", e)
             raise RuntimeError(f"Failed to parse ADC data: {e}, response: '{response}'")
         
-        # Convert raw codes to voltages
+        # Convert raw codes to voltages; quadrature channels (2, 4, 6) get the sign correction
+        q = self._quadrature_factor
         return AefiVoltageMeasurement(
             voltage_x_in_phase=self._convert_raw_to_volts(raw_codes[0], channel=1),
-            voltage_x_quadrature=self._convert_raw_to_volts(raw_codes[1], channel=2),
+            voltage_x_quadrature=q * self._convert_raw_to_volts(raw_codes[1], channel=2),
             voltage_y_in_phase=self._convert_raw_to_volts(raw_codes[2], channel=3),
-            voltage_y_quadrature=self._convert_raw_to_volts(raw_codes[3], channel=4),
+            voltage_y_quadrature=q * self._convert_raw_to_volts(raw_codes[3], channel=4),
             voltage_z_in_phase=self._convert_raw_to_volts(raw_codes[4], channel=5),
-            voltage_z_quadrature=self._convert_raw_to_volts(raw_codes[5], channel=6),
+            voltage_z_quadrature=q * self._convert_raw_to_volts(raw_codes[5], channel=6),
             timestamp=timestamp,
             uncertainty_estimate_volts=self._estimate_uncertainty()
         )

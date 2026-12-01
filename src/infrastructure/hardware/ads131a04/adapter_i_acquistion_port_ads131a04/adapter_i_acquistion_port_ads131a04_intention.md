@@ -3,7 +3,7 @@ type: adaptateur::solidai-hexagonal
 tldr: "Adaptateur `adapter_i_acquistion_port_ads131a04` : Implémenter `acquire_sample() → AefiVoltageMeasurement` : déclencher une acquisition ADS131A04, lire les 6 canaux (X/Y/Z × In-Phase/Quadrature), convertir en volts, retourner."
 code: ["[[src/infrastructure/hardware/ads131a04/adapter_i_acquistion_port_ads131a04/adapter_i_acquistion_port_ads131a04.py]]"]
 cause_de_changement: outil
-implements: ["[[src/application/shared/ports/i_acquisition_port_intention]]"]
+implements: ["[[src/application/shared/ports/i_acquisition_port_intention]]", "[[src/application/shared/ports/i_quadrature_sign_correction_port_intention]]"]
 ---
 # adapter_i_acquisition_port_ads131a04 — Intention
 
@@ -14,6 +14,7 @@ Adaptateur Real implémentant `IAcquisitionPort` pour l'ADC ADS131A04 via le MCU
 ## Responsibility
 
 - Implémenter `acquire_sample() → AefiVoltageMeasurement` : déclencher une acquisition ADS131A04, lire les 6 canaux (X/Y/Z × In-Phase/Quadrature), convertir en volts, retourner.
+- Implémenter `IQuadratureSignCorrectionPort` : multiplier les trois voies en quadrature (canaux 2, 4, 6) par le facteur reçu, dans `measurement_from_raw`, seul passage de toutes les lectures (échantillon isolé et flux du processus de lien MCU). Facteur 1 tant que `QuadratureSignCorrectionHandler` n'a rien donné : jamais de correction devinée (décision du 2026-11-27, quadrature inversée par la carte de conditionnement).
 - Gérer les erreurs de communication MCU et les convertir en exceptions Python claires.
 
 ## Design
