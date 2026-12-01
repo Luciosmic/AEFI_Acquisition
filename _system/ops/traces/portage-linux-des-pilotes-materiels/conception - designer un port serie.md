@@ -24,7 +24,10 @@ flowchart TD
     C -- oui --> D[à trancher : refus ou repli]
 ```
 
-## Point à trancher
+## Point tranché par l'agent, à confirmer par l'humain
+
+L'humain a demandé d'avancer en autonomie le 2026-12-01 sans répondre à cette question : la recommandation (refus) est codée.
+Écart à la conception : le microcontrôleur cherche son port à chaque connexion, et non à la composition, pour qu'un refus s'affiche comme un échec de connexion au lieu d'arrêter le démarrage.
 
 Le numéro configuré est absent, et le port statique appartient à une puce USB qui porte un autre numéro. Se replier enverrait des commandes à un autre appareil. Recommandation : refuser la connexion, avec un message qui nomme le numéro attendu et celui trouvé. Le cas légitime est le remplacement d'un convertisseur : l'opérateur met alors le nouveau numéro dans la configuration.
 
