@@ -12,6 +12,9 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : EXPERIMENTAL sur GitHub privé et au Desktop, sauf AEFI_Data (choix humain) et AEFI-THESIS-DATA-EXPERIMENTAL : 73 objets git absents du PC, non reconstructibles d'ici, à pousser depuis le Mac. AEFI : paquet AD9106/ADS131A04 pas encore branché, attendre « Accélérer la boucle ».
   Éviter : `src/infrastructure/hardware/esp32_serial_lidar/`, `src/infrastructure/hardware/lsm9ds1/`, `src/infrastructure/hardware/oscilloscope_dsox2014/`, `src/infrastructure/hardware/narda_ep600/`, `pyproject.toml`, `uv.lock`.
 
+- **2026-12-01 16:49 — Démonter GRAPHE-THESE du dépôt dev.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-01-demonter-graphe-these-du-depot-de-dev/`. Session : `d7780783-a761-45a1-8596-0a31a4710591`.
+  État : Étapes 1 et 2 (vérifier les hypothèses, mesurer une écriture, recenser) ; rien retiré avant l'accord de l'humain.
+
 ## En attente
 
 - **2026-11-27 18:20 — Accélérer la boucle d'acquisition logicielle.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-accelerer-la-boucle-d-acquisition/`. Session : `ba41e867-56a6-41db-bf6f-2257fc382482`.
