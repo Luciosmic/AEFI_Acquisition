@@ -5,3 +5,4 @@
 18:35 | constat | echecs=golden_master_test x3 : écarts identiques au commit qui a créé l'étalon (0ad67bce) sur ce PC, interpolated 4e-4 sur une échelle de 2 ; comparaison exacte d'un étalon fait sur une autre machine, cause de l'écart d'interpolation non cherchée
 18:40 | jalon | push=origin/develop et origin/main à 9bdc9eda ; checkout AEFI_Acquisition avancé, configs et calibrations inchangées, dépendance arcus-performax-4ex installée, import de interface.main réussi
 18:40 | constat | non_verifie=application lancée sur le banc ; signe de la quadrature et autres nouveautés matérielles attendent l'essai de l'humain | non_inclus=feature/drivers-publies, feature/portage-linux (essai au banc requis)
+18:24 | fin | resultat=origin/develop et origin/main à 9bdc9eda, checkout du banc à jour ; suite : 2289 réussis, 5 échecs antérieurs du post-traitement., entree=Pousser develop et avancer main, session=45fa2768
