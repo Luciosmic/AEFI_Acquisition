@@ -359,6 +359,8 @@ class FrequencySweepService(IApiFrequencySweepService):
                 level_s1_s2_percent=operator.level_s1_s2.value,
                 level_s3_s4_percent=operator.level_s3_s4.value,
                 operator_frequency_hz=operator.frequency,
+                applied_level_s1_s2_percent=self._excitation_service.get_applied_excitation().level_s1_s2_percent,
+                applied_level_s3_s4_percent=self._excitation_service.get_applied_excitation().level_s3_s4_percent,
             ),
             stream_started_here=stream_started_here,
             operator_name=request.operator_name,
