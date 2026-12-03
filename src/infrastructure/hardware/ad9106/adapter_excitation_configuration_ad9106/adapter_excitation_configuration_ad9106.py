@@ -186,6 +186,13 @@ class AdapterExcitationConfigurationAD9106(IExcitationPort):
 
         self._publish_channel_config_changed(applied_gain_by_channel, dds_config["phases"])
         self._current_params = params
+        # channel 1 = DDS1 -> S3/S4, channel 2 = DDS2 -> S1/S2
+        return AppliedExcitationDTO(
+            level_s1_s2_percent=self.applied_level_percent(applied_gain_by_channel[2]),
+            level_s3_s4_percent=self.applied_level_percent(applied_gain_by_channel[1]),
+            gain_code_s1_s2=applied_gain_by_channel[2],
+            gain_code_s3_s4=applied_gain_by_channel[1],
+        )
 
     def set_gain(self, level_s1_s2_percent: float, level_s3_s4_percent: float) -> None:
         """
