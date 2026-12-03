@@ -115,6 +115,18 @@ class ExcitationPresenter(QObject):
             logger.error(error_msg)
             self.excitation_error.emit(error_msg)
 
+    @staticmethod
+    def format_applied_level(level_percent: float, gain_code: int) -> str:
+        """Display text of an applied level: 'applied 19.78 % (DDS code 1088)'."""
+        return f"applied {level_percent:.2f} % (DDS code {gain_code})"
+
+    def _emit_applied_levels(self) -> None:
+        applied = self._service.get_applied_excitation()
+        self.applied_levels_updated.emit(
+            self.format_applied_level(applied.level_s1_s2_percent, applied.gain_code_s1_s2),
+            self.format_applied_level(applied.level_s3_s4_percent, applied.gain_code_s3_s4),
+        )
+
     def get_current_parameters(self) -> ExcitationParameters:
         """Get current excitation parameters from service."""
         return self._service.get_current_parameters()
