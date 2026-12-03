@@ -30,6 +30,16 @@ class MockExcitationPort(IExcitationPort):
         if old_params:
             logger.debug(f"apply_excitation: Previous: {old_params.mode.name} -> New: {params.mode.name}")
         logger.debug("apply_excitation: last_parameters updated, ready for next acquisition")
+        # Same rounding as the real adapter: the DDS keeps multiples of 16 of the gain code.
+        real = AdapterExcitationConfigurationAD9106
+        code_s1_s2 = real.gain_code(params.level_s1_s2.value)
+        code_s3_s4 = real.gain_code(params.level_s3_s4.value)
+        return AppliedExcitationDTO(
+            level_s1_s2_percent=real.applied_level_percent(code_s1_s2),
+            level_s3_s4_percent=real.applied_level_percent(code_s3_s4),
+            gain_code_s1_s2=code_s1_s2,
+            gain_code_s3_s4=code_s3_s4,
+        )
 
     def set_gain(self, level_s1_s2_percent: float, level_s3_s4_percent: float) -> None:
         if self.last_parameters is None:
