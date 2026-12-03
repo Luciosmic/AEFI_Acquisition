@@ -329,6 +329,21 @@ class AdapterExcitationConfigurationAD9106(IExcitationPort):
         
         return config
     
+    @classmethod
+    def gain_code(cls, level_percent: float) -> int:
+        """DDS gain code the AD9106 applies for a level in percent.
+
+        The level maps linearly to 0..MAX_EXCITATION_GAIN, then rounds down
+        to the chip's step of 16 (bits [3:0] of DACx_DGAIN are ignored, AD9106
+        datasheet Rev. C, p. 26, tables 51 to 54): 20 % -> 1100 -> 1088.
+        """
+        return ad9106_effective_code(int((level_percent / 100.0) * cls.MAX_EXCITATION_GAIN))
+
+    @classmethod
+    def applied_level_percent(cls, gain_code: int) -> float:
+        """Level in percent that an applied DDS gain code stands for (1088 -> 19.78 %)."""
+        return (gain_code / cls.MAX_EXCITATION_GAIN) * 100.0
+
     def get_controller(self) -> AD9106Controller:
         """Get the underlying AD9106Controller (for lifecycle initialization)."""
         return self._controller
