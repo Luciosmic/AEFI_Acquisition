@@ -25,6 +25,26 @@ from domain.shared_kernel.operation_result import OperationResult
 logger = logging.getLogger(__name__)
 
 
+# The digital gain (DACx_DGAIN), digital offset (DACxDOF) and constant
+# (DACx_CONST) registers hold a 12-bit field in bits [15:4]; bits [3:0] are
+# reserved and ignored. A written code is applied as its multiple of 16 below.
+# Source: AD9106 datasheet Rev. C (Analog Devices, 2024), p. 26 and register
+# map tables 35-38 (DACxDOF, p. 42-43), 47-50 (DACx_CST, p. 46) and 51-54
+# (DACx_DGAIN, p. 47-48); archived in GRAPHE-THESE
+# 0_archives/zotero/analogdevicesAD9106QuadLow2024/.
+# Same rule as the shared driver ad9106_ads131a04 v0.2.0, of which this file
+# is a copy.
+AD9106_CODE_STEP = 16
+
+
+def ad9106_effective_code(code: int) -> int:
+    """Code the AD9106 applies for a code written to a [15:4] register.
+
+    The 4 low bits are ignored: 300 -> 288, 500 -> 496, 5500 -> 5488.
+    """
+    return code - code % AD9106_CODE_STEP
+
+
 class AD9106Controller:
     """
     Controller for AD9106 DDS hardware.
