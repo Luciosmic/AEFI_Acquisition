@@ -319,7 +319,7 @@ class TestAD9106Adapter(DiagramFriendlyTest):
 
         memory_state = self.controller.get_memory_state()
         expected_gain_s1_s2 = 1648  # 30 % -> 1650 -> 1648
-        expected_gain_s3_s4 = int((70.0 / 100.0) * 5500)
+        expected_gain_s3_s4 = 3840  # 70 % -> 3850 -> 3840
         self.assertEqual(memory_state["DDS"]["Gain"][2], expected_gain_s1_s2)  # channel 2 -> S1/S2
         self.assertEqual(memory_state["DDS"]["Gain"][1], expected_gain_s3_s4)  # channel 1 -> S3/S4
         self.assertNotEqual(memory_state["DDS"]["Gain"][1], memory_state["DDS"]["Gain"][2])
