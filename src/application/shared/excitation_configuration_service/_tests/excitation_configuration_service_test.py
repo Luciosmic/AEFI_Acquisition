@@ -210,5 +210,37 @@ class TestExcitationConfigurationService(DiagramFriendlyTest):
         self.event_bus.publish.assert_not_called()
 
 
+    # -- applied excitation: the DDS rounds the gain code down to a multiple of 16 --
+
+    def test_applied_excitation_is_off_initially(self) -> None:
+        self.assertEqual(self.service.get_applied_excitation(), AppliedExcitationDTO.off())
+
+    def test_set_excitation_keeps_what_the_port_applied_and_the_request_apart(self) -> None:
+        applied = AppliedExcitationDTO(
+            level_s1_s2_percent=1088 / 5500 * 100, level_s3_s4_percent=2736 / 5500 * 100,
+            gain_code_s1_s2=1088, gain_code_s3_s4=2736,
+        )
+        self.port.apply_excitation.return_value = applied
+
+        self.service.set_excitation(ExcitationMode.X_DIR, 20.0, 50.0, 1000.0)
+
+        self.assertEqual(self.service.get_applied_excitation(), applied)
+        # the request stays as set: it is what a mute/unmute or a sweep re-applies
+        params = self.service.get_current_parameters()
+        self.assertAlmostEqual(params.level_s1_s2.value, 20.0)
+        self.assertAlmostEqual(params.level_s3_s4.value, 50.0)
+
+    def test_external_dds_channel_change_updates_the_applied_level_and_code(self) -> None:
+        handler = self._dds_channel_handler()
+
+        handler(DdsChannelConfigChanged(channel=2, gain=1088, phase=32768))  # channel 2 -> S1/S2
+
+        applied = self.service.get_applied_excitation()
+        self.assertEqual(applied.gain_code_s1_s2, 1088)
+        self.assertAlmostEqual(applied.level_s1_s2_percent, 1088 / 5500 * 100)
+        self.assertEqual(applied.gain_code_s3_s4, 0)  # untouched
+        self.assertEqual(applied.level_s3_s4_percent, 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()
