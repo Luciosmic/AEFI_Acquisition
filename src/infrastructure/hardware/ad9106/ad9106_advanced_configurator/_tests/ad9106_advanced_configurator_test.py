@@ -251,7 +251,7 @@ class TestAD9106AdvancedConfiguratorDds3Dds4GainLink(unittest.TestCase):
 
         gains = self.controller.get_memory_state()["DDS"]["Gain"]
         self.assertEqual(gains[3], 2000)
-        self.assertEqual(gains[4], 9000)
+        self.assertEqual(gains[4], 8992)  # 9000 applied as 8992 (multiple of 16)
 
     def test_link_persisted_to_last_config(self):
         self.configurator.apply_config({"link_dds3_dds4_gain": False})
