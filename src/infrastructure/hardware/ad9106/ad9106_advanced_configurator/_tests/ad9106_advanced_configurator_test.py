@@ -187,7 +187,7 @@ class TestAD9106AdvancedConfiguratorLink(unittest.TestCase):
 
         gains = self.controller.get_memory_state()["DDS"]["Gain"]
         self.assertEqual(gains[1], 2000)
-        self.assertEqual(gains[2], 9000)
+        self.assertEqual(gains[2], 8992)  # 9000 applied as 8992 (multiple of 16)
 
     def test_link_toggle_publishes_excitation_dds_link_changed(self):
         self.configurator.apply_config({"link_dds1_dds2": False})
