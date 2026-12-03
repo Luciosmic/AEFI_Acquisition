@@ -93,6 +93,12 @@ class ExcitationConfigurationService:
         matches a known mode's phase pattern (e.g. an arbitrary phase)."""
         self._last_known_phase_by_channel[event.channel] = event.phase
         new_level_percent = (event.gain / _MAX_EXCITATION_GAIN) * 100.0
+        # event.gain is the effective code the DDS applies (every writer
+        # publishes it after the hardware rounding), so this level is applied.
+        if event.channel == 1:
+            self._applied = replace(self._applied, level_s3_s4_percent=new_level_percent, gain_code_s3_s4=event.gain)
+        else:
+            self._applied = replace(self._applied, level_s1_s2_percent=new_level_percent, gain_code_s1_s2=event.gain)
 
         # channel 1 = DDS1 -> feeds S3/S4; channel 2 = DDS2 -> feeds S1/S2
         if event.channel == 1:
