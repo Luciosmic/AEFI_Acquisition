@@ -67,6 +67,9 @@ class AdapterExcitationConfigurationAD9106(IExcitationPort):
     # Mapping: 100% level corresponds to this hardware gain value
     # This is the maximum practical gain for excitation (not the absolute hardware max)
     MAX_EXCITATION_GAIN = 5500  # 100% level maps to 5500
+    # The AD9106 applies only multiples of 16 of a gain code (DACx_DGAIN keeps
+    # 12 bits in [15:4]): 5500 is applied as 5488, so 100% comes out as 99.78%.
+    # See gain_code() and applied_level_percent().
     
     # Phase mapping — see config_templates/aefi_device_config.json (single source of truth).
     # AD9106_CH1 is always 0°. Phases are 16-bit (0=0°, 16384=90°, 32768=180°, 49152=270°).
