@@ -155,7 +155,7 @@ class AdapterExcitationConfigurationAD9106(IExcitationPort):
         # feeds spheres S1/S2 — the reverse of the naive channel-number assumption.
         active_channels = dds_config["active_channels"]
         applied_gain_by_channel = {
-            1: int((params.level_s3_s4.value / 100.0) * self.MAX_EXCITATION_GAIN) if 1 in active_channels else 0,
+            1: self.gain_code(params.level_s3_s4.value) if 1 in active_channels else 0,
             2: int((params.level_s1_s2.value / 100.0) * self.MAX_EXCITATION_GAIN) if 2 in active_channels else 0,
         }
         hardware = self._controller.get_memory_state()["DDS"]
