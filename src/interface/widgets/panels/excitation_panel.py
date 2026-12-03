@@ -547,6 +547,11 @@ class ExcitationPanel(QWidget):
             self.freq_spin.blockSignals(False)
             self.blockSignals(False)
 
+    def set_applied_levels(self, s1_s2_text: str, s3_s4_text: str) -> None:
+        """Show the level the DDS really applies next to each requested level."""
+        self.applied_s1_s2_label.setText(s1_s2_text)
+        self.applied_s3_s4_label.setText(s3_s4_text)
+
     def set_synchronous_detection_state(
         self, s1, s2, s3, s4, delta_phi_corrige, lock_in_gain_below_default
     ) -> None:
