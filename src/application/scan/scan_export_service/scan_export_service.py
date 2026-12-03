@@ -582,6 +582,8 @@ class ScanExportService:
                 mode=excitation.mode.name,
                 level_s1_s2_percent=excitation.level_s1_s2.value,
                 level_s3_s4_percent=excitation.level_s3_s4.value,
+                applied_level_s1_s2_percent=applied.level_s1_s2_percent,
+                applied_level_s3_s4_percent=applied.level_s3_s4_percent,
             ),
             owner=owner,
             held_controls=("excitation",) if owner else (),
