@@ -48,6 +48,11 @@ AEFI_Acquisition et les scripts de caractérisation l'installent au lieu de reco
 - [ ] AD9106, ADS131A04 et microcontrôleur : reporté, `mcu_serial_communicator.py` est un
   chemin à éviter de la session « Accélérer la boucle d'acquisition logicielle ». Le dossier
   `AD9106_ADS131A04` n'est pas versionné non plus.
+  Mise à jour 2026-12-03 : le paquet `ad9106_ads131a04` est publié (repo
+  `driver-ad9106-ads131a04`, v0.2.0 : gain, offset et constante rendus comme code effectif,
+  multiple de 16). `develop` garde sa copie du contrôleur, alignée sur la même règle. Reste :
+  remplacer les copies (contrôleurs, liaison série, Fake) par le paquet sur
+  `feature/drivers-publies`, puis essai au banc avant la fusion.
 - Hors périmètre : Kapteos et impédancemètre ADS941, sans adaptateur dans AEFI.
 
 ## Notes
