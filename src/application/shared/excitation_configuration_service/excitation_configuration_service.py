@@ -56,6 +56,10 @@ class ExcitationConfigurationService:
         self._event_bus = event_bus
         self._current_params = ExcitationParameters.off()
         self._muted_params: ExcitationParameters | None = None
+        # What the hardware really applies (the DDS rounds the gain code down
+        # to its step): _current_params keeps the operator's request, which is
+        # what is re-applied after a mute or a sweep; this is what is emitted.
+        self._applied = AppliedExcitationDTO.off()
         self._last_known_phase_by_channel: Dict[int, int] = {1: 0, 2: 0}
         # Link S1-S2 = S3-S4 (DDS1/DDS2 gain), shared with the Hardware
         # Advanced Config tab's own link_dds1_dds2 parameter — defaults True
