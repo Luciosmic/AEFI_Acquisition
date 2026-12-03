@@ -201,7 +201,7 @@ class AdapterExcitationConfigurationAD9106(IExcitationPort):
         active_channels = dds_config["active_channels"]
         gain_by_channel = {
             1: self.gain_code(level_s3_s4_percent) if 1 in active_channels else 0,
-            2: int((level_s1_s2_percent / 100.0) * self.MAX_EXCITATION_GAIN) if 2 in active_channels else 0,
+            2: self.gain_code(level_s1_s2_percent) if 2 in active_channels else 0,
         }
         for channel in (1, 2):
             result = self._controller.set_dds_gain(channel, gain_by_channel[channel])
