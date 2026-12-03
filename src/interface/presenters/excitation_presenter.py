@@ -72,6 +72,7 @@ class ExcitationPresenter(QObject):
         )
         self.link_state_changed.emit(self._service.is_linked())
         self.controller_changed.emit(self._service.get_controller() or "")
+        self._emit_applied_levels()
 
     @Slot(bool)
     def on_link_toggled(self, linked: bool) -> None:
