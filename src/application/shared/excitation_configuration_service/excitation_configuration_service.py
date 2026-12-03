@@ -3,6 +3,7 @@ from dataclasses import replace
 from typing import Dict, Optional
 
 from .ports.i_excitation_port import IExcitationPort
+from .dtos.applied_excitation_dto import AppliedExcitationDTO
 from domain.shared_kernel.excitation.value_objects.excitation_parameters import ExcitationParameters
 from domain.shared_kernel.excitation.value_objects.excitation_level import ExcitationLevel
 from domain.shared_kernel.excitation.value_objects.excitation_mode import ExcitationMode
