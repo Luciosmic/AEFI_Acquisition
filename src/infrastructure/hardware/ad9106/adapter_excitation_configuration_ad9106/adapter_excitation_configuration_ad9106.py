@@ -115,7 +115,7 @@ class AdapterExcitationConfigurationAD9106(IExcitationPort):
         _get_current_excitation, which checks hasattr(..., 'last_parameters'))."""
         return self._current_params
 
-    def apply_excitation(self, params: ExcitationParameters) -> None:
+    def apply_excitation(self, params: ExcitationParameters) -> AppliedExcitationDTO:
         """
         Apply excitation parameters to AD9106 hardware.
         
