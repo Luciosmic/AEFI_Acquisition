@@ -42,7 +42,7 @@ from application.shared.excitation_configuration_service.ports.i_excitation_port
 from application.shared.excitation_configuration_service.dtos.applied_excitation_dto import AppliedExcitationDTO
 
 # INFRASTRUCTURE
-from infrastructure.hardware.ad9106.ad9106_controller import AD9106Controller
+from infrastructure.hardware.ad9106.ad9106_controller import AD9106Controller, ad9106_effective_code
 from infrastructure.hardware.micro_controller.mcu_serial_communicator import MCU_SerialCommunicator
 from infrastructure.hardware.micro_controller.hardware_config_resolution import (
     load_json_if_exists,
