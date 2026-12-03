@@ -1,0 +1,2 @@
+16:00 | depart | quoi=gain, offset et constante AD9106 ramenés au multiple de 16 inférieur : pilote partagé ad9106_ads131a04 v0.2.0, puis adaptateur d'excitation et service AEFI | session=5b0f8db1-12b1-48ea-966a-00d390da322c
+16:00 | constat | fiche AD9106 Rev. C : DACxDOF tables 35-38 p. 42-43, DACx_CONST tables 47-50 p. 46, DACx_DGAIN tables 51-54 p. 47-48, tous 12 bits dans [15:4], [3:0] réservés
