@@ -113,7 +113,7 @@ class TestAD9106AdvancedConfiguratorChannelEvent(unittest.TestCase):
 
         self.assertEqual({e.channel for e in self.events}, {1, 2})
         by_channel = {e.channel: e for e in self.events}
-        self.assertEqual(by_channel[1].gain, 1000)
+        self.assertEqual(by_channel[1].gain, 992)  # 1000 typed, 992 applied: the DDS keeps multiples of 16
         self.assertEqual(by_channel[1].phase, 0)
         self.assertEqual(by_channel[2].gain, 2000)
         self.assertEqual(by_channel[2].phase, 16000)
