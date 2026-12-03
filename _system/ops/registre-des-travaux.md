@@ -8,6 +8,9 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
 - **2026-11-27 19:12 — Signe quadrature et unité de conversion.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\signe-de-la-quadrature-et-unite-de-conversion/`. Session : `e782ef82-a9e2-43a8-8b9b-7e6db3577e17`.
   État : Tranches 1, 1 bis, 2 et simulateur faits. V4 à −1 confirmé par l'humain ; essai au banc fait par l'humain plus tard, hors chantier. Reste : décision de l'humain sur la tranche 3 (post-traitement des fichiers anciens).
 
+- **2026-12-03 16:00 — Gain AD9106 au multiple de 16.** Repos : aefi-acquisition, driver-ad9106-ads131a04. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-publier-les-drivers-avec-leurs-adaptateurs/`. Session : `5b0f8db1-12b1-48ea-966a-00d390da322c`.
+  État : Pilote partagé v0.2.0 (gain, offset, constante au multiple de 16), puis adaptateur d'excitation et service AEFI. Trace : _system/ops/traces/2026-12-03-gain-ad9106-au-multiple-de-16/
+
 ## En attente
 
 - **2026-11-27 18:20 — Accélérer la boucle d'acquisition logicielle.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-accelerer-la-boucle-d-acquisition/`. Session : `ba41e867-56a6-41db-bf6f-2257fc382482`.
