@@ -278,16 +278,17 @@ class AD9106Controller:
         except Exception as e:
             return OperationResult.fail(f"Set modes failed: {str(e)}")
     
-    def set_dds_gain(self, channel: int, value: int) -> OperationResult[None, str]:
+    def set_dds_gain(self, channel: int, value: int) -> OperationResult[int, str]:
         """
         COMMAND: Configure gain for a specific DDS channel.
         
         Args:
             channel: DDS channel (1-4)
-            value: Gain value (0 to 16376)
+            value: Gain value (0 to 16376), written as is
             
         Returns:
-            OperationResult indicating success or failure
+            OperationResult with the effective code the chip applies
+            (value rounded down to a multiple of 16), or the failure
         """
         if not (1 <= channel <= 4) or not (0 <= value <= 16376):
             return OperationResult.fail(f"Invalid parameters: channel={channel}, value={value}")
@@ -303,10 +304,11 @@ class AD9106Controller:
             if not success:
                 return OperationResult.fail(f"Failed to write Gain value: {response}")
             
-            # Update memory state
-            self._memory_state["DDS"]["Gain"][channel] = value
+            # The chip ignores bits [3:0]: keep and return the applied code
+            effective = ad9106_effective_code(value)
+            self._memory_state["DDS"]["Gain"][channel] = effective
             
-            return OperationResult.ok(None)
+            return OperationResult.ok(effective)
             
         except Exception as e:
             return OperationResult.fail(f"Set gain failed: {str(e)}")
@@ -345,16 +347,17 @@ class AD9106Controller:
         except Exception as e:
             return OperationResult.fail(f"Set phase failed: {str(e)}")
     
-    def set_dds_offset(self, channel: int, value: int) -> OperationResult[None, str]:
+    def set_dds_offset(self, channel: int, value: int) -> OperationResult[int, str]:
         """
         COMMAND: Configure offset for a specific DDS channel.
         
         Args:
             channel: DDS channel (1-4)
-            value: Offset value (0 to 65535)
+            value: Offset value (0 to 65535), written as is
             
         Returns:
-            OperationResult indicating success or failure
+            OperationResult with the effective code the chip applies
+            (value rounded down to a multiple of 16), or the failure
         """
         if not (1 <= channel <= 4) or not (0 <= value <= 65535):
             return OperationResult.fail(f"Invalid parameters: channel={channel}, value={value}")
@@ -370,24 +373,26 @@ class AD9106Controller:
             if not success:
                 return OperationResult.fail(f"Failed to write Offset value: {response}")
             
-            # Update memory state
-            self._memory_state["DDS"]["Offset"][channel] = value
+            # The chip ignores bits [3:0]: keep and return the applied code
+            effective = ad9106_effective_code(value)
+            self._memory_state["DDS"]["Offset"][channel] = effective
             
-            return OperationResult.ok(None)
+            return OperationResult.ok(effective)
             
         except Exception as e:
             return OperationResult.fail(f"Set offset failed: {str(e)}")
     
-    def set_dds_const(self, channel: int, value: int) -> OperationResult[None, str]:
+    def set_dds_const(self, channel: int, value: int) -> OperationResult[int, str]:
         """
         COMMAND: Configure DC constant for a specific DDS channel.
         
         Args:
             channel: DDS channel (1-4)
-            value: DC constant value (0 to 65535)
+            value: DC constant value (0 to 65535), written as is
             
         Returns:
-            OperationResult indicating success or failure
+            OperationResult with the effective code the chip applies
+            (value rounded down to a multiple of 16), or the failure
         """
         if not (1 <= channel <= 4) or not (0 <= value <= 65535):
             return OperationResult.fail(f"Invalid parameters: channel={channel}, value={value}")
@@ -403,10 +408,11 @@ class AD9106Controller:
             if not success:
                 return OperationResult.fail(f"Failed to write Const value: {response}")
             
-            # Update memory state
-            self._memory_state["DDS"]["Const"][channel] = value
+            # The chip ignores bits [3:0]: keep and return the applied code
+            effective = ad9106_effective_code(value)
+            self._memory_state["DDS"]["Const"][channel] = effective
             
-            return OperationResult.ok(None)
+            return OperationResult.ok(effective)
             
         except Exception as e:
             return OperationResult.fail(f"Set const failed: {str(e)}")
@@ -580,33 +586,33 @@ class AD9106Controller:
         
         # Offsets
         elif address == 34:  # DAC4DOF
-            self._memory_state["DDS"]["Offset"][4] = value
+            self._memory_state["DDS"]["Offset"][4] = ad9106_effective_code(value)
         elif address == 35:  # DAC3DOF
-            self._memory_state["DDS"]["Offset"][3] = value
+            self._memory_state["DDS"]["Offset"][3] = ad9106_effective_code(value)
         elif address == 36:  # DAC2DOF
-            self._memory_state["DDS"]["Offset"][2] = value
+            self._memory_state["DDS"]["Offset"][2] = ad9106_effective_code(value)
         elif address == 37:  # DAC1DOF
-            self._memory_state["DDS"]["Offset"][1] = value
+            self._memory_state["DDS"]["Offset"][1] = ad9106_effective_code(value)
         
         # Constants
         elif address == 49:  # Const_1
-            self._memory_state["DDS"]["Const"][1] = value
+            self._memory_state["DDS"]["Const"][1] = ad9106_effective_code(value)
         elif address == 48:  # Const_2
-            self._memory_state["DDS"]["Const"][2] = value
+            self._memory_state["DDS"]["Const"][2] = ad9106_effective_code(value)
         elif address == 47:  # Const_3
-            self._memory_state["DDS"]["Const"][3] = value
+            self._memory_state["DDS"]["Const"][3] = ad9106_effective_code(value)
         elif address == 46:  # Const_4
-            self._memory_state["DDS"]["Const"][4] = value
+            self._memory_state["DDS"]["Const"][4] = ad9106_effective_code(value)
         
         # Gains
         elif address == 53:  # Gain_1
-            self._memory_state["DDS"]["Gain"][1] = value
+            self._memory_state["DDS"]["Gain"][1] = ad9106_effective_code(value)
         elif address == 52:  # Gain_2
-            self._memory_state["DDS"]["Gain"][2] = value
+            self._memory_state["DDS"]["Gain"][2] = ad9106_effective_code(value)
         elif address == 51:  # Gain_3
-            self._memory_state["DDS"]["Gain"][3] = value
+            self._memory_state["DDS"]["Gain"][3] = ad9106_effective_code(value)
         elif address == 50:  # Gain_4
-            self._memory_state["DDS"]["Gain"][4] = value
+            self._memory_state["DDS"]["Gain"][4] = ad9106_effective_code(value)
         
         # Phases
         elif address == 67:  # Phase_1
