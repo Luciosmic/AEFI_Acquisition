@@ -337,7 +337,8 @@ class AdapterExcitationConfigurationAD9106(IExcitationPort):
         to the chip's step of 16 (bits [3:0] of DACx_DGAIN are ignored, AD9106
         datasheet Rev. C, p. 26, tables 51 to 54): 20 % -> 1100 -> 1088.
         """
-        return ad9106_effective_code(int((level_percent / 100.0) * cls.MAX_EXCITATION_GAIN))
+        # Multiply first: (35 / 100) * 5500 truncates to 1924, 35 * 5500 / 100 is exactly 1925.
+        return ad9106_effective_code(int(level_percent * cls.MAX_EXCITATION_GAIN / 100.0))
 
     @classmethod
     def applied_level_percent(cls, gain_code: int) -> float:
