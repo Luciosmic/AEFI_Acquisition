@@ -292,6 +292,10 @@ class ExcitationPanel(QWidget):
         s1_s2_layout.addWidget(s1_s2_label)
         s1_s2_layout.addWidget(self.level_s1_s2_spin)
         s1_s2_layout.addWidget(s1_s2_unit)
+        # Level the DDS really applies (gain code rounded down to a multiple of 16)
+        self.applied_s1_s2_label = QLabel("")
+        self.applied_s1_s2_label.setStyleSheet("color: #AAA;")
+        s1_s2_layout.addWidget(self.applied_s1_s2_label)
         s1_s2_layout.addStretch()
         levels_column.addLayout(s1_s2_layout)
 
