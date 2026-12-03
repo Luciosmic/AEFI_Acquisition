@@ -148,7 +148,8 @@ class AdapterExcitationConfigurationAD9106(IExcitationPort):
         )
 
         dds_config = self._map_excitation_mode_to_dds(params.mode)
-        # Convert level percentages (0-100) to DDS gain (0-5500), per channel.
+        # Convert level percentages (0-100) to the DDS gain code the chip
+        # applies (0-5488, multiples of 16), per channel — see gain_code().
         # Confirmed on oscilloscope (see "Correspondance Poupette Sortie DDS" note):
         # channel 1 (DDS1 generator) feeds spheres S3/S4, channel 2 (DDS2 generator)
         # feeds spheres S1/S2 — the reverse of the naive channel-number assumption.
