@@ -25,6 +25,13 @@ Adaptateur Real implémentant `IExcitationPort` pour l'AD9106 DDS. Traduit les `
   `ad9106_last_config.json` (résolu via `resolve_config`, pas de registre hardware impliqué —
   même nature que MCU `n_avg`) et publie `ExcitationDdsLinkChanged` si la valeur change,
   dédupliqué via `_last_published_link`.
+- Dire ce que le DDS applique. L'AD9106 ignore les bits [3:0] du gain (fiche Rev. C, p. 26,
+  tables 51 à 54) : un code est appliqué comme son multiple de 16 inférieur. `gain_code()`
+  convertit le niveau en code (linéaire sur 0..5500), puis le ramène à ce multiple : 20 % donne
+  1100, appliqué 1088. Ce code est écrit, publié dans `DdsChannelConfigChanged`, et
+  `apply_excitation()` rend le niveau appliqué (`AppliedExcitationDTO`, en % et en code).
+  Sans cela, l'interface et les métadonnées affichaient 20 % pour 19,78 % appliqués ; l'écart
+  a été mesuré à l'oscilloscope le 2026-12-03.
 
 ## Design
 
