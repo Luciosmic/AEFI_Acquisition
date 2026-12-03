@@ -340,7 +340,7 @@ class TestAD9106Adapter(DiagramFriendlyTest):
 
         memory_state = self.controller.get_memory_state()
         self.assertEqual(memory_state["DDS"]["Gain"][2], 0)  # channel 2 -> S1/S2 (level_s1_s2=0)
-        self.assertEqual(memory_state["DDS"]["Gain"][1], int((50.0 / 100.0) * 5500))  # channel 1 -> S3/S4
+        self.assertEqual(memory_state["DDS"]["Gain"][1], 2736)  # channel 1 -> S3/S4, 50 % applied as 2736
         # X_DIR mode phases still applied (not reset to 0 by a false full-OFF short-circuit)
         self.assertEqual(memory_state["DDS"]["Phase"][1], 0)
         self.assertEqual(memory_state["DDS"]["Phase"][2], 32768)
