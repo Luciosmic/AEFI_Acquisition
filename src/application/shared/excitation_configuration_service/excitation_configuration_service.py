@@ -185,6 +185,12 @@ class ExcitationConfigurationService:
     def get_current_parameters(self) -> ExcitationParameters:
         return self._current_params
 
+    def get_applied_excitation(self) -> AppliedExcitationDTO:
+        """Levels the hardware really applies for the current excitation, in
+        percent and as effective DDS gain codes — just below the requested
+        levels when the DDS rounds the gain code down (20 % -> 19.78 %)."""
+        return self._applied
+
     def is_linked(self) -> bool:
         """Whether S1-S2 and S3-S4 (DDS1/DDS2 gain) are currently kept equal —
         shared state with the Hardware Advanced Config tab's link_dds1_dds2."""
