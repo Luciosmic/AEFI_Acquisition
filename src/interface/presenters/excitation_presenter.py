@@ -108,6 +108,7 @@ class ExcitationPresenter(QObject):
 
             # Emit signal for UI confirmation
             self.excitation_updated.emit(mode_code, level_s1_s2_percent, level_s3_s4_percent, frequency)
+            self._emit_applied_levels()
 
         except Exception as e:
             error_msg = f"Failed to set excitation: {str(e)}"
