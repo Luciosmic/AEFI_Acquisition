@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from domain.shared_kernel.excitation.value_objects.excitation_parameters import ExcitationParameters
+from application.shared.excitation_configuration_service.dtos.applied_excitation_dto import AppliedExcitationDTO
 
 class IExcitationPort(ABC):
     """
