@@ -172,7 +172,7 @@ class ExcitationConfigurationService:
 
         # Level changes need no event here: the port's DDS writer publishes
         # DdsChannelConfigChanged per channel, which every panel already syncs on.
-        self._port.apply_excitation(params)
+        self._applied = self._port.apply_excitation(params)
         self._current_params = params
 
         if frequency_changed:
