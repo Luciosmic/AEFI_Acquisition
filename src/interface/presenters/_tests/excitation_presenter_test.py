@@ -74,5 +74,33 @@ class TestExcitationPresenterControl(unittest.TestCase):
         self.assertEqual(self.updates[0][1], 0.0)  # the real (unchanged) level, not the refused 90%
 
 
+class TestExcitationPresenterAppliedLevels(unittest.TestCase):
+    """The panel shows, next to each requested level, the level the DDS really
+    applies: the AD9106 keeps only multiples of 16 of the gain code."""
+
+    def setUp(self):
+        from infrastructure.hardware.ad9106.adapter_excitation_configuration_ad9106.fake.fake_adapter_excitation_configuration_ad9106 import (
+            MockExcitationPort,
+        )
+        self.event_bus = InMemoryEventBus()
+        self.service = ExcitationConfigurationService(excitation_port=MockExcitationPort(), event_bus=self.event_bus)
+        self.presenter = ExcitationPresenter(self.service, self.event_bus)
+        self.applied = []
+        self.presenter.applied_levels_updated.connect(lambda *texts: self.applied.append(texts))
+
+    def test_format_shows_percent_and_effective_code(self):
+        self.assertEqual(ExcitationPresenter.format_applied_level(1088 / 5500 * 100, 1088), "applied 19.78 % (DDS code 1088)")
+
+    def test_set_from_the_panel_shows_the_applied_levels(self):
+        self.presenter.on_excitation_changed("X_DIR", 20.0, 100.0, 1000.0)
+
+        self.assertEqual(self.applied[-1], ("applied 19.78 % (DDS code 1088)", "applied 99.78 % (DDS code 5488)"))
+
+    def test_refresh_state_pushes_the_applied_levels(self):
+        self.presenter.refresh_state()
+
+        self.assertEqual(self.applied[-1], ("applied 0.00 % (DDS code 0)", "applied 0.00 % (DDS code 0)"))
+
+
 if __name__ == "__main__":
     unittest.main()
