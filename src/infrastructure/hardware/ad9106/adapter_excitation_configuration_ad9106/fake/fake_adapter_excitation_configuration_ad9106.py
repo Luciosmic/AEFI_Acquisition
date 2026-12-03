@@ -4,6 +4,10 @@ from dataclasses import replace
 from application.shared.excitation_configuration_service.ports.i_excitation_port import IExcitationPort
 from domain.shared_kernel.excitation.value_objects.excitation_parameters import ExcitationParameters
 from domain.shared_kernel.excitation.value_objects.excitation_level import ExcitationLevel
+from application.shared.excitation_configuration_service.dtos.applied_excitation_dto import AppliedExcitationDTO
+from infrastructure.hardware.ad9106.adapter_excitation_configuration_ad9106.adapter_excitation_configuration_ad9106 import (
+    AdapterExcitationConfigurationAD9106,
+)
 
 logger = logging.getLogger(__name__)
 
