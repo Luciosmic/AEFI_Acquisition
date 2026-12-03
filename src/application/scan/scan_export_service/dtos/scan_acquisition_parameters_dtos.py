@@ -61,7 +61,7 @@ class FlyScanProcedureDTO:
 
 @dataclass(frozen=True)
 class ExcitationStateDTO:
-    """The excitation during the acquisition, as the operator set it."""
+    """The excitation during the acquisition, as the operator set it and as applied."""
 
     mode: str
     level_s1_s2_percent: float
