@@ -25,7 +25,7 @@ class IExcitationPort(ABC):
     """
 
     @abstractmethod
-    def apply_excitation(self, params: ExcitationParameters) -> None:
+    def apply_excitation(self, params: ExcitationParameters) -> AppliedExcitationDTO:
         """
         Apply the requested excitation parameters (Mode and Level) to the hardware.
         """
