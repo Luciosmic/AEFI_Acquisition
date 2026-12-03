@@ -20,7 +20,7 @@ class MockExcitationPort(IExcitationPort):
         self.last_parameters: ExcitationParameters | None = None
         self.linked: bool = True
 
-    def apply_excitation(self, params: ExcitationParameters) -> None:
+    def apply_excitation(self, params: ExcitationParameters) -> AppliedExcitationDTO:
         logger.info(
             f"apply_excitation: {params.mode.name}, "
             f"Level S1-S2={params.level_s1_s2.value}%, Level S3-S4={params.level_s3_s4.value}%, Freq={params.frequency}Hz"
