@@ -9,7 +9,7 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : Tranches 1, 1 bis, 2 et simulateur faits. V4 à −1 confirmé par l'humain ; essai au banc fait par l'humain plus tard, hors chantier. Reste : décision de l'humain sur la tranche 3 (post-traitement des fichiers anciens).
 
 - **2026-12-03 16:00 — Gain AD9106 au multiple de 16.** Repos : aefi-acquisition, driver-ad9106-ads131a04. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-publier-les-drivers-avec-leurs-adaptateurs/`. Session : `5b0f8db1-12b1-48ea-966a-00d390da322c`.
-  État : Pilote partagé v0.2.0 (gain, offset, constante au multiple de 16), puis adaptateur d'excitation et service AEFI. Trace : _system/ops/traces/2026-12-03-gain-ad9106-au-multiple-de-16/
+  État : Pilote v0.2.0 poussé. AEFI develop : contrôleur copié, adaptateur, port, Fake, service (get_applied_excitation) faits et testés. Reste : panneau d'excitation, métadonnées scan et balayage, intentions. Trace : _system/ops/traces/2026-12-03-gain-ad9106-au-multiple-de-16/
 
 ## En attente
 
