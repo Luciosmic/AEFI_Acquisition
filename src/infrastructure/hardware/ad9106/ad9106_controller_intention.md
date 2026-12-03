@@ -15,6 +15,12 @@ Controller bas-niveau de l'AD9106 (générateur de forme d'onde DDS de Analog De
 - Configurer les registres AD9106 via le MCU (mode SPI bridgé).
 - Programmer les patterns de forme d'onde dans la RAM interne de l'AD9106.
 - Activer/désactiver les sorties.
+- Dire le code que la puce applique. Le gain (DACx_DGAIN), l'offset (DACxDOF) et la constante
+  (DACx_CONST) tiennent sur 12 bits dans [15:4] ; les bits [3:0] sont ignorés (fiche Rev. C,
+  p. 26, tables 35 à 38, 47 à 50 et 51 à 54). `set_dds_gain`, `set_dds_offset` et
+  `set_dds_const` écrivent la valeur demandée, gardent en mémoire le code effectif (multiple de
+  16 inférieur) et le rendent. Même règle que le pilote partagé `ad9106_ads131a04` v0.2.0, dont
+  ce fichier est une copie.
 
 ## Design
 
