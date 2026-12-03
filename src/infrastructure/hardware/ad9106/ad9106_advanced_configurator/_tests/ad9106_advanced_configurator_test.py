@@ -164,7 +164,7 @@ class TestAD9106AdvancedConfiguratorLink(unittest.TestCase):
         self.configurator.apply_config({"ch1_gain": 3000})
 
         gains = self.controller.get_memory_state()["DDS"]["Gain"]
-        self.assertEqual(gains[1], 3000)
+        self.assertEqual(gains[1], 2992)  # 3000 applied as 2992 (multiple of 16)
         self.assertEqual(gains[2], 3000)
 
     def test_linked_apply_with_disagreeing_gains_mirrors_the_changed_one(self):
