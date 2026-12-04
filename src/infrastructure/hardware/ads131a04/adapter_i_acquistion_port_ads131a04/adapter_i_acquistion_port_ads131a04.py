@@ -25,7 +25,7 @@ Design:
 """
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Callable, Dict, Optional, Any, List, Tuple
 import logging
 import math
@@ -38,6 +38,19 @@ import json
 import os
 
 logger = logging.getLogger(__name__)
+
+# Under Python < 3.13 on Windows, datetime.now() reads GetSystemTimeAsFileTime: it advances by
+# 1 to 15.6 ms depending on the system timer, coarser than one MCU round-trip (a few ms).
+# The wall clock is read once (per process: the MCU link process has its own anchor), then
+# time advances by perf_counter (QueryPerformanceCounter, 0.1 µs, monotonic). The anchor
+# may be off by one tick and drifts by a few ppm from the system clock over a long session.
+_WALL_CLOCK_ANCHOR = datetime.now()
+_PERF_COUNTER_ANCHOR = time.perf_counter()
+
+
+def precise_now() -> datetime:
+    """Wall-clock time with the resolution of perf_counter: consecutive calls never tie."""
+    return _WALL_CLOCK_ANCHOR + timedelta(seconds=time.perf_counter() - _PERF_COUNTER_ANCHOR)
 
 
 @dataclass
