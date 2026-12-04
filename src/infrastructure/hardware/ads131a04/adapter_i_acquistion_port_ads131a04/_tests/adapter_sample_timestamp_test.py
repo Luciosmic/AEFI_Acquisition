@@ -28,7 +28,7 @@ ADC_CONFIG = {
 }
 
 
-def _adapter(**kwargs) -> ADS131A04Adapter:
+def _adapter(**kwargs: Any) -> ADS131A04Adapter:
     adapter = ADS131A04Adapter(InstantCommunicator(), n_avg_reader=lambda: 1, **kwargs)
     adapter.load_config(ADC_CONFIG)
     return adapter
