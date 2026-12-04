@@ -255,7 +255,7 @@ class TestAcquisitionThroughputCharacterization(_SweepFixture):
             return (datetime.now() + timedelta(seconds=1)).replace(microsecond=0)
         communicator = FakeMCUSerialCommunicator(acquisition_delay_s=0.0, adc_output_rate_hz=ADC_OUTPUT_RATE_HZ)
         communicator.connect("COM_TEST")
-        adc = ADS131A04Adapter(communicator, n_avg_reader=self.averaging.get_n_avg, clock=lambda: frozen)
+        adc = ADS131A04Adapter(communicator, n_avg_reader=self.averaging.get_n_avg, clock=coarse_clock)
         adc.load_config(ADC_CONFIG)
         self.acquisition_service = AefiAcquisitionService(MockAefiAcquisitionExecutor(self.event_bus), adc, self.event_bus)
 
