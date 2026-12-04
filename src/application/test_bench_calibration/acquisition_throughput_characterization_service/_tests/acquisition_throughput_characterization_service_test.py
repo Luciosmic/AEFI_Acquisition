@@ -246,6 +246,29 @@ class TestAcquisitionThroughputCharacterization(_SweepFixture):
         self.assertIsNone(self.excitation_service.get_controller())
         self.assertFalse(self.acquisition_service.is_acquisition_running())
 
+    def test_an_unexpected_error_is_shown_to_the_operator_and_releases_everything(self):
+        """2026-12-04 on the bench: samples dated by a coarse clock gave a zero
+        period, the domain raised ValueError, and the sweep thread died with a
+        traceback in the console only: the panel kept waiting."""
+        frozen = datetime(2026, 12, 4, 12, 0, 0)
+        communicator = FakeMCUSerialCommunicator(acquisition_delay_s=0.0, adc_output_rate_hz=ADC_OUTPUT_RATE_HZ)
+        communicator.connect("COM_TEST")
+        adc = ADS131A04Adapter(communicator, n_avg_reader=self.averaging.get_n_avg, clock=lambda: frozen)
+        adc.load_config(ADC_CONFIG)
+        self.acquisition_service = AefiAcquisitionService(MockAefiAcquisitionExecutor(self.event_bus), adc, self.event_bus)
+
+        self._run(acquisition_service=self.acquisition_service)
+
+        self.assertEqual(self.output.succeeded, [])
+        self.assertEqual(len(self.output.failed), 1)
+        self.assertIn("positive sample period", self.output.failed[0])
+        self.assertEqual(self.export.parameters_writes[-1].activity.status, "failed")
+        self.assertIsNone(self.excitation_service.get_controller())
+        self.assertIsNone(self.acquisition_service.get_controller())
+        self.assertIsNone(self.hardware_configuration.get_controller("mcu"))
+        self.assertFalse(self.acquisition_service.is_acquisition_running())
+        self.assertEqual(self.averaging.get_n_avg(), OPERATOR_N_AVG)
+
     def test_export_failure_keeps_the_result(self):
         self._run(export_port=FakeAcquisitionThroughputExportPort(fail=True))
         self.assertEqual(len(self.output.succeeded), 1)
