@@ -21,8 +21,17 @@ class InstantCommunicator:
         return True, "\t".join(["0"] * 6)
 
 
+ADC_CONFIG = {
+    "channels": {str(ch): {"gain": 1, "enabled": True} for ch in range(1, 9)},
+    "oversampling_ratio": 4096,
+    "reference_voltage": 2.442,
+}
+
+
 def _adapter(**kwargs) -> ADS131A04Adapter:
-    return ADS131A04Adapter(InstantCommunicator(), n_avg_reader=lambda: 1, **kwargs)
+    adapter = ADS131A04Adapter(InstantCommunicator(), n_avg_reader=lambda: 1, **kwargs)
+    adapter.load_config(ADC_CONFIG)
+    return adapter
 
 
 def test_back_to_back_samples_get_strictly_increasing_times() -> None:
