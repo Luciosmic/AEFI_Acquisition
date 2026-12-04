@@ -68,7 +68,12 @@ class ADS131A04Adapter(IAcquisitionPort, IQuadratureSignCorrectionPort):
     MAX_DATA_RATE_HZ = 128000  # Maximum output data rate
     _N_AVG_FILE_SETTLE_S = 1.0  # mcu_last_config.json younger than this is re-read at every sample
     
-    def __init__(self, serial_communicator, n_avg_reader: Optional[Callable[[], int]] = None):
+    def __init__(
+        self,
+        serial_communicator,
+        n_avg_reader: Optional[Callable[[], int]] = None,
+        clock: Optional[Callable[[], datetime]] = None,
+    ):
         """
         Args:
             serial_communicator: mcu_serial_communicator (singleton)
@@ -76,7 +81,10 @@ class ADS131A04Adapter(IAcquisitionPort, IQuadratureSignCorrectionPort):
                 sample — defaults to mcu_last_config.json (re-read live, so a
                 change from Hardware Config applies to the next sample). Tests
                 inject an in-memory reader instead of touching the runtime config.
+            clock: dates each sample when its reply comes back — defaults to
+                precise_now(). Tests inject a fixed time.
         """
+        self._clock = clock or precise_now
         self._serial = serial_communicator
         self._current_config: Optional[ADCHardwareConfig] = None
         self._last_n_avg = 1  # last value read successfully from the config file
