@@ -27,7 +27,11 @@ optimal vs n_avg » du microcontrôleur).
 - Balayage, **excitation coupée** (`mute`) : pour chaque `n_avg`, l'appliquer,
   collecter `samples_per_point` échantillons acquis entièrement sous ce
   réglage (règle causale, `application/shared/settled_sample_collection`),
-  caractériser le point (domaine), le présenter.
+  caractériser le point (domaine), le présenter. Toute erreur du balayage,
+  prévue ou non (une période d'échantillon nulle refusée par le domaine,
+  2026-12-04), finit en `present_throughput_characterization_failed` et en
+  document `failed` : le balayage tourne en tâche de fond, une erreur qui
+  s'en échappe ne se voit que dans la console et le panneau attend.
 - Fin : ajustement et `n_avg` recommandé (domaine), export brut + résumé,
   pré-remplissage des grandeurs du microcontrôleur (`component_values`).
 - Paramètres d'acquisition (activité PROV) : une fois l'excitation coupée,
