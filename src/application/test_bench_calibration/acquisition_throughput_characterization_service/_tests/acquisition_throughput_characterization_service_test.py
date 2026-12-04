@@ -3,6 +3,7 @@ white noise averaged as 1/√n (FakeMCUSerialCommunicator), through the real
 ADS131A04 adapter and the mock continuous acquisition."""
 
 import unittest
+from datetime import datetime
 from types import SimpleNamespace
 
 from application.test_bench_calibration.acquisition_throughput_characterization_service.acquisition_throughput_characterization_service import (
