@@ -251,7 +251,8 @@ class TestAcquisitionThroughputCharacterization(_SweepFixture):
         """2026-12-04 on the bench: samples dated by a coarse clock gave a zero
         period, the domain raised ValueError, and the sweep thread died with a
         traceback in the console only: the panel kept waiting."""
-        frozen = datetime(2026, 12, 4, 12, 0, 0)
+        def coarse_clock():  # a 1 s tick: consecutive samples share their time, as on the bench
+            return (datetime.now() + timedelta(seconds=1)).replace(microsecond=0)
         communicator = FakeMCUSerialCommunicator(acquisition_delay_s=0.0, adc_output_rate_hz=ADC_OUTPUT_RATE_HZ)
         communicator.connect("COM_TEST")
         adc = ADS131A04Adapter(communicator, n_avg_reader=self.averaging.get_n_avg, clock=lambda: frozen)
