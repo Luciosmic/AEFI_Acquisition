@@ -1,0 +1,9 @@
+12:02 | depart | quoi=caractérisation du débit plantée au banc (checkout main 9bdc9eda) sur "at least one positive sample period is required" | session=45fa2768-9762-4fc9-9fb7-2503e26edad4
+12:05 | constat | cause=Python 3.11.9 sous Windows, datetime.now() lit GetSystemTimeAsFileTime (pas de 1 à 15,6 ms selon le minuteur système), plus grossier qu'un aller-retour MCU : deux échantillons consécutifs portent la même heure, période nulle refusée par characterize_point
+12:05 | constat | second_defaut=l'erreur imprévue sortait du fil du balayage : trace dans la console seulement, panneau sans échec
+12:20 | jalon | correctif=ADS131A04Adapter date chaque échantillon par precise_now() (heure murale lue une fois + perf_counter), horloge injectable ; le service transforme toute erreur du balayage en échec présenté et en document failed
+12:20 | jalon | tests=adapter_sample_timestamp_test (3) et test_an_unexpected_error_is_shown_to_the_operator_and_releases_everything, rouges puis verts ; intentions de l'adaptateur et du service mises à jour
+12:40 | jalon | suite=src et external_modules, copie jetable au commit 2582e763, ports série interdits | resultat=2306 réussis, 5 échecs antérieurs du post-traitement (étalon x3, soustraction d'amplitude, calibration de phase), 2 ignorés ; commits suivants = annotations de type du nouveau test (mypy vert)
+12:40 | constat | test_measures_every_n_avg_and_recovers_the_adc_output_rate a échoué 1 fois sur 15 passes (2761 Hz pour 2000 ±25 %), 0 sur 12 passes répétées avant et après : pauses du simulateur sous charge, à surveiller
+12:40 | constat | non_fait=solidai verify absent de ce PC ; main pas avancé (develop porte aussi le travail « Gain AD9106 au multiple de 16 » d'une autre session) : décision de l'humain
+12:41 | fin | push=origin/develop f1bd5772
