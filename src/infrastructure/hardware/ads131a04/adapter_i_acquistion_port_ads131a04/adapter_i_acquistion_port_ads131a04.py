@@ -161,7 +161,7 @@ class ADS131A04Adapter(IAcquisitionPort, IQuadratureSignCorrectionPort):
         n_avg = self._read_n_avg()
         # Acquire via MCU: command 'm{n_avg}' (n_avg samples averaged by MCU)
         success, response = self._serial.send_command(f'm{n_avg}')
-        timestamp = datetime.now()
+        timestamp = self._clock()
         if not success:
             logger.warning("Acquisition failed. Response: %s", response)
             raise RuntimeError(f"Acquisition failed: {response}")
