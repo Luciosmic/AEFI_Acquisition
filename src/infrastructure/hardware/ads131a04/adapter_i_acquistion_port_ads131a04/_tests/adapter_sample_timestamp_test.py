@@ -8,6 +8,7 @@ same time, so a period of zero.
 """
 
 from datetime import datetime, timedelta
+from typing import Any, Tuple
 
 from infrastructure.hardware.ads131a04.adapter_i_acquistion_port_ads131a04.adapter_i_acquistion_port_ads131a04 import (
     ADS131A04Adapter,
