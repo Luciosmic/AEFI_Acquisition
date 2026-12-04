@@ -21,3 +21,4 @@ Adaptateur Real implémentant `IAcquisitionPort` pour l'ADC ADS131A04 via le MCU
 
 - Dépend de `ADS131Controller` pour les commandes ADC.
 - La conversion ADC → volts (facteur de gain, référence) est encapsulée ici, pas dans le domain.
+- Chaque échantillon est daté au retour de sa réponse par `precise_now()` : l'heure murale lue une fois, puis `time.perf_counter`. Sous Windows avec Python 3.11, `datetime.now()` n'avance que par pas de 1 à 15,6 ms, plus que l'aller-retour du MCU : deux échantillons consécutifs portaient la même heure, et la caractérisation du débit s'arrêtait sur une période nulle (2026-12-04). L'horloge s'injecte (`clock`) pour les tests.
