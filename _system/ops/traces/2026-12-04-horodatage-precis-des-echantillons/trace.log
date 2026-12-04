@@ -7,3 +7,4 @@
 12:40 | constat | test_measures_every_n_avg_and_recovers_the_adc_output_rate a échoué 1 fois sur 15 passes (2761 Hz pour 2000 ±25 %), 0 sur 12 passes répétées avant et après : pauses du simulateur sous charge, à surveiller
 12:40 | constat | non_fait=solidai verify absent de ce PC ; main pas avancé (develop porte aussi le travail « Gain AD9106 au multiple de 16 » d'une autre session) : décision de l'humain
 12:41 | fin | push=origin/develop f1bd5772
+12:15 | fin | resultat=Horloge précise des échantillons ADC et échec présenté à l'opérateur, poussés sur develop (f1bd5772) ; main pas encore avancé, décision de l'humain., entree=Horodatage précis des échantillons ADC, session=45fa2768
