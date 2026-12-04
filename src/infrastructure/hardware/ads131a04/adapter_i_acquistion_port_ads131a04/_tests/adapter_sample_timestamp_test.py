@@ -17,7 +17,7 @@ from infrastructure.hardware.ads131a04.adapter_i_acquistion_port_ads131a04.adapt
 class InstantCommunicator:
     """Replies at once: faster than any MCU round-trip."""
 
-    def send_command(self, command):
+    def send_command(self, command: str) -> Tuple[bool, str]:
         return True, "\t".join(["0"] * 6)
 
 
