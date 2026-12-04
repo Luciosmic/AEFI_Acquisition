@@ -211,6 +211,14 @@ class AcquisitionThroughputCharacterizationService(IApiAcquisitionThroughputChar
                 self._finish_activity("failed", str(error))
                 self._fail(str(error))
                 return
+            except Exception as error:
+                # Runs on a worker thread: an error left to escape dies in the console
+                # and the panel keeps waiting (2026-12-04, zero sample period).
+                logger.exception("AcquisitionThroughputCharacterizationService: sweep stopped by an unexpected error")
+                reason = f"erreur imprévue : {type(error).__name__}: {error}"
+                self._finish_activity("failed", reason)
+                self._fail(reason)
+                return
             characterization = characterize_acquisition_throughput(points)
             logger.info(
                 "AcquisitionThroughputCharacterizationService: result overhead=%.4fs adc_output_rate=%sHz "
