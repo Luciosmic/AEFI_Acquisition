@@ -188,7 +188,7 @@ class ExcitationConfigurationService:
     def get_applied_excitation(self) -> AppliedExcitationDTO:
         """Levels the hardware really applies for the current excitation, in
         percent and as effective DDS gain codes — just below the requested
-        levels when the DDS rounds the gain code down (20 % -> 19.78 %)."""
+        levels when the DDS rounds the gain code down (20 % -> 19.83 %)."""
         return self._applied
 
     def is_linked(self) -> bool:
