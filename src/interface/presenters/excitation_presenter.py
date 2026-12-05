@@ -36,7 +36,7 @@ class ExcitationPresenter(QObject):
     link_state_changed = Signal(bool)  # linked
     controller_changed = Signal(str)  # who drives the excitation ("" = free, settable by hand)
     # Level the DDS really applies, per sphere pair, as display text (S1-S2, S3-S4):
-    # the AD9106 rounds the gain code down to a multiple of 16 (20 % -> 19.78 %).
+    # the AD9106 rounds the gain code down to a multiple of 16 (20 % -> 19.83 %).
     applied_levels_updated = Signal(str, str)
 
     def __init__(self, service: ExcitationConfigurationService, event_bus: IDomainEventBus):
