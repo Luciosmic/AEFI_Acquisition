@@ -37,7 +37,7 @@ from domain.shared_kernel.value_objects.hardware_configuration.hardware_advanced
 # ch1/ch2 (excitation) = 5500, same as the Excitation panel's level
 # (AdapterExcitationConfigurationAD9106.MAX_EXCITATION_GAIN — excitation
 # board saturates above); ch3/ch4 (lock-in reference) = 10000.
-_AD9106_GAIN_100_PERCENT = {"ch1_gain": 5500, "ch2_gain": 5500, "ch3_gain": 10000, "ch4_gain": 10000}
+_AD9106_GAIN_100_PERCENT = {"ch1_gain": 5488, "ch2_gain": 5488, "ch3_gain": 10000, "ch4_gain": 10000}
 _AD9106_PHASE_FULL_SCALE = 65536  # 16-bit phase word over 360°
 
 
