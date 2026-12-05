@@ -1,6 +1,6 @@
 ---
 type: atome::solidai-atome
-tldr: "Module `ad9106_controller` : Configurer les registres AD9106 via le MCU (mode SPI bridgé)."
+tldr: "Contrôleur des registres de l'AD9106, publié par le paquet ad9106_ads131a04 et réexporté ici."
 code: ["[[src/infrastructure/hardware/ad9106/ad9106_controller.py]]"]
 cause_de_changement: outil
 ---
@@ -8,21 +8,17 @@ cause_de_changement: outil
 
 ## Rationale
 
-Controller bas-niveau de l'AD9106 (générateur de forme d'onde DDS de Analog Devices) via le MCU. Gère les registres SPI de l'AD9106 pour programmer les sorties DDS (fréquence, amplitude, pattern de forme d'onde).
+Le pilote vivait en deux copies, ici et dans le repo AD9106_ADS131A04, qui divergeaient.
+Depuis le 2026-11-27, la source unique est le paquet `ad9106_ads131a04` (github.com/Luciosmic/driver-ad9106-ads131a04),
+dont AEFI dépend par `pyproject.toml` (tag git).
 
 ## Responsibility
 
-- Configurer les registres AD9106 via le MCU (mode SPI bridgé).
-- Programmer les patterns de forme d'onde dans la RAM interne de l'AD9106.
-- Activer/désactiver les sorties.
-- Dire le code que la puce applique. Le gain (DACx_DGAIN), l'offset (DACxDOF) et la constante
-  (DACx_CONST) tiennent sur 12 bits dans [15:4] ; les bits [3:0] sont ignorés (fiche Rev. C,
-  p. 26, tables 35 à 38, 47 à 50 et 51 à 54). `set_dds_gain`, `set_dds_offset` et
-  `set_dds_const` écrivent la valeur demandée, gardent en mémoire le code effectif (multiple de
-  16 inférieur) et le rendent. Même règle que le pilote partagé `ad9106_ads131a04` v0.2.0, dont
-  ce fichier est une copie.
+- Garder le chemin d'import AEFI de `ad9106_ads131a04.ad9106_controller` : réexporter ses noms, sans code
+  propre.
 
 ## Design
 
-- **Couche hardware-specific** : connaît le jeu de registres AD9106 (datasheet Analog Devices).
-- Utilisé par `AdapterExcitationConfigurationAD9106` et `AD9106AdvancedConfigurator`.
+- Toute correction se fait dans le repo AD9106_ADS131A04, puis AEFI monte le tag dans
+  `pyproject.toml`.
+- Documentation, tests et intention complète : à côté du module, dans le paquet.

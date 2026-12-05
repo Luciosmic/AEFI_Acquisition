@@ -18,10 +18,19 @@ required-markers = [
 ]
 
 [[package]]
+name = "ad9106-ads131a04"
+version = "0.3.1"
+source = { git = "https://github.com/Luciosmic/driver-ad9106-ads131a04.git?tag=v0.3.1#4695bdb41d18523c887f41608519ba70fe40cb32" }
+dependencies = [
+    { name = "pyserial" },
+]
+
+[[package]]
 name = "aefi-acquisition"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "ad9106-ads131a04" },
     { name = "arcus-performax-4ex" },
     { name = "glfw" },
     { name = "h5py" },
@@ -53,12 +62,13 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "arcus-performax-4ex", git = "https://github.com/Luciosmic/driver-arcus-performax-4ex.git?tag=v0.1.0" },
+    { name = "ad9106-ads131a04", git = "https://github.com/Luciosmic/driver-ad9106-ads131a04.git?tag=v0.3.1" },
+    { name = "arcus-performax-4ex", git = "https://github.com/Luciosmic/driver-arcus-performax-4ex.git?tag=v0.1.1" },
     { name = "black", marker = "extra == 'dev'", specifier = ">=22.0.0" },
     { name = "flake8", marker = "extra == 'dev'", specifier = ">=4.0.0" },
     { name = "glfw", specifier = ">=2.5.0" },
     { name = "h5py", specifier = ">=3.8.0" },
-    { name = "lidar-vl53l0x-esp32", git = "https://github.com/Luciosmic/driver-lidar-vl53l0x-esp32.git?tag=v0.1.0" },
+    { name = "lidar-vl53l0x-esp32", git = "https://github.com/Luciosmic/driver-lidar-vl53l0x-esp32.git?tag=v0.1.1" },
     { name = "matplotlib", specifier = ">=3.5.0" },
     { name = "mcp", specifier = "<2" },
     { name = "moderngl", specifier = ">=5.8.0" },
@@ -102,8 +112,8 @@ wheels = [
 
 [[package]]
 name = "arcus-performax-4ex"
-version = "0.1.0"
-source = { git = "https://github.com/Luciosmic/driver-arcus-performax-4ex.git?tag=v0.1.0#e86860f1385e0cd35e7779f559f59492cc4729a3" }
+version = "0.1.1"
+source = { git = "https://github.com/Luciosmic/driver-arcus-performax-4ex.git?tag=v0.1.1#a490e368f39b61fbcfd04c9652a5da14f643d766" }
 dependencies = [
     { name = "pylablib" },
 ]
@@ -1116,8 +1126,8 @@ wheels = [
 
 [[package]]
 name = "lidar-vl53l0x-esp32"
-version = "0.1.0"
-source = { git = "https://github.com/Luciosmic/driver-lidar-vl53l0x-esp32.git?tag=v0.1.0#2fb0d9239d53dd75cd10f52801a52cb778d85c6e" }
+version = "0.1.1"
+source = { git = "https://github.com/Luciosmic/driver-lidar-vl53l0x-esp32.git?tag=v0.1.1#18cfe0260d9924fea835e98c2d51bcaf08e03e45" }
 dependencies = [
     { name = "pyserial" },
 ]
