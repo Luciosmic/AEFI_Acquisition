@@ -117,7 +117,7 @@ class ExcitationPresenter(QObject):
 
     @staticmethod
     def format_applied_level(level_percent: float, gain_code: int) -> str:
-        """Display text of an applied level: 'applied 19.78 % (DDS code 1088)'."""
+        """Display text of an applied level: 'applied 19.83 % (DDS code 1088)'."""
         return f"applied {level_percent:.2f} % (DDS code {gain_code})"
 
     def _emit_applied_levels(self) -> None:
