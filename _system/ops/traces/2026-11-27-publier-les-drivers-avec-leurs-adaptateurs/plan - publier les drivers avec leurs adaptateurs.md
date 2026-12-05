@@ -45,14 +45,23 @@ AEFI_Acquisition et les scripts de caractérisation l'installent au lieu de reco
   fake d'AEFI restent (port `IElectricFieldProbePort`). Le repo git de Narda est la copie
   Dropbox, écrite par le Mac, sans remote ; le Desktop n'en a qu'une copie non versionnée.
   Question : pousser ce repo sur GitHub depuis le Mac, puis le cloner ici ?
-- [ ] AD9106, ADS131A04 et microcontrôleur : reporté, `mcu_serial_communicator.py` est un
-  chemin à éviter de la session « Accélérer la boucle d'acquisition logicielle ». Le dossier
-  `AD9106_ADS131A04` n'est pas versionné non plus.
-  Mise à jour 2026-12-03 : le paquet `ad9106_ads131a04` est publié (repo
-  `driver-ad9106-ads131a04`, v0.2.0 : gain, offset et constante rendus comme code effectif,
-  multiple de 16). `develop` garde sa copie du contrôleur, alignée sur la même règle. Reste :
-  remplacer les copies (contrôleurs, liaison série, Fake) par le paquet sur
-  `feature/drivers-publies`, puis essai au banc avant la fusion.
+- [x] AD9106, ADS131A04 et microcontrôleur : paquet `ad9106_ads131a04` (repo
+  `driver-ad9106-ads131a04`). v0.2.0 (2026-12-03) : gain, offset et constante rendus comme
+  code effectif, multiple de 16. v0.3.0 (2026-12-05) : ports en unités physiques
+  `IDdsExcitationPort` (Hz, degrés, code de gain appliqué) et `IAdcReadingPort` (volts,
+  `AdcSettings`), leurs adaptateurs et `build_board()`, réelle ou simulée ; 43 tests verts.
+  AEFI branché sur `feature/drivers-publies` (95929863, poussée) : liaison série, contrôleurs
+  et Fake réexportent le paquet ; adaptateurs, configurateurs, lifecycle et `mcu_link_process`
+  restent dans AEFI. 844 tests verts, 2 ignorés, comme avant.
+  Reste : essai au banc (excitation, acquisition continue, coupure), puis fusion dans
+  `develop`. Les scripts de caractérisation appellent encore les contrôleurs ; les passer par
+  les ports est une étape à part.
+- [x] Paquets typés (`py.typed`), 2026-12-05 : Arcus v0.1.1, LIDAR v0.1.1, AD9106/ADS131A04
+  v0.3.1. mypy voit désormais leurs types chez AEFI : 6 défauts anciens apparaissent, non
+  corrigés (faux contrôleur Arcus passé à `ArcusCompositionRoot`, `LidarDistance` rangé dans un
+  champ typé tuple de l'adaptateur de la sonde inertielle).
+- [x] Tout `EXPERIMENTAL` passe par GitHub (2026-12-01), clones au Bureau, sauf `AEFI_Data` ;
+  Kapteos, DSO-X et impédancemètre ADS941 y sont versionnés tels quels, sans paquet.
 - Hors périmètre : Kapteos et impédancemètre ADS941, sans adaptateur dans AEFI.
 
 ## Notes
