@@ -497,7 +497,7 @@ class TestAD9106AdapterAppliedLevel(unittest.TestCase):
         self.assertEqual(AdapterExcitationConfigurationAD9106.gain_code(0.0), 0)
 
     def test_gain_code_is_exact_for_whole_percent_levels(self):
-        # (35 / 100) * 5500 truncates to 1924 in floating point; 35 % is 1925 -> 1920
+        # computed as level * 5488 / 100: no floating-point truncation below the exact code
         self.assertEqual(AdapterExcitationConfigurationAD9106.gain_code(35.0), 1920)
         for level in range(101):
             code = AdapterExcitationConfigurationAD9106.gain_code(float(level))
