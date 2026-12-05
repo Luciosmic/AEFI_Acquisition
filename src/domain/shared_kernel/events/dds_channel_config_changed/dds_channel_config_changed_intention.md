@@ -1,6 +1,6 @@
 ---
 type: evenement-de-domaine::solidai-ddd
-tldr: "Événement `dds_channel_config_changed` : Signal that channel `channel`'s (1 or 2) actual DDS gain and/or phase register value changed as a result of `apply_excitation()` — carries hardware units directly (gain: 0-5500, phase: 0-65535), not domain percentages, so consumers."
+tldr: "Événement `dds_channel_config_changed` : Signal that channel `channel`'s (1 or 2) actual DDS gain and/or phase register value changed as a result of `apply_excitation()` — carries hardware units directly (gain: 0-5488, phase: 0-65535), not domain percentages, so consumers."
 code: ["[[src/domain/shared_kernel/events/dds_channel_config_changed/dds_channel_config_changed.py]]"]
 cause_de_changement: regle-metier
 part_of: "[[src/domain/shared_kernel/operation_result_intention]]"
@@ -26,7 +26,7 @@ layer).
 
 - Signal that channel `channel`'s (1 or 2) actual DDS gain and/or phase
   register value changed as a result of `apply_excitation()` — carries
-  hardware units directly (gain: 0-5500, phase: 0-65535), not domain
+  hardware units directly (gain: 0-5488, phase: 0-65535), not domain
   percentages, so consumers (e.g. the Hardware Config tab) don't need to
   know the conversion formula.
 - Published once per channel whenever that channel's gain or phase was
