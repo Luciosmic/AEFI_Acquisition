@@ -29,7 +29,7 @@ Adaptateur Real implémentant `IExcitationPort` pour l'AD9106 DDS. Traduit les `
   tables 51 à 54) : un code est appliqué comme son multiple de 16 inférieur. `gain_code()`
   convertit le niveau en code (linéaire sur 0..5488, pleine échelle passée de 5500 à 5488 le
   2026-12-05 pour que 100 % soit appliqué exactement), puis le ramène à ce multiple : 20 % donne
-  1100, appliqué 1088. Ce code est écrit, publié dans `DdsChannelConfigChanged`, et
+  1097, appliqué 1088. Ce code est écrit, publié dans `DdsChannelConfigChanged`, et
   `apply_excitation()` rend le niveau appliqué (`AppliedExcitationDTO`, en % et en code).
   Sans cela, l'interface et les métadonnées affichaient 20 % pour 19,78 % appliqués ; l'écart
   a été mesuré à l'oscilloscope le 2026-12-03.
