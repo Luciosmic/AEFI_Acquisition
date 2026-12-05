@@ -152,10 +152,10 @@ class TestExcitationConfigurationService(DiagramFriendlyTest):
         handler = self._dds_channel_handler()
         self.event_bus.reset_mock()
 
-        handler(DdsChannelConfigChanged(channel=2, gain=1650, phase=32768))  # 1650/5500 = 30%
+        handler(DdsChannelConfigChanged(channel=2, gain=2744, phase=32768))  # 2744/5488 = 50%
 
         params = self.service.get_current_parameters()
-        self.assertAlmostEqual(params.level_s1_s2.value, 30.0)
+        self.assertAlmostEqual(params.level_s1_s2.value, 50.0)
         self.assertAlmostEqual(params.level_s3_s4.value, 0.0)  # untouched
         self.event_bus.publish.assert_not_called()
 
@@ -163,23 +163,23 @@ class TestExcitationConfigurationService(DiagramFriendlyTest):
         handler = self._dds_channel_handler()
 
         # X_DIR is (DDS1=0, DDS2=32768) — channel 1 defaults to 0 already.
-        handler(DdsChannelConfigChanged(channel=2, gain=5500, phase=32768))
+        handler(DdsChannelConfigChanged(channel=2, gain=5488, phase=32768))
 
         self.assertEqual(self.service.get_current_parameters().mode, ExcitationMode.X_DIR)
 
     def test_external_dds_channel_change_with_unknown_phase_falls_back_to_custom(self) -> None:
         handler = self._dds_channel_handler()
 
-        handler(DdsChannelConfigChanged(channel=2, gain=5500, phase=16000))
+        handler(DdsChannelConfigChanged(channel=2, gain=5488, phase=16000))
 
         self.assertEqual(self.service.get_current_parameters().mode, ExcitationMode.CUSTOM)
 
     def test_external_dds_channel_change_reverts_to_known_mode_when_phase_matches_again(self) -> None:
         handler = self._dds_channel_handler()
-        handler(DdsChannelConfigChanged(channel=2, gain=5500, phase=16000))  # -> CUSTOM
+        handler(DdsChannelConfigChanged(channel=2, gain=5488, phase=16000))  # -> CUSTOM
         self.assertEqual(self.service.get_current_parameters().mode, ExcitationMode.CUSTOM)
 
-        handler(DdsChannelConfigChanged(channel=2, gain=5500, phase=0))  # (0,0) -> Y_DIR
+        handler(DdsChannelConfigChanged(channel=2, gain=5488, phase=0))  # (0,0) -> Y_DIR
 
         self.assertEqual(self.service.get_current_parameters().mode, ExcitationMode.Y_DIR)
 
@@ -218,7 +218,7 @@ class TestExcitationConfigurationService(DiagramFriendlyTest):
 
     def test_set_excitation_keeps_what_the_port_applied_and_the_request_apart(self) -> None:
         applied = AppliedExcitationDTO(
-            level_s1_s2_percent=1088 / 5500 * 100, level_s3_s4_percent=2736 / 5500 * 100,
+            level_s1_s2_percent=1088 / 5488 * 100, level_s3_s4_percent=2736 / 5488 * 100,
             gain_code_s1_s2=1088, gain_code_s3_s4=2736,
         )
         self.port.apply_excitation.return_value = applied
@@ -238,7 +238,7 @@ class TestExcitationConfigurationService(DiagramFriendlyTest):
 
         applied = self.service.get_applied_excitation()
         self.assertEqual(applied.gain_code_s1_s2, 1088)
-        self.assertAlmostEqual(applied.level_s1_s2_percent, 1088 / 5500 * 100)
+        self.assertAlmostEqual(applied.level_s1_s2_percent, 1088 / 5488 * 100)  # 19.83 %
         self.assertEqual(applied.gain_code_s3_s4, 0)  # untouched
         self.assertEqual(applied.level_s3_s4_percent, 0.0)
 
