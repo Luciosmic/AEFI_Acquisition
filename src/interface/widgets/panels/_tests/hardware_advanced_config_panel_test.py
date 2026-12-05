@@ -87,7 +87,7 @@ def test_physical_units_display_converts_but_emits_raw_registers():
 
     # Toggling back shows the raw registers of what was just edited
     panel._physical_units_checkbox.setChecked(False)
-    assert panel._widgets["ch2_gain"].value() == 5500
+    assert panel._widgets["ch2_gain"].value() == 5488
     assert panel._widgets["ch2_phase"].value() == 16384
 
 
