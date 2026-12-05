@@ -41,7 +41,7 @@ _MODE_BY_PHASE_PAIR = {
     (0, 49152): ExcitationMode.CIRCULAR_MINUS,
 }
 # Mirrors AdapterExcitationConfigurationAD9106.MAX_EXCITATION_GAIN.
-_MAX_EXCITATION_GAIN = 5500
+_MAX_EXCITATION_GAIN = 5488
 
 logger = logging.getLogger(__name__)
 
