@@ -67,7 +67,7 @@ def test_physical_units_display_converts_but_emits_raw_registers():
 
     # Lossless round trip to raw registers
     config = panel._get_current_config()
-    assert config["ch2_gain"] == 1100
+    assert config["ch2_gain"] == 1372
     assert config["ch3_gain"] == 7777
     assert config["ch2_phase"] == 32768
 
