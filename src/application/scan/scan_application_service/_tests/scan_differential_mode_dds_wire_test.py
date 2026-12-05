@@ -117,7 +117,7 @@ class TestScanDifferentialModeDdsWire(unittest.TestCase):
     def test_differential_scan_toggles_dds_gain_off_then_on_on_the_wire(self) -> None:
         # the code the adapter writes: level -> code, rounded down to a multiple of 16
         expected_gain = AdapterExcitationConfigurationAD9106.gain_code(self.EXCITATION_LEVEL_PERCENT)
-        self.assertLess(expected_gain, (  # rounded down, never up: 80 % -> 4390.4 -> 4384
+        self.assertLess(expected_gain,  # rounded down, never up: 80 % -> 4390.4 -> 4384
             self.EXCITATION_LEVEL_PERCENT / 100.0 * AdapterExcitationConfigurationAD9106.MAX_EXCITATION_GAIN
         )
 
