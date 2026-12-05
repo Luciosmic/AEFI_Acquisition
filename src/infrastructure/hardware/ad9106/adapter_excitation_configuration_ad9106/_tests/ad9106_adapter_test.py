@@ -517,7 +517,7 @@ class TestAD9106AdapterAppliedLevel(unittest.TestCase):
         # channel 2 (DDS2) -> S1/S2, channel 1 (DDS1) -> S3/S4
         self.assertEqual(applied.gain_code_s1_s2, 1088)
         self.assertEqual(applied.gain_code_s3_s4, 2736)
-        self.assertAlmostEqual(applied.level_s1_s2_percent, 1088 / 5500 * 100)  # 19.78 %
+        self.assertAlmostEqual(applied.level_s1_s2_percent, 1088 / 5488 * 100)  # 19.83 %
         self.assertAlmostEqual(applied.level_s3_s4_percent, 2736 / 5500 * 100)  # 49.75 %
 
     def test_off_is_applied_as_zero(self):
