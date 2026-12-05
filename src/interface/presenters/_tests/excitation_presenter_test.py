@@ -89,7 +89,7 @@ class TestExcitationPresenterAppliedLevels(unittest.TestCase):
         self.presenter.applied_levels_updated.connect(lambda *texts: self.applied.append(texts))
 
     def test_format_shows_percent_and_effective_code(self):
-        self.assertEqual(ExcitationPresenter.format_applied_level(1088 / 5500 * 100, 1088), "applied 19.78 % (DDS code 1088)")
+        self.assertEqual(ExcitationPresenter.format_applied_level(1088 / 5488 * 100, 1088), "applied 19.83 % (DDS code 1088)")
 
     def test_set_from_the_panel_shows_the_applied_levels(self):
         self.presenter.on_excitation_changed("X_DIR", 20.0, 100.0, 1000.0)
