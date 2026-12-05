@@ -60,7 +60,7 @@ def test_physical_units_display_converts_but_emits_raw_registers():
     panel._physical_units_checkbox.setChecked(True)
 
     # ch1/ch2: 100 % = 5488 (Excitation panel scale); ch3/ch4: 100 % = 10000
-    assert abs(panel._widgets["ch2_gain"].value() - 20.0) < 1e-9
+    assert abs(panel._widgets["ch2_gain"].value() - 25.0) < 1e-9  # 1372 / 5488
     assert abs(panel._widgets["ch3_gain"].value() - 77.77) < 1e-9
     assert abs(panel._widgets["ch2_phase"].value() - 180.0) < 1e-9
     assert panel._widgets["ch2_offset"].value() == 7.0  # not a gain/phase: untouched
