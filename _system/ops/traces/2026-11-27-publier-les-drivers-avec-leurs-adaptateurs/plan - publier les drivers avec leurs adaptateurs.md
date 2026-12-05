@@ -83,5 +83,8 @@ AEFI_Acquisition et les scripts de caractérisation l'installent au lieu de reco
 
 ## Prochaine action
 
-Humain : essai au banc du LIDAR depuis `AEFI_Acquisition_dev_drivers`, puis trancher les trois
-questions LSM9DS1, DSO-X 2014A et Narda ci-dessus.
+Humain : essai au banc depuis `AEFI_Acquisition_dev_drivers` (LIDAR de la sonde inertielle ;
+carte du microcontrôleur : excitation, acquisition continue, coupure). Si bon : fusionner
+`feature/drivers-publies` dans `develop`. Puis trancher LSM9DS1 (adopter les noms d'AEFI ?).
+DSO-X 2014A et Narda sont versionnés sur GitHub (`driver-oscilloscope-dsox2014`,
+`driver-narda-ep600`) mais pas encore en paquet.
