@@ -9,9 +9,8 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : Tranches 1, 1 bis, 2 et simulateur faits. V4 à −1 confirmé par l'humain ; essai au banc fait par l'humain plus tard, hors chantier. Reste : décision de l'humain sur la tranche 3 (post-traitement des fichiers anciens).
 
 - **2026-12-05 16:37 — Publier les drivers avec adaptateurs.** Repos : aefi-acquisition. Plan : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-publier-les-drivers-avec-leurs-adaptateurs\plan - publier les drivers avec leurs adaptateurs.md`. Session : `a7fa5e17-d792-4063-824c-dc3e04fc4861`.
-  État : EXPERIMENTAL passe par GitHub, clones au Bureau, sauf AEFI_Data. Paquets Arcus, LIDAR et AD9106/ADS131A04 publiés ; AEFI pas encore branché sur le dernier. Note Narda modele-geometrique-convolution non commitée dans le clone.
-  Éviter : `src/infrastructure/hardware/esp32_serial_lidar/`, `src/infrastructure/hardware/lsm9ds1/`, `src/infrastructure/hardware/oscilloscope_dsox2014/`, `src/infrastructure/hardware/narda_ep600/`, `pyproject.toml`, `uv.lock`.
-  Prochaine action : Quand la session « Accélérer la boucle » a fini : reporter ses changements de la liaison série dans driver-ad9106-ads131a04 (v0.2.0), puis brancher AEFI sur feature/drivers-publies. Essai du LIDAR au banc avant fusion.
+  État : AD9106/ADS131A04 v0.3.1 (ports en unités physiques) ; AEFI branché sur feature/drivers-publies (95929863, poussée), 844 tests verts comme avant. Paquets typés : Arcus et LIDAR v0.1.1. Reste : essai au banc (LIDAR et carte MCU), puis fusion dans develop.
+  Éviter : `src/infrastructure/hardware/micro_controller/mcu_serial_communicator.py`, `src/infrastructure/hardware/ad9106/ad9106_controller.py`, `src/infrastructure/hardware/ads131a04/ads131_controller.py`, `src/infrastructure/hardware/micro_controller/fake/fake_micro_controller.py`.
 
 ## En attente
 
