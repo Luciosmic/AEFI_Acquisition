@@ -3,6 +3,7 @@ from dataclasses import replace
 from typing import Dict, Optional
 
 from .ports.i_excitation_port import IExcitationPort
+from .dtos.applied_excitation_dto import AppliedExcitationDTO
 from domain.shared_kernel.excitation.value_objects.excitation_parameters import ExcitationParameters
 from domain.shared_kernel.excitation.value_objects.excitation_level import ExcitationLevel
 from domain.shared_kernel.excitation.value_objects.excitation_mode import ExcitationMode
@@ -40,7 +41,7 @@ _MODE_BY_PHASE_PAIR = {
     (0, 49152): ExcitationMode.CIRCULAR_MINUS,
 }
 # Mirrors AdapterExcitationConfigurationAD9106.MAX_EXCITATION_GAIN.
-_MAX_EXCITATION_GAIN = 5500
+_MAX_EXCITATION_GAIN = 5488
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +56,10 @@ class ExcitationConfigurationService:
         self._event_bus = event_bus
         self._current_params = ExcitationParameters.off()
         self._muted_params: ExcitationParameters | None = None
+        # What the hardware really applies (the DDS rounds the gain code down
+        # to its step): _current_params keeps the operator's request, which is
+        # what is re-applied after a mute or a sweep; this is what is emitted.
+        self._applied = AppliedExcitationDTO.off()
         self._last_known_phase_by_channel: Dict[int, int] = {1: 0, 2: 0}
         # Link S1-S2 = S3-S4 (DDS1/DDS2 gain), shared with the Hardware
         # Advanced Config tab's own link_dds1_dds2 parameter — defaults True
@@ -88,6 +93,12 @@ class ExcitationConfigurationService:
         matches a known mode's phase pattern (e.g. an arbitrary phase)."""
         self._last_known_phase_by_channel[event.channel] = event.phase
         new_level_percent = (event.gain / _MAX_EXCITATION_GAIN) * 100.0
+        # event.gain is the effective code the DDS applies (every writer
+        # publishes it after the hardware rounding), so this level is applied.
+        if event.channel == 1:
+            self._applied = replace(self._applied, level_s3_s4_percent=new_level_percent, gain_code_s3_s4=event.gain)
+        else:
+            self._applied = replace(self._applied, level_s1_s2_percent=new_level_percent, gain_code_s1_s2=event.gain)
 
         # channel 1 = DDS1 -> feeds S3/S4; channel 2 = DDS2 -> feeds S1/S2
         if event.channel == 1:
@@ -161,7 +172,7 @@ class ExcitationConfigurationService:
 
         # Level changes need no event here: the port's DDS writer publishes
         # DdsChannelConfigChanged per channel, which every panel already syncs on.
-        self._port.apply_excitation(params)
+        self._applied = self._port.apply_excitation(params)
         self._current_params = params
 
         if frequency_changed:
@@ -173,6 +184,12 @@ class ExcitationConfigurationService:
 
     def get_current_parameters(self) -> ExcitationParameters:
         return self._current_params
+
+    def get_applied_excitation(self) -> AppliedExcitationDTO:
+        """Levels the hardware really applies for the current excitation, in
+        percent and as effective DDS gain codes — just below the requested
+        levels when the DDS rounds the gain code down (20 % -> 19.83 %)."""
+        return self._applied
 
     def is_linked(self) -> bool:
         """Whether S1-S2 and S3-S4 (DDS1/DDS2 gain) are currently kept equal —

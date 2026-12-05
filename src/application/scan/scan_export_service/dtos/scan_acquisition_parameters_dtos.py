@@ -61,11 +61,16 @@ class FlyScanProcedureDTO:
 
 @dataclass(frozen=True)
 class ExcitationStateDTO:
-    """The excitation during the acquisition, as the operator set it."""
+    """The excitation during the acquisition, as the operator set it and as applied."""
 
     mode: str
     level_s1_s2_percent: float
     level_s3_s4_percent: float
+    # As the DDS applies it: the gain code is rounded down to a multiple of 16
+    # (20 % requested -> 19.83 % applied). The effective codes themselves are
+    # the signal generation chip's digital_gain codes.
+    applied_level_s1_s2_percent: Optional[float] = None
+    applied_level_s3_s4_percent: Optional[float] = None
 
 
 @dataclass(frozen=True)

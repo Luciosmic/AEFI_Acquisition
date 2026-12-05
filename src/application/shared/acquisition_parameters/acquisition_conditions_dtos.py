@@ -72,6 +72,18 @@ class SynchronousDetectionStateDTO:
 
 
 @dataclass(frozen=True)
+class QuadratureSignCorrectionDTO:
+    """Correction applied to the three quadrature voltages at the ADC reading:
+    `applied_factor` (-1 or +1) multiplies each of them. `declared_sign`: the sign
+    the mounted conditioning board declares, None = not declared (nothing
+    corrected, factor 1)."""
+
+    applied_factor: int
+    declared_sign: Optional[int] = None
+    conditioning_board_name: Optional[str] = None
+
+
+@dataclass(frozen=True)
 class SensorDeploymentDTO:
     """The sensor's current mounting and the rotation applied to its
     readings. `rotation_origin`: "calibrated" | "trial" | "ideal"."""
@@ -130,6 +142,7 @@ class AcquisitionConditionsDTO:
     adc: Optional[AdcSettingsDTO] = None
     signal_generation: Optional[SignalGenerationSettingsDTO] = None
     synchronous_detection: Optional[SynchronousDetectionStateDTO] = None
+    quadrature_sign_correction: Optional[QuadratureSignCorrectionDTO] = None
     sensor_deployment: Optional[SensorDeploymentDTO] = None
     motors: Optional[MotorsSettingsDTO] = None
     microcontroller_n_avg: Optional[int] = None  # MCU averaging applied (ADC conversions per sample)

@@ -1,0 +1,15 @@
+16:50 | depart | quoi=démonter GRAPHE-THESE du dépôt de dev et garder un moyen isolé de lire le graphe | session=d7780783-a761-45a1-8596-0a31a4710591
+17:04 | decision | humain=option A, skill par fichiers en lecture seule ; .auignore et sk-weave non décidés
+17:06 | jalon | skill=_system/manual/skills/lire-le-graphe-de-these.md | commits=eee741ef,ed2aadce | essais=cartes, chercher, lire, retroliens, note absente, dossier hors du graphe
+17:08 | jalon | lien co-inhabitant retiré de solidknowledge.yaml (le commentaire « modèle : PUBLICATIONS/IEEE-SENSORS-JOURNAL » est parti avec la ligne réécrite)
+17:09 | jalon | retrait=workspace.yaml 06d542e9, repo.yaml f251ac79 | diagnostics=10 erreurs avant, 10 après
+17:13 | mesure | écriture de la note au repos, moteur non redémarré : commit 4487679b, calcul de 17:13:04 à 17:13:27, 16,5 s de processeur ; réponse encore « timed out » (délai de 4 s)
+17:14 | attente | redémarrage du moteur au signal de l'humain, puis remesure
+17:16 | jalon | moteur et passerelle redémarrés ; gate de la session bloqué jusqu'au Reload Window (le relais garde sa connexion morte après un délai dépassé, au-mcp-adapter-cc/src/mcp-server.ts)
+17:17 | constat | Dropbox écrit PILOTAGE, en discover : il se monte et ramène GRAPHE-THESE et MANUSCRIT
+17:50 | decision | humain=retirer PILOTAGE | commit=5a115546
+17:51 | jalon | moteur seul redémarré (pid 40604, 82 Mo), passerelle gardée, gate répond au premier appel
+17:52 | mesure | édition de la note au repos : commit 04457313, calcul de 17:52:08 à 17:52:30, 16,6 s de processeur ; réponse encore « timed out » (délai de 4 s)
+17:54 | fin | GRAPHE-THESE et PILOTAGE démontés ; lecture par le skill lire-le-graphe-de-these ; calcul après écriture d'au moins 70 s à 22 s ; reste le délai de 4 s de la passerelle, .auignore et sk-weave, non décidés
+17:53 | fin | resultat=GRAPHE-THESE et PILOTAGE démontés, lecture par le skill lire-le-graphe-de-these ; calcul après une écriture d'au moins 70 s à 22 s ; délai de 4 s encore dépassé., entree=Démonter GRAPHE-THESE du dépôt dev, session=d7780783
+18:04 | fin | resultat=Délai des écritures de 4 à 25 s (au-mcp b51fb01, 1bd01d6), passerelle relancée à 18:03 ; 4 écritures sur 4 sans « timed out »., entree=Relever le délai de la passerelle, session=d7780783

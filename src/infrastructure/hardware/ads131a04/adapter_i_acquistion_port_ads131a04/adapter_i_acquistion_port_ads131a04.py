@@ -16,20 +16,41 @@ Design:
 - Hexagonal Architecture: Adapter pattern
 - ADCHardwareConfig carries the ADC settings (gain, OSR, Vref)
 - Quantization estimate: Vref / (2^N · Gain · √OSR); input-referred noise is set by OSR, not by the digital gain (datasheet SBAS590E 8.1)
+- acquire_sample() = request_raw_sample() (serial round-trip, run by the MCU link process
+  when streaming) + measurement_from_raw() (parsing and conversion, run by the application)
+- measurement_from_raw() is where every reading becomes volts: the quadrature sign
+  correction (IQuadratureSignCorrectionPort) is applied there, once, to the three
+  quadrature voltages. Factor 1 until QuadratureSignCorrectionHandler gives the
+  mounted conditioning board's declared sign (never corrected on a guess).
 """
 
 from dataclasses import dataclass
-from typing import Callable, Dict, Optional, Any, List
+from datetime import datetime, timedelta
+from typing import Callable, Dict, Optional, Any, List, Tuple
 import logging
 import math
 import time
 
 from application.shared.ports.i_acquisition_port import IAcquisitionPort
+from application.shared.ports.i_quadrature_sign_correction_port import IQuadratureSignCorrectionPort
 from domain.shared_kernel.value_objects.acquisition.aefi_voltage_measurement import AefiVoltageMeasurement
 import json
 import os
 
 logger = logging.getLogger(__name__)
+
+# Under Python < 3.13 on Windows, datetime.now() reads GetSystemTimeAsFileTime: it advances by
+# 1 to 15.6 ms depending on the system timer, coarser than one MCU round-trip (a few ms).
+# The wall clock is read once (per process: the MCU link process has its own anchor), then
+# time advances by perf_counter (QueryPerformanceCounter, 0.1 µs, monotonic). The anchor
+# may be off by one tick and drifts by a few ppm from the system clock over a long session.
+_WALL_CLOCK_ANCHOR = datetime.now()
+_PERF_COUNTER_ANCHOR = time.perf_counter()
+
+
+def precise_now() -> datetime:
+    """Wall-clock time with the resolution of perf_counter: consecutive calls never tie."""
+    return _WALL_CLOCK_ANCHOR + timedelta(seconds=time.perf_counter() - _PERF_COUNTER_ANCHOR)
 
 
 @dataclass
@@ -44,7 +65,7 @@ class ADCHardwareConfig:
     sampling_rate_hz: float  # Output data rate after decimation
 
 
-class ADS131A04Adapter(IAcquisitionPort):
+class ADS131A04Adapter(IAcquisitionPort, IQuadratureSignCorrectionPort):
     """
     Infrastructure adapter for ADS131A04 ADC.
     Implements IAcquisitionPort interface.
@@ -60,7 +81,12 @@ class ADS131A04Adapter(IAcquisitionPort):
     MAX_DATA_RATE_HZ = 128000  # Maximum output data rate
     _N_AVG_FILE_SETTLE_S = 1.0  # mcu_last_config.json younger than this is re-read at every sample
     
-    def __init__(self, serial_communicator, n_avg_reader: Optional[Callable[[], int]] = None):
+    def __init__(
+        self,
+        serial_communicator,
+        n_avg_reader: Optional[Callable[[], int]] = None,
+        clock: Optional[Callable[[], datetime]] = None,
+    ):
         """
         Args:
             serial_communicator: mcu_serial_communicator (singleton)
@@ -68,13 +94,29 @@ class ADS131A04Adapter(IAcquisitionPort):
                 sample — defaults to mcu_last_config.json (re-read live, so a
                 change from Hardware Config applies to the next sample). Tests
                 inject an in-memory reader instead of touching the runtime config.
+            clock: dates each sample when its reply comes back — defaults to
+                precise_now(). Tests inject a fixed time.
         """
+        self._clock = clock or precise_now
         self._serial = serial_communicator
         self._current_config: Optional[ADCHardwareConfig] = None
         self._last_n_avg = 1  # last value read successfully from the config file
         self._n_avg_file_key = None  # (mtime_ns, size) of the file _last_n_avg was read from
         self._read_n_avg = n_avg_reader or self._read_n_avg_from_config_file
-    
+        self._quadrature_factor = 1  # IQuadratureSignCorrectionPort: nothing corrected until told
+
+    # -- IQuadratureSignCorrectionPort -------------------------------------------------
+
+    def set_quadrature_correction_factor(self, factor: int) -> None:
+        if factor not in (-1, 1):
+            raise ValueError(f"quadrature correction factor must be -1 or +1, got {factor}")
+        if factor != self._quadrature_factor:
+            logger.info("Quadrature voltages now multiplied by %+d at the ADC reading", factor)
+        self._quadrature_factor = factor
+
+    def get_quadrature_correction_factor(self) -> int:
+        return self._quadrature_factor
+
     def load_config(self, config_dict: dict) -> None:
         """
         Load hardware configuration from a dictionary (typically parsed from JSON).
@@ -123,19 +165,23 @@ class ADS131A04Adapter(IAcquisitionPort):
         Raises:
             RuntimeError: If acquisition or parsing fails
         """
-        from datetime import datetime
+        response, timestamp = self.request_raw_sample()
+        return self.measurement_from_raw(response, timestamp)
 
+    def request_raw_sample(self) -> Tuple[str, datetime]:
+        """One 'm<n_avg>' round-trip: (raw response line, time it came back).
+        Needs no ADC configuration: the MCU link process runs it alone."""
         n_avg = self._read_n_avg()
-
         # Acquire via MCU: command 'm{n_avg}' (n_avg samples averaged by MCU)
-        # DEBUG: Trace acquisition start
-        # print(f"[ADS131Adapter] Requesting sample 'm{n_avg}'")
         success, response = self._serial.send_command(f'm{n_avg}')
-        
+        timestamp = self._clock()
         if not success:
             logger.warning("Acquisition failed. Response: %s", response)
             raise RuntimeError(f"Acquisition failed: {response}")
+        return response, timestamp
 
+    def measurement_from_raw(self, response: str, timestamp: datetime) -> AefiVoltageMeasurement:
+        """Parse a raw 'm<n>' response and convert it to volts."""
         # Parse response: tab-separated raw ADC codes (8 channels hardware, use first 6)
         try:
             raw_codes = [int(x) for x in response.split('\t') if x.strip()]
@@ -149,15 +195,16 @@ class ADS131A04Adapter(IAcquisitionPort):
             logger.error("Parsing error: %s", e)
             raise RuntimeError(f"Failed to parse ADC data: {e}, response: '{response}'")
         
-        # Convert raw codes to voltages
+        # Convert raw codes to voltages; quadrature channels (2, 4, 6) get the sign correction
+        q = self._quadrature_factor
         return AefiVoltageMeasurement(
             voltage_x_in_phase=self._convert_raw_to_volts(raw_codes[0], channel=1),
-            voltage_x_quadrature=self._convert_raw_to_volts(raw_codes[1], channel=2),
+            voltage_x_quadrature=q * self._convert_raw_to_volts(raw_codes[1], channel=2),
             voltage_y_in_phase=self._convert_raw_to_volts(raw_codes[2], channel=3),
-            voltage_y_quadrature=self._convert_raw_to_volts(raw_codes[3], channel=4),
+            voltage_y_quadrature=q * self._convert_raw_to_volts(raw_codes[3], channel=4),
             voltage_z_in_phase=self._convert_raw_to_volts(raw_codes[4], channel=5),
-            voltage_z_quadrature=self._convert_raw_to_volts(raw_codes[5], channel=6),
-            timestamp=datetime.now(),
+            voltage_z_quadrature=q * self._convert_raw_to_volts(raw_codes[5], channel=6),
+            timestamp=timestamp,
             uncertainty_estimate_volts=self._estimate_uncertainty()
         )
     
@@ -246,8 +293,3 @@ class ADS131A04Adapter(IAcquisitionPort):
     def is_ready(self) -> bool:
         """Check if ADC is ready for acquisition."""
         return self._current_config is not None
-
-    def is_ready(self) -> bool:
-        """Check if ADC is ready for acquisition."""
-        return self._current_config is not None
-

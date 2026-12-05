@@ -18,6 +18,7 @@ from application.shared.acquisition_parameters.acquisition_conditions_dtos impor
     MountedComponentDTO,
     SensorDeploymentDTO,
     SignalGenerationSettingsDTO,
+    QuadratureSignCorrectionDTO,
     SynchronousDetectionStateDTO,
 )
 from application.shared.acquisition_parameters.i_acquisition_conditions_port import (
@@ -73,6 +74,9 @@ def make_bench_conditions() -> AcquisitionConditionsDTO:
             link_dds1_dds2=True, enforce_dds3_dds4_quadrature=True, link_dds3_dds4_gain=True,
         ),
         synchronous_detection=SynchronousDetectionStateDTO(compensation_enabled=False),
+        quadrature_sign_correction=QuadratureSignCorrectionDTO(
+            applied_factor=-1, declared_sign=-1, conditioning_board_name="aefi-conditionnement-differential-v1"
+        ),
         sensor_deployment=SensorDeploymentDTO(
             mounting_id="m-sensor", mounted_at=_RECORDED_AT, theta_x_degrees=0.0, theta_y_degrees=-35.26,
             theta_z_degrees=45.0, rotation_origin="ideal",

@@ -1,0 +1,4 @@
+16:03 | depart | quoi=avancer main sur develop après la fin de « Pleine échelle excitation à 5488 », pour porter au banc l'horodatage précis des échantillons | session=45fa2768-9762-4fc9-9fb7-2503e26edad4
+16:10 | jalon | suite=src et external_modules, copie jetable au commit bebddb9c, ports série interdits | resultat=2306 réussis, 5 échecs antérieurs du post-traitement, 2 ignorés
+16:12 | fin | push=origin/develop et origin/main à bebddb9c ; checkout AEFI_Acquisition avancé, casse des dossiers conforme, configs et calibrations inchangées, import de interface.main réussi ; non vérifié au banc
+16:08 | fin | resultat=main, origin/main et le checkout du banc à bebddb9c ; suite : 2306 réussis, 5 échecs antérieurs du post-traitement., entree=Avancer main sur develop testé, session=45fa2768

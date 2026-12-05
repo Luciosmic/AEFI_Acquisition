@@ -21,7 +21,7 @@ def _make_panel() -> HardwareAdvancedConfigPanel:
     QApplication.instance() or QApplication([])
     panel = HardwareAdvancedConfigPanel()
     panel.set_parameter_specs("ad9106_dds", [
-        _spec("ch2_gain", 1100.0, 16376.0),
+        _spec("ch2_gain", 1372.0, 16376.0),
         _spec("ch2_phase", 32768.0, 65535.0),
         _spec("ch2_offset", 7.0, 65535.0),
         _spec("ch3_gain", 7777.0, 16376.0),
@@ -59,15 +59,15 @@ def test_physical_units_display_converts_but_emits_raw_registers():
     panel = _make_panel()
     panel._physical_units_checkbox.setChecked(True)
 
-    # ch1/ch2: 100 % = 5500 (Excitation panel scale); ch3/ch4: 100 % = 10000
-    assert abs(panel._widgets["ch2_gain"].value() - 20.0) < 1e-9
+    # ch1/ch2: 100 % = 5488 (Excitation panel scale); ch3/ch4: 100 % = 10000
+    assert abs(panel._widgets["ch2_gain"].value() - 25.0) < 1e-9  # 1372 / 5488
     assert abs(panel._widgets["ch3_gain"].value() - 77.77) < 1e-9
     assert abs(panel._widgets["ch2_phase"].value() - 180.0) < 1e-9
     assert panel._widgets["ch2_offset"].value() == 7.0  # not a gain/phase: untouched
 
     # Lossless round trip to raw registers
     config = panel._get_current_config()
-    assert config["ch2_gain"] == 1100
+    assert config["ch2_gain"] == 1372
     assert config["ch3_gain"] == 7777
     assert config["ch2_phase"] == 32768
 
@@ -75,19 +75,19 @@ def test_physical_units_display_converts_but_emits_raw_registers():
     panel._widgets["ch2_gain"].setValue(50.0)
     panel._widgets["ch2_phase"].setValue(90.0)
     config = panel._get_current_config()
-    assert config["ch2_gain"] == 2750
+    assert config["ch2_gain"] == 2744
     assert config["ch2_phase"] == 16384
 
     # Gain is capped at 100 % in this mode
     panel._widgets["ch2_gain"].setValue(150.0)
     panel._widgets["ch3_gain"].setValue(150.0)
     config = panel._get_current_config()
-    assert config["ch2_gain"] == 5500
+    assert config["ch2_gain"] == 5488
     assert config["ch3_gain"] == 10000
 
     # Toggling back shows the raw registers of what was just edited
     panel._physical_units_checkbox.setChecked(False)
-    assert panel._widgets["ch2_gain"].value() == 5500
+    assert panel._widgets["ch2_gain"].value() == 5488
     assert panel._widgets["ch2_phase"].value() == 16384
 
 

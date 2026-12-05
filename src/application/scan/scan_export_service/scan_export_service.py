@@ -570,6 +570,7 @@ class ScanExportService:
         position, position_reason = self._bench_position()
         latency, latency_reason = self._usb_latency(conditions)
         excitation = self._excitation_service.get_current_parameters()
+        applied = self._excitation_service.get_applied_excitation()
         owner = self._excitation_service.get_controller()
         probe = self._last_known_probe
         activity = ScanActivityDTO(
@@ -581,6 +582,8 @@ class ScanExportService:
                 mode=excitation.mode.name,
                 level_s1_s2_percent=excitation.level_s1_s2.value,
                 level_s3_s4_percent=excitation.level_s3_s4.value,
+                applied_level_s1_s2_percent=applied.level_s1_s2_percent,
+                applied_level_s3_s4_percent=applied.level_s3_s4_percent,
             ),
             owner=owner,
             held_controls=("excitation",) if owner else (),

@@ -39,6 +39,12 @@ Isoler la configuration du générateur d'excitation DDS (AD9106) de la UI et du
   pour que le panel Excitation affiche qui pilote et se verrouille (pas d'état caché).
   Les lectures (`get_current_parameters`) restent libres. ponytail: l'onglet Hardware
   Advanced Config écrit les registres DDS sans passer par ce service — non couvert.
+- `get_applied_excitation()` : le niveau que le DDS applique vraiment, en % et en code de gain
+  effectif (`AppliedExcitationDTO`). Le port le rend à chaque `set_excitation`, et
+  `DdsChannelConfigChanged`, qui porte le code effectif, le met à jour. `_current_params` garde
+  la demande : c'est elle que `unmute()` et le balayage en fréquence réappliquent, sans perdre
+  un pas de 16 à chaque passage. Le panel Excitation et les métadonnées des scans et des
+  balayages en fréquence lisent le niveau appliqué.
 
 ## Design
 

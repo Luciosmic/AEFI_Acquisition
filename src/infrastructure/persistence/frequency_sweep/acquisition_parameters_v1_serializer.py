@@ -131,6 +131,9 @@ def _measurement_chain(
                 "mode": excitation.mode,
                 "level_s1_s2": v1.quantity(excitation.level_s1_s2_percent, "%"),
                 "level_s3_s4": v1.quantity(excitation.level_s3_s4_percent, "%"),
+                # as the DDS applies it (gain code rounded down to a multiple of 16)
+                "applied_level_s1_s2": v1.quantity(excitation.applied_level_s1_s2_percent, "%"),
+                "applied_level_s3_s4": v1.quantity(excitation.applied_level_s3_s4_percent, "%"),
                 "frequency": {"derived_from": f"{PROCEDURE_PATH}.frequency_grid"},
                 "operator_frequency": v1.quantity(excitation.operator_frequency_hz, "Hz"),
                 "operator_frequency_restored_after_activity": activity.excitation_restored,

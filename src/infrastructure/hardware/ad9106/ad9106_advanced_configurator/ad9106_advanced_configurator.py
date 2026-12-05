@@ -33,7 +33,7 @@ from domain.shared_kernel.events.excitation_dds_link_changed.excitation_dds_link
     ExcitationDdsLinkChanged,
 )
 from domain.shared_kernel.excitation.value_objects.phase_angle import PhaseAngle
-from infrastructure.hardware.ad9106.ad9106_controller import AD9106Controller
+from infrastructure.hardware.ad9106.ad9106_controller import AD9106Controller, ad9106_effective_code
 from infrastructure.hardware.micro_controller.hardware_config_resolution import (
     load_json_if_exists,
     resolve_config,
@@ -413,7 +413,8 @@ class AD9106AdvancedConfigurator(IHardwareAdvancedConfigurator):
                 # level and detect a non-standard phase pair (-> CUSTOM mode).
                 if ch in (1, 2) and (f"ch{ch}_gain" in config or f"ch{ch}_phase" in config):
                     base_ch = base_config.get("channels", {}).get(str(ch), {})
-                    new_gain = int(config.get(f"ch{ch}_gain", base_ch.get("gain", 0)))
+                    # Publish the code the DDS applies (multiple of 16), not the one typed.
+                    new_gain = ad9106_effective_code(int(config.get(f"ch{ch}_gain", base_ch.get("gain", 0))))
                     new_phase = int(config.get(f"ch{ch}_phase", base_ch.get("phase", 0)))
                     new_channel_config = (new_gain, new_phase)
                     if new_channel_config != self._last_published_channel_config.get(ch):
@@ -431,7 +432,8 @@ class AD9106AdvancedConfigurator(IHardwareAdvancedConfigurator):
                 # without ExcitationConfigurationService seeing it.
                 if ch in (3, 4) and (f"ch{ch}_gain" in config or f"ch{ch}_phase" in config):
                     base_ch = base_config.get("channels", {}).get(str(ch), {})
-                    new_gain = int(config.get(f"ch{ch}_gain", base_ch.get("gain", 0)))
+                    # Publish the code the DDS applies (multiple of 16), not the one typed.
+                    new_gain = ad9106_effective_code(int(config.get(f"ch{ch}_gain", base_ch.get("gain", 0))))
                     new_phase = int(config.get(f"ch{ch}_phase", base_ch.get("phase", 0)))
                     new_channel_config = (new_gain, new_phase)
                     if new_channel_config != self._last_published_synchronous_channel_config.get(ch):

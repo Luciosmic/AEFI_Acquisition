@@ -3,6 +3,9 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 from application.test_bench_calibration.sensor_calibration_service.dtos.sensor_calibration_dto import ActiveSensorRotationDTO
+from application.test_bench_configuration.quadrature_sign_correction_handler.dtos.quadrature_sign_correction_status_dto import (
+    QuadratureSignCorrectionStatusDTO,
+)
 from domain.test_bench_configuration.entities.hardware_component_selection.hardware_component_selection import (
     HardwareComponentSelection,
 )
@@ -81,6 +84,9 @@ class TestAcquisitionConditionsReader(unittest.TestCase):
             motion_port=MockMotionPort(),
             hardware_backends={"aefi_device": "real"},
             applied_microns_per_pulse=lambda: 20.62,
+            quadrature_sign_correction=lambda: QuadratureSignCorrectionStatusDTO(
+                applied_factor=-1, declared_sign=-1, conditioning_board_name="aefi-conditionnement-differential-v1"
+            ),
         )
         kwargs.update(overrides)
         return AcquisitionConditionsReader(**kwargs)
@@ -125,6 +131,21 @@ class TestAcquisitionConditionsReader(unittest.TestCase):
                 conditions = self.reader(applied_microns_per_pulse=lambda: None).read_conditions()
         self.assertIsNone(conditions.motors)
         self.assertIn("transmission mécanique", conditions.unknown["motors"])
+
+    def test_the_quadrature_sign_correction_is_the_one_applied_at_the_adc_reading(self):
+        correction = self.reader().read_conditions().quadrature_sign_correction
+        self.assertEqual(
+            (correction.applied_factor, correction.declared_sign, correction.conditioning_board_name),
+            (-1, -1, "aefi-conditionnement-differential-v1"),
+        )
+
+    def test_an_undeclared_sign_is_written_as_such_not_as_unknown(self):
+        conditions = self.reader(
+            quadrature_sign_correction=lambda: QuadratureSignCorrectionStatusDTO(conditioning_board_name="Final_v4_ASSOCE")
+        ).read_conditions()
+        self.assertEqual(conditions.quadrature_sign_correction.applied_factor, 1)
+        self.assertIsNone(conditions.quadrature_sign_correction.declared_sign)
+        self.assertNotIn("quadrature_sign_correction", conditions.unknown)
 
     def test_applied_n_avg_comes_from_the_resolved_mcu_config(self):
         self.assertEqual(self.reader().read_conditions().microcontroller_n_avg, 16)

@@ -29,3 +29,15 @@ def test_le_lien_des_deux_generateurs_se_retient() -> None:
     port = MockExcitationPort()
     port.set_link_dds1_dds2(False)
     assert port.linked is False
+
+
+def test_le_double_rend_le_niveau_applique_comme_le_reel() -> None:
+    """Comme l'AD9106, le double ne garde que les multiples de 16 du code de gain : 20 % -> 1097 -> 1088."""
+    from domain.shared_kernel.excitation.value_objects.excitation_mode import ExcitationMode
+
+    applied = MockExcitationPort().apply_excitation(
+        ExcitationParameters(ExcitationMode.X_DIR, ExcitationLevel(20.0), ExcitationLevel(100.0), 1000.0)
+    )
+    assert (applied.gain_code_s1_s2, applied.gain_code_s3_s4) == (1088, 5488)
+    assert abs(applied.level_s1_s2_percent - 1088 / 5488 * 100) < 1e-9
+    assert applied.level_s3_s4_percent == 100.0  # 5488 is the full scale: 100 % is applied exactly

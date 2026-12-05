@@ -138,8 +138,8 @@ class TestAD9106Adapter(DiagramFriendlyTest):
         self.assertEqual(memory_state["DDS"]["Phase"][1], 0)    # DDS1: 0°
         self.assertEqual(memory_state["DDS"]["Phase"][2], 32768)  # DDS2: 180° = 32768 (raw register)
         
-        # Verify gains (50% of MAX_EXCITATION_GAIN = 5500)
-        expected_gain = int((50.0 / 100.0) * 5500)
+        # Verify gains (50% of MAX_EXCITATION_GAIN = 5488)
+        expected_gain = 2736  # 50 % -> 2744 -> 2736: the DDS keeps multiples of 16
         self.log_interaction(
             actor="TestAD9106Adapter",
             action="ASSERT",
@@ -318,8 +318,8 @@ class TestAD9106Adapter(DiagramFriendlyTest):
         self.adapter.apply_excitation(params)
 
         memory_state = self.controller.get_memory_state()
-        expected_gain_s1_s2 = int((30.0 / 100.0) * 5500)
-        expected_gain_s3_s4 = int((70.0 / 100.0) * 5500)
+        expected_gain_s1_s2 = 1632  # 30 % -> 1646 -> 1632
+        expected_gain_s3_s4 = 3840  # 70 % -> 3841 -> 3840
         self.assertEqual(memory_state["DDS"]["Gain"][2], expected_gain_s1_s2)  # channel 2 -> S1/S2
         self.assertEqual(memory_state["DDS"]["Gain"][1], expected_gain_s3_s4)  # channel 1 -> S3/S4
         self.assertNotEqual(memory_state["DDS"]["Gain"][1], memory_state["DDS"]["Gain"][2])
@@ -340,7 +340,7 @@ class TestAD9106Adapter(DiagramFriendlyTest):
 
         memory_state = self.controller.get_memory_state()
         self.assertEqual(memory_state["DDS"]["Gain"][2], 0)  # channel 2 -> S1/S2 (level_s1_s2=0)
-        self.assertEqual(memory_state["DDS"]["Gain"][1], int((50.0 / 100.0) * 5500))  # channel 1 -> S3/S4
+        self.assertEqual(memory_state["DDS"]["Gain"][1], 2736)  # channel 1 -> S3/S4, 50 % applied as 2736
         # X_DIR mode phases still applied (not reset to 0 by a false full-OFF short-circuit)
         self.assertEqual(memory_state["DDS"]["Phase"][1], 0)
         self.assertEqual(memory_state["DDS"]["Phase"][2], 32768)
@@ -371,8 +371,8 @@ class TestAD9106Adapter(DiagramFriendlyTest):
 
         self.adapter.set_gain(40.0, 60.0)
         memory_state = self.controller.get_memory_state()
-        self.assertEqual(memory_state["DDS"]["Gain"][2], int((40.0 / 100.0) * 5500))
-        self.assertEqual(memory_state["DDS"]["Gain"][1], int((60.0 / 100.0) * 5500))
+        self.assertEqual(memory_state["DDS"]["Gain"][2], 2192)  # 40 % -> 2195 -> 2192
+        self.assertEqual(memory_state["DDS"]["Gain"][1], 3280)  # 60 % -> 3292 -> 3280
         self.assertEqual(memory_state["DDS"]["Phase"][1], 0)
         self.assertEqual(memory_state["DDS"]["Phase"][2], 32768)
 
@@ -398,8 +398,8 @@ class TestAD9106Adapter(DiagramFriendlyTest):
 
         self.assertEqual({e.channel for e in received}, {1, 2})
         by_channel = {e.channel: e for e in received}
-        self.assertEqual(by_channel[2].gain, int((30.0 / 100.0) * 5500))  # channel 2 -> S1/S2
-        self.assertEqual(by_channel[1].gain, int((70.0 / 100.0) * 5500))  # channel 1 -> S3/S4
+        self.assertEqual(by_channel[2].gain, 1632)  # channel 2 -> S1/S2, effective code of 30 %
+        self.assertEqual(by_channel[1].gain, 3840)  # channel 1 -> S3/S4, effective code of 70 %
         self.assertEqual(by_channel[1].phase, 0)
         self.assertEqual(by_channel[2].phase, 32768)
 
@@ -461,6 +461,79 @@ class TestAD9106Adapter(DiagramFriendlyTest):
 
         adapter.apply_excitation(params)
         self.assertEqual(controller.get_memory_state()["DDS"]["Phase"][2], 0)
+
+
+class TestAD9106AdapterAppliedLevel(unittest.TestCase):
+    """The AD9106 applies only multiples of 16 of a gain code (DACx_DGAIN keeps
+    12 bits in [15:4], datasheet Rev. C p. 26): the adapter writes the effective
+    code and says which level that is."""
+
+    def setUp(self):
+        self.commands = []
+
+        def record(_communicator, command):
+            self.commands.append(command)
+            return True, "OK"
+
+        self._send_patcher = patch.object(MCU_SerialCommunicator, 'send_command', autospec=True, side_effect=record)
+        self._send_patcher.start()
+        self.controller = AD9106Controller(MCU_SerialCommunicator())
+        self.adapter = AdapterExcitationConfigurationAD9106(self.controller)
+
+    def tearDown(self):
+        self._send_patcher.stop()
+
+    def _apply(self, level_s1_s2, level_s3_s4):
+        return self.adapter.apply_excitation(ExcitationParameters(
+            mode=ExcitationMode.X_DIR,
+            level_s1_s2=ExcitationLevel(level_s1_s2),
+            level_s3_s4=ExcitationLevel(level_s3_s4),
+            frequency=1000.0,
+        ))
+
+    def test_gain_code_rounds_down_to_a_multiple_of_16(self):
+        self.assertEqual(AdapterExcitationConfigurationAD9106.gain_code(20.0), 1088)  # 1097 -> 1088, as with 5500
+        self.assertEqual(AdapterExcitationConfigurationAD9106.gain_code(100.0), 5488)  # full scale, applied exactly
+        self.assertEqual(AdapterExcitationConfigurationAD9106.gain_code(0.0), 0)
+
+    def test_gain_code_is_exact_for_whole_percent_levels(self):
+        # computed as level * 5488 / 100: no floating-point truncation below the exact code
+        self.assertEqual(AdapterExcitationConfigurationAD9106.gain_code(35.0), 1920)
+        for level in range(101):
+            code = AdapterExcitationConfigurationAD9106.gain_code(float(level))
+            self.assertEqual(code, (level * 5488 // 100) - (level * 5488 // 100) % 16)
+
+    def test_effective_code_is_written_to_the_gain_registers(self):
+        self._apply(20.0, 20.0)
+
+        self.assertIn("d1088", self.commands)
+        self.assertNotIn("d1100", self.commands)
+        gains = self.controller.get_memory_state()["DDS"]["Gain"]
+        self.assertEqual((gains[1], gains[2]), (1088, 1088))
+
+    def test_apply_returns_the_applied_level_and_code_per_sphere_pair(self):
+        applied = self._apply(20.0, 50.0)
+
+        # channel 2 (DDS2) -> S1/S2, channel 1 (DDS1) -> S3/S4
+        self.assertEqual(applied.gain_code_s1_s2, 1088)
+        self.assertEqual(applied.gain_code_s3_s4, 2736)
+        self.assertAlmostEqual(applied.level_s1_s2_percent, 1088 / 5488 * 100)  # 19.83 %
+        self.assertAlmostEqual(applied.level_s3_s4_percent, 2736 / 5488 * 100)  # 49.85 %
+
+    def test_off_is_applied_as_zero(self):
+        applied = self._apply(0.0, 0.0)
+
+        self.assertEqual((applied.gain_code_s1_s2, applied.gain_code_s3_s4), (0, 0))
+        self.assertEqual((applied.level_s1_s2_percent, applied.level_s3_s4_percent), (0.0, 0.0))
+
+    def test_set_gain_writes_the_effective_code(self):
+        self._apply(20.0, 20.0)
+        self.commands.clear()
+
+        self.adapter.set_gain(30.0, 30.0)
+
+        self.assertIn("d1632", self.commands)  # 1646 -> 1632
+        self.assertNotIn("d1646", self.commands)
 
 
 if __name__ == '__main__':

@@ -25,6 +25,10 @@ class SweptExcitationDTO:
     level_s1_s2_percent: float
     level_s3_s4_percent: float
     operator_frequency_hz: float
+    # As the DDS applies the levels: the gain code is rounded down to a
+    # multiple of 16 (20 % requested -> 19.83 % applied).
+    applied_level_s1_s2_percent: Optional[float] = None
+    applied_level_s3_s4_percent: Optional[float] = None
 
 
 @dataclass(frozen=True)

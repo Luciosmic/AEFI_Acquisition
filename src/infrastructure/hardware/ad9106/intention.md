@@ -10,4 +10,4 @@ Ce module implémente la configuration du générateur de signal DDS AD9106 qui 
 ## Design
 - Le mapping mode → phases DDS : X_DIR (DDS1=0°, DDS2=180°), Y_DIR (DDS1=0°, DDS2=0°), CIRCULAR_PLUS (DDS2=90°), CIRCULAR_MINUS (DDS2=270°).
 - DDS3 et DDS4 sont réservés à la détection synchrone et ne sont jamais modifiés par ce module.
-- Le gain matériel maximum pratique est 5500 (limité par la saturation du board d'excitation), ce qui correspond à 100 % du niveau.
+- Le gain matériel maximum pratique est 5488 (limité par la saturation du board d'excitation), ce qui correspond à 100 % du niveau. C'était 5500 jusqu'au 2026-12-05 ; l'AD9106 appliquait déjà 5500 comme 5488, puisqu'il ne garde que les multiples de 16 du code. 20 % donne le même code (1088) avec les deux échelles.

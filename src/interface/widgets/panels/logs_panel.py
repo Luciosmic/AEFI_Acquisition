@@ -1,8 +1,9 @@
+import collections
 import logging
 import os
 import sys
 
-from PySide6.QtCore import QObject, Qt, QUrl, Signal
+from PySide6.QtCore import QObject, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -85,6 +86,14 @@ class LogsPanel(BasePanel):
         self.text_edit.setMaximumBlockCount(5000)
         self.text_edit.setStyleSheet("font-family: Consolas; font-size: 11px;")
         logs_layout.addWidget(self.text_edit)
+        # Lines arrive from every thread, one queued signal each. Appended one by one,
+        # a burst (DEBUG of the per-sample events, 2026-12-01) froze the interface:
+        # they are batched, at most one append per interval, the oldest dropped first.
+        self._pending_lines = collections.deque(maxlen=5000)
+        self._flush_timer = QTimer(self)
+        self._flush_timer.setSingleShot(True)
+        self._flush_timer.setInterval(100)
+        self._flush_timer.timeout.connect(self._flush_pending_lines)
 
     def _build_manage_page(self) -> QWidget:
         page = QWidget()
@@ -193,7 +202,15 @@ class LogsPanel(BasePanel):
     def append_line(self, text: str) -> None:
         text = text.rstrip("\n")
         if text:
-            self.text_edit.appendPlainText(text)
+            self._pending_lines.append(text)
+            if not self._flush_timer.isActive():
+                self._flush_pending_lines()  # the first line at once, the next ones batched
+                self._flush_timer.start()
+
+    def _flush_pending_lines(self) -> None:
+        if self._pending_lines:
+            self.text_edit.appendPlainText("\n".join(self._pending_lines))
+            self._pending_lines.clear()
 
 
 class EmittingStream(QObject):

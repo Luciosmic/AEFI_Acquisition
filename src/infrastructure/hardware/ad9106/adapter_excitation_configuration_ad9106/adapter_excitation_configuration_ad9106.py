@@ -39,9 +39,10 @@ from domain.shared_kernel.events.excitation_dds_link_changed.excitation_dds_link
 
 # APPLICATION
 from application.shared.excitation_configuration_service.ports.i_excitation_port import IExcitationPort
+from application.shared.excitation_configuration_service.dtos.applied_excitation_dto import AppliedExcitationDTO
 
 # INFRASTRUCTURE
-from infrastructure.hardware.ad9106.ad9106_controller import AD9106Controller
+from infrastructure.hardware.ad9106.ad9106_controller import AD9106Controller, ad9106_effective_code
 from infrastructure.hardware.micro_controller.mcu_serial_communicator import MCU_SerialCommunicator
 from infrastructure.hardware.micro_controller.hardware_config_resolution import (
     load_json_if_exists,
@@ -65,7 +66,12 @@ class AdapterExcitationConfigurationAD9106(IExcitationPort):
     # Next value takes over to take into accound saturation of excitation board
     # Mapping: 100% level corresponds to this hardware gain value
     # This is the maximum practical gain for excitation (not the absolute hardware max)
-    MAX_EXCITATION_GAIN = 5500  # 100% level maps to 5500
+    MAX_EXCITATION_GAIN = 5488  # 100% level maps to 5488 (was 5500 until 2026-12-05)
+    # The AD9106 applies only multiples of 16 of a gain code (DACx_DGAIN keeps
+    # 12 bits in [15:4]). 5500 was applied as 5488, so the full scale is now
+    # 5488 itself: 100% is applied exactly (human decision, 2026-12-05). 20%
+    # gives the same code as before (1088), so earlier 20% scans are unchanged.
+    # See gain_code() and applied_level_percent().
     
     # Phase mapping — see config_templates/aefi_device_config.json (single source of truth).
     # AD9106_CH1 is always 0°. Phases are 16-bit (0=0°, 16384=90°, 32768=180°, 49152=270°).
@@ -111,7 +117,7 @@ class AdapterExcitationConfigurationAD9106(IExcitationPort):
         _get_current_excitation, which checks hasattr(..., 'last_parameters'))."""
         return self._current_params
 
-    def apply_excitation(self, params: ExcitationParameters) -> None:
+    def apply_excitation(self, params: ExcitationParameters) -> AppliedExcitationDTO:
         """
         Apply excitation parameters to AD9106 hardware.
         
@@ -144,14 +150,15 @@ class AdapterExcitationConfigurationAD9106(IExcitationPort):
         )
 
         dds_config = self._map_excitation_mode_to_dds(params.mode)
-        # Convert level percentages (0-100) to DDS gain (0-5500), per channel.
+        # Convert level percentages (0-100) to the DDS gain code the chip
+        # applies (0-5488, multiples of 16), per channel — see gain_code().
         # Confirmed on oscilloscope (see "Correspondance Poupette Sortie DDS" note):
         # channel 1 (DDS1 generator) feeds spheres S3/S4, channel 2 (DDS2 generator)
         # feeds spheres S1/S2 — the reverse of the naive channel-number assumption.
         active_channels = dds_config["active_channels"]
         applied_gain_by_channel = {
-            1: int((params.level_s3_s4.value / 100.0) * self.MAX_EXCITATION_GAIN) if 1 in active_channels else 0,
-            2: int((params.level_s1_s2.value / 100.0) * self.MAX_EXCITATION_GAIN) if 2 in active_channels else 0,
+            1: self.gain_code(params.level_s3_s4.value) if 1 in active_channels else 0,
+            2: self.gain_code(params.level_s1_s2.value) if 2 in active_channels else 0,
         }
         hardware = self._controller.get_memory_state()["DDS"]
 
@@ -181,6 +188,13 @@ class AdapterExcitationConfigurationAD9106(IExcitationPort):
 
         self._publish_channel_config_changed(applied_gain_by_channel, dds_config["phases"])
         self._current_params = params
+        # channel 1 = DDS1 -> S3/S4, channel 2 = DDS2 -> S1/S2
+        return AppliedExcitationDTO(
+            level_s1_s2_percent=self.applied_level_percent(applied_gain_by_channel[2]),
+            level_s3_s4_percent=self.applied_level_percent(applied_gain_by_channel[1]),
+            gain_code_s1_s2=applied_gain_by_channel[2],
+            gain_code_s3_s4=applied_gain_by_channel[1],
+        )
 
     def set_gain(self, level_s1_s2_percent: float, level_s3_s4_percent: float) -> None:
         """
@@ -195,8 +209,8 @@ class AdapterExcitationConfigurationAD9106(IExcitationPort):
         dds_config = self._map_excitation_mode_to_dds(self._current_params.mode)
         active_channels = dds_config["active_channels"]
         gain_by_channel = {
-            1: int((level_s3_s4_percent / 100.0) * self.MAX_EXCITATION_GAIN) if 1 in active_channels else 0,
-            2: int((level_s1_s2_percent / 100.0) * self.MAX_EXCITATION_GAIN) if 2 in active_channels else 0,
+            1: self.gain_code(level_s3_s4_percent) if 1 in active_channels else 0,
+            2: self.gain_code(level_s1_s2_percent) if 2 in active_channels else 0,
         }
         for channel in (1, 2):
             result = self._controller.set_dds_gain(channel, gain_by_channel[channel])
@@ -317,6 +331,22 @@ class AdapterExcitationConfigurationAD9106(IExcitationPort):
         
         return config
     
+    @classmethod
+    def gain_code(cls, level_percent: float) -> int:
+        """DDS gain code the AD9106 applies for a level in percent.
+
+        The level maps linearly to 0..MAX_EXCITATION_GAIN, then rounds down
+        to the chip's step of 16 (bits [3:0] of DACx_DGAIN are ignored, AD9106
+        datasheet Rev. C, p. 26, tables 51 to 54): 20 % -> 1097 -> 1088.
+        """
+        # Multiply first: (35 / 100) * 5500 truncated to 1924 where 35 * 5500 / 100 is exactly 1925.
+        return ad9106_effective_code(int(level_percent * cls.MAX_EXCITATION_GAIN / 100.0))
+
+    @classmethod
+    def applied_level_percent(cls, gain_code: int) -> float:
+        """Level in percent that an applied DDS gain code stands for (1088 -> 19.83 %)."""
+        return (gain_code / cls.MAX_EXCITATION_GAIN) * 100.0
+
     def get_controller(self) -> AD9106Controller:
         """Get the underlying AD9106Controller (for lifecycle initialization)."""
         return self._controller

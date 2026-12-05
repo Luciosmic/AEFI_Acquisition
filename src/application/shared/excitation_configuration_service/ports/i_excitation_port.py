@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from domain.shared_kernel.excitation.value_objects.excitation_parameters import ExcitationParameters
+from application.shared.excitation_configuration_service.dtos.applied_excitation_dto import AppliedExcitationDTO
 
 class IExcitationPort(ABC):
     """
@@ -24,9 +25,13 @@ class IExcitationPort(ABC):
     """
 
     @abstractmethod
-    def apply_excitation(self, params: ExcitationParameters) -> None:
+    def apply_excitation(self, params: ExcitationParameters) -> AppliedExcitationDTO:
         """
         Apply the requested excitation parameters (Mode and Level) to the hardware.
+
+        Returns the levels the hardware really applies: the DDS rounds the
+        gain code down to its step, so the applied level can sit just below
+        the requested one (20 % requested, 19.83 % applied).
         """
         raise NotImplementedError
 

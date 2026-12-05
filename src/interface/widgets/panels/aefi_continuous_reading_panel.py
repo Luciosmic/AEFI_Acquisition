@@ -23,6 +23,7 @@ from interface.widgets.measured_object_selector.measured_object_selector import 
 from interface.widgets.lift_off_input.lift_off_input import LIFT_OFF_LABEL, LIFT_OFF_TOOLTIP, LiftOffInput
 from interface.widgets.export_comment_input.export_comment_input import ExportCommentInput
 from PySide6.QtCore import Qt, Signal, QTimer
+import numpy as np
 import pyqtgraph as pg  # type: ignore[import]
 
 from interface.widgets.scope.scope_window_control import ScopeWindowControl
@@ -54,7 +55,12 @@ class AefiContinuousReadingPanel(QWidget):
     acquisition_start_requested = Signal(dict)  # parameters
     acquisition_stop_requested = Signal()
 
-    PLOT_INTERVAL_MS = 40  # at most 25 redraws per second, whatever the acquisition rate
+    # At most 10 redraws per second, whatever the acquisition rate: painting the
+    # curves costs ~20 ms per visible curve (2026-12-01), on the interface thread.
+    PLOT_INTERVAL_MS = 100
+    # History kept for the plot: ~340 bytes per point (lists + plot arrays), so
+    # ~1 GB, about 4 h at 200 points/s. Beyond, the oldest tenth is dropped.
+    MAX_HISTORY_POINTS = 3_000_000
 
     CHANNELS = [
         # X Axis
@@ -300,8 +306,11 @@ class AefiContinuousReadingPanel(QWidget):
 
         self.curves: Dict[str, pg.PlotDataItem] = {}
         for ch in self.CHANNELS:
-            pen = pg.mkPen(ch["color"], width=2, style=ch["style"])
+            pen = pg.mkPen(ch["color"], width=1, style=ch["style"])  # wider pens paint much slower
             curve = self.plot.plot([], [], pen=pen, name=ch["label"])
+            # Draw at most about one point per pixel, whatever the history length.
+            curve.setDownsampling(auto=True, method="peak")
+            curve.setClipToView(True)
             curve.setVisible("In-Phase" in ch["name"])
             self.curves[ch["name"]] = curve
 
@@ -457,6 +466,7 @@ class AefiContinuousReadingPanel(QWidget):
             name = ch["name"]
             val = float(meas.get(name, 0.0))
             self.values[name].append(val)
+        self._bound_history()
 
         self._schedule_plot()
 
@@ -467,23 +477,98 @@ class AefiContinuousReadingPanel(QWidget):
         self._t0 = None
         for curve in self.curves.values():
             curve.setData([], [])
+        # Free the previous acquisition's plot arrays now, not at the next redraw.
+        self._mirror_source = self._mirror_t = self._mirror_v = None
+
+    def _bound_history(self):
+        """Keep the history under MAX_HISTORY_POINTS: past it, drop the oldest
+        tenth at once (one shift per tenth, not per sample)."""
+        if len(self.times) <= self.MAX_HISTORY_POINTS:
+            return
+        drop = len(self.times) - self.MAX_HISTORY_POINTS + self.MAX_HISTORY_POINTS // 10
+        del self.times[:drop]
+        for ys in self.values.values():
+            del ys[:drop]
+        self._mirror_source = self._mirror_t = self._mirror_v = None  # rebuilt from the trimmed lists
 
     def _schedule_plot(self):
         """Redraw within PLOT_INTERVAL_MS; points arriving meanwhile join that one redraw."""
         if not self._plot_timer.isActive():
             self._plot_timer.start()
 
+    def _visible_arrays(self):
+        """Visible (times, {name: values}) as numpy views. The history is copied
+        into arrays once, then only the new samples; the sliding window is found
+        by bisection. A redraw no longer converts the whole history (66 ms at
+        60 000 points with lists, 2026-12-01)."""
+        if getattr(self, "_mirror_source", None) is not self.times:  # new buffers (reset)
+            self._mirror_source = self.times
+            self._mirror_t = np.empty(1024)
+            self._mirror_v = {name: np.empty(1024) for name in self.values}
+            self._mirror_n = 0
+        n_old, n_new = self._mirror_n, len(self.times)
+        if n_new > self._mirror_t.size:
+            capacity = max(n_new, 2 * self._mirror_t.size)
+
+            def grown(array):
+                bigger = np.empty(capacity)
+                bigger[:n_old] = array[:n_old]
+                return bigger
+
+            self._mirror_t = grown(self._mirror_t)
+            self._mirror_v = {name: grown(array) for name, array in self._mirror_v.items()}
+        self._mirror_t[n_old:n_new] = self.times[n_old:n_new]
+        for name, array in self._mirror_v.items():
+            array[n_old:n_new] = self.values[name][n_old:n_new]
+        self._mirror_n = n_new
+        start = 0
+        if self.window_control.is_sliding() and n_new:
+            t_min = self._mirror_t[n_new - 1] - self.window_control.window_seconds()
+            start = int(np.searchsorted(self._mirror_t[:n_new], t_min, side="left"))
+        return self._mirror_t[start:n_new], {name: array[start:n_new] for name, array in self._mirror_v.items()}
+
+    def _visible_arrays(self):
+        """Visible (times, {name: values}) as numpy views. The history is copied
+        into arrays once, then only the new samples; the sliding window is found
+        by bisection. A redraw no longer converts the whole history (66 ms at
+        60 000 points with lists, 2026-12-01)."""
+        if getattr(self, "_mirror_source", None) is not self.times:  # new buffers (reset)
+            self._mirror_source = self.times
+            self._mirror_t = np.empty(1024)
+            self._mirror_v = {name: np.empty(1024) for name in self.values}
+            self._mirror_n = 0
+        n_old, n_new = self._mirror_n, len(self.times)
+        if n_new > self._mirror_t.size:
+            capacity = max(n_new, 2 * self._mirror_t.size)
+
+            def grown(array):
+                bigger = np.empty(capacity)
+                bigger[:n_old] = array[:n_old]
+                return bigger
+
+            self._mirror_t = grown(self._mirror_t)
+            self._mirror_v = {name: grown(array) for name, array in self._mirror_v.items()}
+        self._mirror_t[n_old:n_new] = self.times[n_old:n_new]
+        for name, array in self._mirror_v.items():
+            array[n_old:n_new] = self.values[name][n_old:n_new]
+        self._mirror_n = n_new
+        start = 0
+        if self.window_control.is_sliding() and n_new:
+            t_min = self._mirror_t[n_new - 1] - self.window_control.window_seconds()
+            start = int(np.searchsorted(self._mirror_t[:n_new], t_min, side="left"))
+        return self._mirror_t[start:n_new], {name: array[start:n_new] for name, array in self._mirror_v.items()}
+
     def _update_plot(self):
         """Refresh the plot based on display window settings."""
         if not self.times:
             return
 
-        t_plot, values_plot = self.window_control.visible_slice(self.times, self.values)
+        t_plot, values_plot = self._visible_arrays()
         self.cursors.sync_to_window(t_plot, self.window_control.is_sliding())
 
         for name, curve in self.curves.items():
             ys = values_plot.get(name, [])
-            y_scaled = [val * self._scale_factor for val in ys]
+            y_scaled = ys * self._scale_factor
             curve.setData(t_plot, y_scaled)
 
     def _on_channel_toggled(self):

@@ -25,7 +25,7 @@ from domain.test_bench_calibration.value_objects.rotation_convention.rotation_co
 from domain.shared_kernel.excitation.value_objects.phase_angle import PhaseAngle
 
 ACQUISITION_PARAMETERS_FILE_NAME = "acquisition-parameters.json"
-SCHEMA = {"name": "aefi-acquisition-parameters", "version": "1.7"}
+SCHEMA = {"name": "aefi-acquisition-parameters", "version": "1.8"}
 
 # Every unit the 1.x documents write, as UCUM codes (guard tests: nothing else).
 # ponytail: UCUM has no fractional exponent — V/√Hz is written V/{sqrt_Hz}.
@@ -197,6 +197,7 @@ def components(conditions: AcquisitionConditionsDTO, warn: Warn, *, state_read: 
         warn("components", f"catalogue des composants illisible : {reason(conditions, 'components')}")
     empty = {"component": None, "characterization": None}
     blocks.setdefault("adc", dict(empty))["settings"] = adc_settings(conditions, warn)
+    blocks["adc"]["quadrature_sign_correction"] = quadrature_sign_correction(conditions, warn)
     chip_kwargs = {"state_read": state_read} if state_read else {}
     blocks.setdefault("signal_generation_chip", dict(empty))["settings"] = signal_generation_settings(
         conditions.signal_generation, conditions, warn, **chip_kwargs
@@ -277,6 +278,41 @@ def adc_settings(conditions: AcquisitionConditionsDTO, warn: Warn) -> Optional[D
             channel: {"digital_gain": quantity(gain, "1"), "enabled": adc.channel_enabled.get(channel)}
             for channel, gain in sorted(adc.channel_gains.items(), key=lambda item: int(item[0]))
         },
+    }
+
+
+QUADRATURE_SIGN_CONVENTION = (
+    "e^{+jωt} (thèse) : la quadrature lue par l'ADC vaut sign·Q pour une carte de conditionnement qui sort "
+    "ses voies en quadrature avec le signe sign ; chaque tension en quadrature écrite a été multipliée par "
+    "applied_factor à la lecture. Un fichier sans ce champ (avant 1.8) n'est pas corrigé : sa quadrature a "
+    "le signe de la carte montée (−Q pour les cartes à broches P et N échangées)."
+)
+
+
+def quadrature_sign_correction(conditions: AcquisitionConditionsDTO, warn: Warn) -> Optional[Dict[str, Any]]:
+    """The factor applied to the three quadrature voltages at the ADC reading (1.8). Always written:
+    its absence marks a file older than the correction."""
+    path = "components.adc.quadrature_sign_correction"
+    correction = conditions.quadrature_sign_correction
+    if correction is None:
+        warn(path, f"correction du signe de la quadrature inconnue : {reason(conditions, 'quadrature_sign_correction')}")
+        return None
+    if correction.declared_sign is None:
+        board = f"« {correction.conditioning_board_name} »" if correction.conditioning_board_name else "(aucune carte montée)"
+        warn(
+            f"{path}.declared_sign",
+            f"signe de la voie en quadrature non déclaré pour la carte de conditionnement {board} : quadrature non "
+            "corrigée, convention e^{+jωt} non garantie",
+        )
+    return {
+        "applied_factor": quantity(correction.applied_factor, "1"),
+        "declared_sign": quantity(correction.declared_sign, "1"),
+        "conditioning_board": correction.conditioning_board_name,
+        "applies_to": (
+            "every AEFI quadrature voltage read by the ADC (columns voltage_{x,y,z}_quadrature, baseline included); "
+            "standard deviations are unchanged"
+        ),
+        "convention": QUADRATURE_SIGN_CONVENTION,
     }
 
 

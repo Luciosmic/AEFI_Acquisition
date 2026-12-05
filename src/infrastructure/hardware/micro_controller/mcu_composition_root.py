@@ -20,7 +20,7 @@ from application.shared.aefi_acquisition_service.ports.i_aefi_acquisition_execut
 from application.shared.excitation_configuration_service.ports.i_excitation_port import IExcitationPort
 from domain.shared_kernel.events.i_domain_event_bus.i_domain_event_bus import IDomainEventBus
 
-from infrastructure.hardware.micro_controller.mcu_serial_communicator import MCU_SerialCommunicator
+from infrastructure.hardware.micro_controller.mcu_link_process.mcu_link_process import McuLinkProcessCommunicator
 from infrastructure.hardware.ads131a04.adapter_i_acquistion_port_ads131a04.adapter_i_acquistion_port_ads131a04 import ADS131A04Adapter
 from infrastructure.hardware.micro_controller.adapter_lifecycle_mcu.adapter_lifecycle_mcu import MCULifecycleAdapter
 from infrastructure.hardware.ads131a04.adapter_aefi_acquisition_ads131a04.adapter_aefi_acquisition_ads131a04 import AdapterAefiAcquisitionAds131a04
@@ -74,7 +74,9 @@ class MCUCompositionRoot:
         # 1. Instantiate Driver (Shared by all adapters)
         # Note: MCU_SerialCommunicator is a Singleton, but we can instantiate it.
         # Ideally we should use the instance.
-        self._driver = communicator if communicator is not None else MCU_SerialCommunicator()
+        # Real hardware: the serial link lives in its own process, which runs the
+        # acquisition loop; the UI cannot slow it (mcu_link_process_intention.md).
+        self._driver = communicator if communicator is not None else McuLinkProcessCommunicator()
         
         # 2. Instantiate Acquisition Adapter
         # Injects the driver
@@ -118,7 +120,9 @@ class MCUCompositionRoot:
         
         # 5. Instantiate Continuous Acquisition Executor
         # Injects event bus
-        self.continuous: IAefiAcquisitionExecutor = AdapterAefiAcquisitionAds131a04(event_bus)
+        self.continuous: IAefiAcquisitionExecutor = AdapterAefiAcquisitionAds131a04(
+            event_bus, link=self._driver if isinstance(self._driver, McuLinkProcessCommunicator) else None
+        )
         
         # 6. Load Configuration
         self._load_and_apply_config()

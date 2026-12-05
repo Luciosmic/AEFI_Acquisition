@@ -37,6 +37,7 @@ from interface.presenters.adc_output_rate_characterization_presenter import AdcO
 from interface.presenters.event_log_presenter import EventLogPresenter
 from interface.presenters.operator_presenter import OperatorPresenter
 from interface.presenters.measured_object_presenter import MeasuredObjectPresenter
+from interface.presenters.quadrature_sign_presenter import QuadratureSignPresenter
 from interface.shell.fly_line_preview_overlay.fly_line_preview_overlay import wire_fly_line_preview
 
 logger = logging.getLogger(__name__)
@@ -62,6 +63,7 @@ def wire_dashboard(
     mechanical_transmission_presenter: MechanicalTransmissionPresenter,
     measured_object_presenter: MeasuredObjectPresenter,
     frequency_sweep_presenter: FrequencySweepPresenter,
+    quadrature_sign_presenter: QuadratureSignPresenter,
 ) -> None:
     """Connect every dashboard panel to its presenter. Called once from
     main.py right after the dashboard and presenters are constructed."""
@@ -142,6 +144,7 @@ def wire_dashboard(
     excitation_panel.link_toggled.connect(excitation_presenter.on_link_toggled)
     excitation_presenter.link_state_changed.connect(excitation_panel.set_link_state)
     excitation_presenter.controller_changed.connect(excitation_panel.set_controller)
+    excitation_presenter.applied_levels_updated.connect(excitation_panel.set_applied_levels)
     excitation_presenter.refresh_state()
     synchronous_detection_presenter.sphere_phases_updated.connect(excitation_panel.set_synchronous_detection_state)
     excitation_panel.lock_in_detection_toggled.connect(synchronous_detection_presenter.on_lock_in_detection_toggled)
@@ -225,7 +228,7 @@ def wire_dashboard(
     logger.debug("Inertial probe panel wired")
 
     # Two docks, two contexts: "Configuration du banc" holds the component catalog and its
-    # mountings (test_bench_configuration); "Calibration" holds the calibrations and the
+    # mountings (test_bench_configuration); "Calibration et caractérisation" holds the calibrations and the
     # characterization measurements (test_bench_calibration), whose values prefill the catalog forms.
     bench_configuration_panel = dashboard.panels["bench_configuration"]
     calibration_panel = dashboard.panels["calibration"]
@@ -291,6 +294,9 @@ def wire_dashboard(
 
     # Throughput / noise vs n_avg measurement (Calibration), prefilling the microcontroller form (Configuration)
     throughput_widget = calibration_panel.acquisition_throughput_widget
+    # Qt parent keeps the presenter alive: it and its service only reference each other, so
+    # without it the garbage collector deletes it and the button silently does nothing (2026-12-01).
+    acquisition_throughput_presenter.setParent(throughput_widget)
     throughput_widget.start_requested.connect(acquisition_throughput_presenter.on_start_requested)
     acquisition_throughput_presenter.running_changed.connect(throughput_widget.set_running)
     acquisition_throughput_presenter.status_message.connect(throughput_widget.set_status_message)
@@ -304,6 +310,7 @@ def wire_dashboard(
 
     # ADC output data rate measured on DRDY (Calibration), prefilling the ADC form (Configuration)
     odr_widget = calibration_panel.adc_output_rate_widget
+    adc_output_rate_presenter.setParent(odr_widget)  # same reason as the throughput presenter above
     odr_widget.start_requested.connect(adc_output_rate_presenter.on_start_requested)
     adc_output_rate_presenter.running_changed.connect(odr_widget.set_running)
     adc_output_rate_presenter.status_message.connect(odr_widget.set_status_message)
@@ -332,6 +339,9 @@ def wire_dashboard(
     scan_presenter.status_updated.connect(scan_control_panel.update_status)
     scan_presenter.start_availability_changed.connect(scan_control_panel.set_start_availability)
     scan_presenter.refresh_start_availability()
+    # Quadrature not corrected (no sign declared on the mounted conditioning board): a warning, START allowed.
+    quadrature_sign_presenter.warning_changed.connect(scan_control_panel.set_quadrature_sign_warning)
+    quadrature_sign_presenter.refresh()
     scan_presenter.scan_started.connect(lambda scan_id, _: scan_control_panel.on_scan_started(scan_id))
     scan_presenter.scan_completed.connect(scan_control_panel.on_scan_completed)
     scan_presenter.scan_failed.connect(scan_control_panel.on_scan_failed)

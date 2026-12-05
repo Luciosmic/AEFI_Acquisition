@@ -109,7 +109,7 @@ def test_startup_without_transmission_does_not_raise_and_says_what_is_missing(st
     assert not status.is_available
     assert status.motor_name == "IGUS-S-AN-060-035-060"
     assert "transmission mécanique" in status.missing_quantity
-    assert "Moteurs" in status.where_to_enter
+    assert "Configuration du banc" in status.where_to_enter and "Mouvement" in status.where_to_enter
     assert [type(e).__name__ for e in received] == ["MotionConversionFoundMissing"]
     assert state.microns_per_pulse is None  # never a default value
 

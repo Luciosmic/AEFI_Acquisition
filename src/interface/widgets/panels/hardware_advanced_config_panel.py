@@ -34,10 +34,10 @@ from domain.shared_kernel.value_objects.hardware_configuration.hardware_advanced
 # AD9106 scales used only for the optional display conversion
 # (raw register <-> % / °); the emitted config stays raw.
 # Register value shown as 100 % (and max settable in % mode), per channel:
-# ch1/ch2 (excitation) = 5500, same as the Excitation panel's level
+# ch1/ch2 (excitation) = 5488, same as the Excitation panel's level
 # (AdapterExcitationConfigurationAD9106.MAX_EXCITATION_GAIN — excitation
 # board saturates above); ch3/ch4 (lock-in reference) = 10000.
-_AD9106_GAIN_100_PERCENT = {"ch1_gain": 5500, "ch2_gain": 5500, "ch3_gain": 10000, "ch4_gain": 10000}
+_AD9106_GAIN_100_PERCENT = {"ch1_gain": 5488, "ch2_gain": 5488, "ch3_gain": 10000, "ch4_gain": 10000}
 _AD9106_PHASE_FULL_SCALE = 65536  # 16-bit phase word over 360°
 
 
@@ -95,7 +95,7 @@ class HardwareAdvancedConfigPanel(QWidget):
         # config emitted to the presenter stays in raw register units.
         self._physical_units_checkbox = QCheckBox("Gain en % / Phase en °")
         self._physical_units_checkbox.setToolTip(
-            "Affiche les gains en % (DDS1/DDS2 : 100 % = 5500, comme le panel Excitation ; "
+            "Affiche les gains en % (DDS1/DDS2 : 100 % = 5488, comme le panel Excitation ; "
             "DDS3/DDS4 : 100 % = 10000) et les phases en degrés (65536 = 360°). "
             "Les valeurs appliquées restent les registres bruts."
         )

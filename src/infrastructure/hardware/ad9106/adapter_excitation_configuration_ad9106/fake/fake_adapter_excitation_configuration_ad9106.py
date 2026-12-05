@@ -4,6 +4,10 @@ from dataclasses import replace
 from application.shared.excitation_configuration_service.ports.i_excitation_port import IExcitationPort
 from domain.shared_kernel.excitation.value_objects.excitation_parameters import ExcitationParameters
 from domain.shared_kernel.excitation.value_objects.excitation_level import ExcitationLevel
+from application.shared.excitation_configuration_service.dtos.applied_excitation_dto import AppliedExcitationDTO
+from infrastructure.hardware.ad9106.adapter_excitation_configuration_ad9106.adapter_excitation_configuration_ad9106 import (
+    AdapterExcitationConfigurationAD9106,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -16,7 +20,7 @@ class MockExcitationPort(IExcitationPort):
         self.last_parameters: ExcitationParameters | None = None
         self.linked: bool = True
 
-    def apply_excitation(self, params: ExcitationParameters) -> None:
+    def apply_excitation(self, params: ExcitationParameters) -> AppliedExcitationDTO:
         logger.info(
             f"apply_excitation: {params.mode.name}, "
             f"Level S1-S2={params.level_s1_s2.value}%, Level S3-S4={params.level_s3_s4.value}%, Freq={params.frequency}Hz"
@@ -26,6 +30,16 @@ class MockExcitationPort(IExcitationPort):
         if old_params:
             logger.debug(f"apply_excitation: Previous: {old_params.mode.name} -> New: {params.mode.name}")
         logger.debug("apply_excitation: last_parameters updated, ready for next acquisition")
+        # Same rounding as the real adapter: the DDS keeps multiples of 16 of the gain code.
+        real = AdapterExcitationConfigurationAD9106
+        code_s1_s2 = real.gain_code(params.level_s1_s2.value)
+        code_s3_s4 = real.gain_code(params.level_s3_s4.value)
+        return AppliedExcitationDTO(
+            level_s1_s2_percent=real.applied_level_percent(code_s1_s2),
+            level_s3_s4_percent=real.applied_level_percent(code_s3_s4),
+            gain_code_s1_s2=code_s1_s2,
+            gain_code_s3_s4=code_s3_s4,
+        )
 
     def set_gain(self, level_s1_s2_percent: float, level_s3_s4_percent: float) -> None:
         if self.last_parameters is None:

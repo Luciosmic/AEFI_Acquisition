@@ -5,6 +5,7 @@ from domain.shared_kernel.operation_result import OperationResult
 
 from domain.shared_kernel.excitation.value_objects.excitation_mode import ExcitationMode
 from domain.shared_kernel.excitation.value_objects.excitation_parameters import ExcitationParameters
+from application.shared.excitation_configuration_service.dtos.applied_excitation_dto import AppliedExcitationDTO
 
 
 class IApiExcitationConfigurationService(ABC):
@@ -44,4 +45,9 @@ class IApiExcitationConfigurationService(ABC):
     def get_controller(self) -> Optional[str]: ...
 
     @abstractmethod
-    def get_current_parameters(self) -> ExcitationParameters: ...
+    def get_current_parameters(self) -> ExcitationParameters:
+        """The excitation as requested (by the operator or a controller)."""
+
+    @abstractmethod
+    def get_applied_excitation(self) -> AppliedExcitationDTO:
+        """The levels the hardware really applies, in percent and DDS gain code."""

@@ -35,6 +35,9 @@ class ExcitationPresenter(QObject):
     excitation_error = Signal(str)  # error_message
     link_state_changed = Signal(bool)  # linked
     controller_changed = Signal(str)  # who drives the excitation ("" = free, settable by hand)
+    # Level the DDS really applies, per sphere pair, as display text (S1-S2, S3-S4):
+    # the AD9106 rounds the gain code down to a multiple of 16 (20 % -> 19.83 %).
+    applied_levels_updated = Signal(str, str)
 
     def __init__(self, service: ExcitationConfigurationService, event_bus: IDomainEventBus):
         super().__init__()
@@ -69,6 +72,7 @@ class ExcitationPresenter(QObject):
         )
         self.link_state_changed.emit(self._service.is_linked())
         self.controller_changed.emit(self._service.get_controller() or "")
+        self._emit_applied_levels()
 
     @Slot(bool)
     def on_link_toggled(self, linked: bool) -> None:
@@ -104,11 +108,24 @@ class ExcitationPresenter(QObject):
 
             # Emit signal for UI confirmation
             self.excitation_updated.emit(mode_code, level_s1_s2_percent, level_s3_s4_percent, frequency)
+            self._emit_applied_levels()
 
         except Exception as e:
             error_msg = f"Failed to set excitation: {str(e)}"
             logger.error(error_msg)
             self.excitation_error.emit(error_msg)
+
+    @staticmethod
+    def format_applied_level(level_percent: float, gain_code: int) -> str:
+        """Display text of an applied level: 'applied 19.83 % (DDS code 1088)'."""
+        return f"applied {level_percent:.2f} % (DDS code {gain_code})"
+
+    def _emit_applied_levels(self) -> None:
+        applied = self._service.get_applied_excitation()
+        self.applied_levels_updated.emit(
+            self.format_applied_level(applied.level_s1_s2_percent, applied.gain_code_s1_s2),
+            self.format_applied_level(applied.level_s3_s4_percent, applied.gain_code_s3_s4),
+        )
 
     def get_current_parameters(self) -> ExcitationParameters:
         """Get current excitation parameters from service."""

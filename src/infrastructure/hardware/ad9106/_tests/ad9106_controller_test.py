@@ -166,7 +166,9 @@ class TestAD9106Controller(DiagramFriendlyTest):
             expect=gain_value,
             got=memory_state["DDS"]["Gain"][channel]
         )
-        self.assertEqual(memory_state["DDS"]["Gain"][channel], gain_value)
+        # 5000 is written, 4992 is applied: DACx_DGAIN ignores bits [3:0]
+        self.assertEqual(result.value, 4992)
+        self.assertEqual(memory_state["DDS"]["Gain"][channel], 4992)
     
     def test_set_dds_modes(self):
         """Test mode configuration (AC/DC) for all channels."""
