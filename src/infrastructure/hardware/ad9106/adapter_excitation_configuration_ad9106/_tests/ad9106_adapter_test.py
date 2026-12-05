@@ -501,7 +501,7 @@ class TestAD9106AdapterAppliedLevel(unittest.TestCase):
         self.assertEqual(AdapterExcitationConfigurationAD9106.gain_code(35.0), 1920)
         for level in range(101):
             code = AdapterExcitationConfigurationAD9106.gain_code(float(level))
-            self.assertEqual(code, level * 55 - (level * 55) % 16)
+            self.assertEqual(code, (level * 5488 // 100) - (level * 5488 // 100) % 16)
 
     def test_effective_code_is_written_to_the_gain_registers(self):
         self._apply(20.0, 20.0)
