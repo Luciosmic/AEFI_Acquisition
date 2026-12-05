@@ -337,7 +337,7 @@ class AdapterExcitationConfigurationAD9106(IExcitationPort):
 
         The level maps linearly to 0..MAX_EXCITATION_GAIN, then rounds down
         to the chip's step of 16 (bits [3:0] of DACx_DGAIN are ignored, AD9106
-        datasheet Rev. C, p. 26, tables 51 to 54): 20 % -> 1100 -> 1088.
+        datasheet Rev. C, p. 26, tables 51 to 54): 20 % -> 1097 -> 1088.
         """
         # Multiply first: (35 / 100) * 5500 truncates to 1924, 35 * 5500 / 100 is exactly 1925.
         return ad9106_effective_code(int(level_percent * cls.MAX_EXCITATION_GAIN / 100.0))
