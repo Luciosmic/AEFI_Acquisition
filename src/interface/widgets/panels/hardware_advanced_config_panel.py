@@ -34,7 +34,7 @@ from domain.shared_kernel.value_objects.hardware_configuration.hardware_advanced
 # AD9106 scales used only for the optional display conversion
 # (raw register <-> % / °); the emitted config stays raw.
 # Register value shown as 100 % (and max settable in % mode), per channel:
-# ch1/ch2 (excitation) = 5500, same as the Excitation panel's level
+# ch1/ch2 (excitation) = 5488, same as the Excitation panel's level
 # (AdapterExcitationConfigurationAD9106.MAX_EXCITATION_GAIN — excitation
 # board saturates above); ch3/ch4 (lock-in reference) = 10000.
 _AD9106_GAIN_100_PERCENT = {"ch1_gain": 5488, "ch2_gain": 5488, "ch3_gain": 10000, "ch4_gain": 10000}
