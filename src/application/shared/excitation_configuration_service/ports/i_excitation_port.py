@@ -31,7 +31,7 @@ class IExcitationPort(ABC):
 
         Returns the levels the hardware really applies: the DDS rounds the
         gain code down to its step, so the applied level can sit just below
-        the requested one (20 % requested, 19.78 % applied).
+        the requested one (20 % requested, 19.83 % applied).
         """
         raise NotImplementedError
 
