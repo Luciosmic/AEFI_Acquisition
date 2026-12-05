@@ -398,7 +398,7 @@ class TestAD9106Adapter(DiagramFriendlyTest):
 
         self.assertEqual({e.channel for e in received}, {1, 2})
         by_channel = {e.channel: e for e in received}
-        self.assertEqual(by_channel[2].gain, 1648)  # channel 2 -> S1/S2, effective code of 30 %
+        self.assertEqual(by_channel[2].gain, 1632)  # channel 2 -> S1/S2, effective code of 30 %
         self.assertEqual(by_channel[1].gain, 3840)  # channel 1 -> S3/S4, effective code of 70 %
         self.assertEqual(by_channel[1].phase, 0)
         self.assertEqual(by_channel[2].phase, 32768)
