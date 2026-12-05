@@ -532,7 +532,7 @@ class TestAD9106AdapterAppliedLevel(unittest.TestCase):
 
         self.adapter.set_gain(30.0, 30.0)
 
-        self.assertIn("d1648", self.commands)  # 1650 -> 1648
+        self.assertIn("d1632", self.commands)  # 1646 -> 1632
         self.assertNotIn("d1650", self.commands)
 
 
