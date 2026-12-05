@@ -17,7 +17,7 @@ Adaptateur Real implémentant `IExcitationPort` pour l'AD9106 DDS. Traduit les `
   selon le mode), `set_gain()` (gain seul, pour le cycle mute/unmute des scans différentiels —
   ne publie pas d'event, c'est un toggle transitoire), `set_link_dds1_dds2()` (persiste et
   publie `ExcitationDdsLinkChanged`).
-- Convertir les valeurs domain (%, mode) en valeurs de registres hardware (gain 0-5500, table
+- Convertir les valeurs domain (%, mode) en valeurs de registres hardware (gain 0-5488, table
   de phases par mode dans `_map_excitation_mode_to_dds`).
 - Publier `DdsChannelConfigChanged` (canaux 1/2) après chaque écriture gain/phase, pour que le
   panel Hardware Advanced Config reste synchronisé sans avoir à interroger le hardware.
