@@ -21,7 +21,7 @@ def _make_panel() -> HardwareAdvancedConfigPanel:
     QApplication.instance() or QApplication([])
     panel = HardwareAdvancedConfigPanel()
     panel.set_parameter_specs("ad9106_dds", [
-        _spec("ch2_gain", 1100.0, 16376.0),
+        _spec("ch2_gain", 1372.0, 16376.0),
         _spec("ch2_phase", 32768.0, 65535.0),
         _spec("ch2_offset", 7.0, 65535.0),
         _spec("ch3_gain", 7777.0, 16376.0),
