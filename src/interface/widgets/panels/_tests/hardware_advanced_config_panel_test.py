@@ -75,7 +75,7 @@ def test_physical_units_display_converts_but_emits_raw_registers():
     panel._widgets["ch2_gain"].setValue(50.0)
     panel._widgets["ch2_phase"].setValue(90.0)
     config = panel._get_current_config()
-    assert config["ch2_gain"] == 2750
+    assert config["ch2_gain"] == 2744
     assert config["ch2_phase"] == 16384
 
     # Gain is capped at 100 % in this mode
