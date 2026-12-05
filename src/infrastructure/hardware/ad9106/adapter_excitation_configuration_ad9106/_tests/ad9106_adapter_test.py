@@ -139,7 +139,7 @@ class TestAD9106Adapter(DiagramFriendlyTest):
         self.assertEqual(memory_state["DDS"]["Phase"][2], 32768)  # DDS2: 180° = 32768 (raw register)
         
         # Verify gains (50% of MAX_EXCITATION_GAIN = 5488)
-        expected_gain = 2736  # 50 % -> 2750 -> 2736: the DDS keeps multiples of 16
+        expected_gain = 2736  # 50 % -> 2744 -> 2736: the DDS keeps multiples of 16
         self.log_interaction(
             actor="TestAD9106Adapter",
             action="ASSERT",
