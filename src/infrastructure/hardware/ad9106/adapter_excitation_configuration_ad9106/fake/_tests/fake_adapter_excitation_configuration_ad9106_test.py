@@ -40,4 +40,4 @@ def test_le_double_rend_le_niveau_applique_comme_le_reel() -> None:
     )
     assert (applied.gain_code_s1_s2, applied.gain_code_s3_s4) == (1088, 5488)
     assert abs(applied.level_s1_s2_percent - 1088 / 5488 * 100) < 1e-9
-    assert abs(applied.level_s3_s4_percent - 5488 / 5500 * 100) < 1e-9
+    assert applied.level_s3_s4_percent == 100.0  # 5488 is the full scale: 100 % is applied exactly
