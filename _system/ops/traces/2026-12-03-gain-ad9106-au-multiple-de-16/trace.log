@@ -4,3 +4,5 @@
 16:25 | decision | develop garde sa copie du contrôleur, alignée sur v0.2.0 : la migration vers le paquet suit le plan des drivers (feature/drivers-publies, essai au banc avant fusion)
 17:30 | jalon | AEFI : adaptateur (gain_code au multiple de 16, AppliedExcitationDTO), port, Fake, service (get_applied_excitation), configurateur avancé, panneau d'excitation, métadonnées scan et balayage (applied_level_*) ; codes effectifs déjà dans components.signal_generation_chip
 17:40 | fin | 916 tests verts sur les suites touchées (base 810 sur un périmètre plus petit), aucun matériel ni application lancés ; question ouverte : MAX_EXCITATION_GAIN 5500 -> 5488
+2026-12-05 12:04 | depart | quoi=pleine échelle de l'excitation 5500 -> 5488, décision de l'humain (scans faits à 20 %, code 1088 inchangé) | session=5b0f8db1-12b1-48ea-966a-00d390da322c
+2026-12-05 12:40 | fin | 5488 dans l'adaptateur, le service et l'onglet de configuration avancée (affichage en %) ; tests et intentions à jour ; 463 tests verts ; l'échec du test du panneau de géométrie des sources dépend de l'ordre et passe seul
