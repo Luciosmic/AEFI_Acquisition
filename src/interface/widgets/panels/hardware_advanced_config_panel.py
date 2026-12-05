@@ -95,7 +95,7 @@ class HardwareAdvancedConfigPanel(QWidget):
         # config emitted to the presenter stays in raw register units.
         self._physical_units_checkbox = QCheckBox("Gain en % / Phase en °")
         self._physical_units_checkbox.setToolTip(
-            "Affiche les gains en % (DDS1/DDS2 : 100 % = 5500, comme le panel Excitation ; "
+            "Affiche les gains en % (DDS1/DDS2 : 100 % = 5488, comme le panel Excitation ; "
             "DDS3/DDS4 : 100 % = 10000) et les phases en degrés (65536 = 360°). "
             "Les valeurs appliquées restent les registres bruts."
         )
