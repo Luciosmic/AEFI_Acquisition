@@ -492,7 +492,7 @@ class TestAD9106AdapterAppliedLevel(unittest.TestCase):
         ))
 
     def test_gain_code_rounds_down_to_a_multiple_of_16(self):
-        self.assertEqual(AdapterExcitationConfigurationAD9106.gain_code(20.0), 1088)  # 1100 -> 1088
+        self.assertEqual(AdapterExcitationConfigurationAD9106.gain_code(20.0), 1088)  # 1097 -> 1088, as with 5500
         self.assertEqual(AdapterExcitationConfigurationAD9106.gain_code(100.0), 5488)  # 5500 -> 5488
         self.assertEqual(AdapterExcitationConfigurationAD9106.gain_code(0.0), 0)
 
