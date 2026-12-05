@@ -6,3 +6,4 @@
 17:40 | fin | 916 tests verts sur les suites touchées (base 810 sur un périmètre plus petit), aucun matériel ni application lancés ; question ouverte : MAX_EXCITATION_GAIN 5500 -> 5488
 2026-12-05 12:04 | depart | quoi=pleine échelle de l'excitation 5500 -> 5488, décision de l'humain (scans faits à 20 %, code 1088 inchangé) | session=5b0f8db1-12b1-48ea-966a-00d390da322c
 2026-12-05 12:40 | fin | 5488 dans l'adaptateur, le service et l'onglet de configuration avancée (affichage en %) ; tests et intentions à jour ; 463 tests verts ; l'échec du test du panneau de géométrie des sources dépend de l'ordre et passe seul
+12:17 | fin | resultat=Pleine échelle de l'excitation à 5488 (adaptateur, service, onglet avancé) ; 20 % reste le code 1088 ; 463 tests verts., entree=Pleine échelle excitation à 5488, session=5b0f8db1
