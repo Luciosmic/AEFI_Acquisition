@@ -518,7 +518,7 @@ class TestAD9106AdapterAppliedLevel(unittest.TestCase):
         self.assertEqual(applied.gain_code_s1_s2, 1088)
         self.assertEqual(applied.gain_code_s3_s4, 2736)
         self.assertAlmostEqual(applied.level_s1_s2_percent, 1088 / 5488 * 100)  # 19.83 %
-        self.assertAlmostEqual(applied.level_s3_s4_percent, 2736 / 5500 * 100)  # 49.75 %
+        self.assertAlmostEqual(applied.level_s3_s4_percent, 2736 / 5488 * 100)  # 49.85 %
 
     def test_off_is_applied_as_zero(self):
         applied = self._apply(0.0, 0.0)
