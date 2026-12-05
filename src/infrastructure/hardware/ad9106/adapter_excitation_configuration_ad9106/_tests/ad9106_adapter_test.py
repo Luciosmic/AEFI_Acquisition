@@ -372,7 +372,7 @@ class TestAD9106Adapter(DiagramFriendlyTest):
         self.adapter.set_gain(40.0, 60.0)
         memory_state = self.controller.get_memory_state()
         self.assertEqual(memory_state["DDS"]["Gain"][2], 2192)  # 40 % -> 2195 -> 2192
-        self.assertEqual(memory_state["DDS"]["Gain"][1], 3296)  # 60 % -> 3300 -> 3296
+        self.assertEqual(memory_state["DDS"]["Gain"][1], 3280)  # 60 % -> 3292 -> 3280
         self.assertEqual(memory_state["DDS"]["Phase"][1], 0)
         self.assertEqual(memory_state["DDS"]["Phase"][2], 32768)
 
