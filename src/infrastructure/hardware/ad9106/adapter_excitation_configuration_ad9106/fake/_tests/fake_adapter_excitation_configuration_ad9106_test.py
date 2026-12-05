@@ -32,7 +32,7 @@ def test_le_lien_des_deux_generateurs_se_retient() -> None:
 
 
 def test_le_double_rend_le_niveau_applique_comme_le_reel() -> None:
-    """Comme l'AD9106, le double ne garde que les multiples de 16 du code de gain : 20 % -> 1100 -> 1088."""
+    """Comme l'AD9106, le double ne garde que les multiples de 16 du code de gain : 20 % -> 1097 -> 1088."""
     from domain.shared_kernel.excitation.value_objects.excitation_mode import ExcitationMode
 
     applied = MockExcitationPort().apply_excitation(
