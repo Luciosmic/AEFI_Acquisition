@@ -8,10 +8,6 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
 - **2026-11-27 19:12 — Signe quadrature et unité de conversion.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\signe-de-la-quadrature-et-unite-de-conversion/`. Session : `e782ef82-a9e2-43a8-8b9b-7e6db3577e17`.
   État : Tranches 1, 1 bis, 2 et simulateur faits. V4 à −1 confirmé par l'humain ; essai au banc fait par l'humain plus tard, hors chantier. Reste : décision de l'humain sur la tranche 3 (post-traitement des fichiers anciens).
 
-- **2026-12-05 16:03 — Avancer main sur develop testé.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-05-avancer-main-sur-develop/`. Session : `45fa2768-9762-4fc9-9fb7-2503e26edad4`.
-  État : Suite complète sur une copie de develop (bebddb9c), puis avance rapide de main, mise à jour du checkout du banc et push.
-  Éviter : `C:\Users\manip\AEFI_Acquisition (ne pas lancer l'application pendant la mise à jour)`.
-
 ## En attente
 
 - **2026-11-27 18:20 — Accélérer la boucle d'acquisition logicielle.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-accelerer-la-boucle-d-acquisition/`. Session : `ba41e867-56a6-41db-bf6f-2257fc382482`.
