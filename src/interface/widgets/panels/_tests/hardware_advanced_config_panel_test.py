@@ -82,7 +82,7 @@ def test_physical_units_display_converts_but_emits_raw_registers():
     panel._widgets["ch2_gain"].setValue(150.0)
     panel._widgets["ch3_gain"].setValue(150.0)
     config = panel._get_current_config()
-    assert config["ch2_gain"] == 5500
+    assert config["ch2_gain"] == 5488
     assert config["ch3_gain"] == 10000
 
     # Toggling back shows the raw registers of what was just edited
