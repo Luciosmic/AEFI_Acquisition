@@ -344,7 +344,7 @@ class AdapterExcitationConfigurationAD9106(IExcitationPort):
 
     @classmethod
     def applied_level_percent(cls, gain_code: int) -> float:
-        """Level in percent that an applied DDS gain code stands for (1088 -> 19.78 %)."""
+        """Level in percent that an applied DDS gain code stands for (1088 -> 19.83 %)."""
         return (gain_code / cls.MAX_EXCITATION_GAIN) * 100.0
 
     def get_controller(self) -> AD9106Controller:
