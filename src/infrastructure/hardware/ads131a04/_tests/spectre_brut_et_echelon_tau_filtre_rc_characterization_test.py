@@ -16,7 +16,7 @@ synchrone de la session du 2026-10-02). Excitation de l'echelon : DDS1 et DDS2 a
 (mode Y_DIR, comme ad9106_last_config.json). L'excitation est recoupee a la fin, quoi qu'il arrive.
 
 Usage (depuis la racine du depot) :
-  .venv\\Scripts\\python.exe src\\infrastructure\\hardware\\ads131a04\\_tests\\spectre_brut_et_echelon_tau_filtre_rc_characterization_test.py --filtre "1uF/100nF" --tau-attendu 0.1
+  uv run python src\\infrastructure\\hardware\\ads131a04\\_tests\\spectre_brut_et_echelon_tau_filtre_rc_characterization_test.py --filtre "1uF/100nF" --tau-attendu 0.1
   ... --filtre "11uF/100nF" --tau-attendu 1.04
 Script de caracterisation ponctuelle ; pas de fonction test_* : pytest ne ramasse rien.
 """
