@@ -19,7 +19,9 @@ class CsvScanReader(ICsvScanReader):
             raise FileNotFoundError(f"CSV file not found: {csv_path}")
         with open(csv_path, 'rb') as f:
             content = f.read()
-        df = pd.read_csv(io.BytesIO(content))
+        # The acquisition keeps its data file as an `.csv.xz` archive (older exports: plain `.csv`); the
+        # SHA-256 below is the one of the file read, the one the acquisition declares under its name.
+        df = pd.read_csv(io.BytesIO(content), compression='xz' if str(csv_path).endswith('.xz') else None)
         channels = tuple(col for col in VOLTAGE_CHANNELS if col in df.columns)
         return ScanSamplesDTO(
             x=df['x'].to_numpy(),
