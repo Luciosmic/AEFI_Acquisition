@@ -37,7 +37,7 @@ class TestCsvScanExportPortFieldData(unittest.TestCase):
 
         # Both files land in the same acquisition folder (one bounded context
         # per acquisition), named timestamp_stepScan_<name>_<device>.
-        main_files = list(self.tmp_dir.glob("*_stepScan_*/*_stepScan_scan_aefi.csv"))
+        main_files = list(self.tmp_dir.glob("*_stepScan_*/*_stepScan_scan_aefi.csv.xz"))
         field_files = list(self.tmp_dir.glob("*_stepScan_*/*_stepScan_scan_narda_ep600.csv"))
         self.assertEqual(len(field_files), 1)
         # Field data must be a distinct file from the main aefi_device export.
