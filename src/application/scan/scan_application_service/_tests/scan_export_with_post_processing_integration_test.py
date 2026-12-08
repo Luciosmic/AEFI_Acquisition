@@ -12,6 +12,7 @@ Responsibility:
 """
 from infrastructure.persistence.acquisition_parameters.acquisition_parameters_v1 import SCHEMA
 import json
+import lzma
 import shutil
 import tempfile
 import threading
