@@ -38,6 +38,16 @@ def make_fly_scan_procedure() -> FlyScanProcedureDTO:
     )
 
 
+def make_line_scan_procedure() -> LineScanProcedureDTO:
+    """A 100 mm line along y (theta 90°) centered on (600, 600), 11 points."""
+    return LineScanProcedureDTO(
+        center_x_mm=600.0, center_y_mm=600.0, length_mm=100.0, theta_deg=90.0, n_points=11,
+        start_x_mm=600.0, start_y_mm=550.0, end_x_mm=600.0, end_y_mm=650.0,
+        stabilization_delay_ms=300.0, averaging_per_position=10, differential_mode=False,
+        differential_settle_delay_ms=50.0,
+    )
+
+
 _PROCEDURES = {STEP_SCAN: make_step_scan_procedure, FLY_SCAN: make_fly_scan_procedure}
 
 
