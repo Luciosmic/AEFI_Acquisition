@@ -8,7 +8,7 @@ from application.scan.scan_export_service.dtos.scan_acquisition_parameters_dtos 
     ElectricFieldProbeDTO,
 )
 from application.shared.acquisition_parameters.acquisition_conditions_dtos import BenchPositionDTO
-from infrastructure.persistence._tests import make_scan_acquisition_parameters
+from infrastructure.persistence._tests import make_line_scan_procedure, make_scan_acquisition_parameters
 from infrastructure.persistence.acquisition_parameters.acquisition_parameters_v1 import UCUM_UNITS
 from infrastructure.persistence.scan_acquisition_parameters_v1_serializer import (
     SCAN_COLUMNS,
