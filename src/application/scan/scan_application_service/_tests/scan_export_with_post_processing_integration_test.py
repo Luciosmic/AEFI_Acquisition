@@ -132,12 +132,14 @@ class ScanExportWithPostProcessingIntegrationTest(unittest.TestCase):
         self.assertEqual(len(acquisition_dirs), 1)
         acquisition_dir = acquisition_dirs[0]
 
-        csv_files = list(acquisition_dir.glob("*_aefi.csv"))
+        # The data file is kept as its xz archive only: the plain CSV is gone once the archive is verified.
+        self.assertEqual(list(acquisition_dir.glob("*_aefi.csv")), [])
+        csv_files = list(acquisition_dir.glob("*_aefi.csv.xz"))
         h5_files = list(acquisition_dir.glob("*.h5"))
         self.assertEqual(len(csv_files), 1)
         self.assertEqual(len(h5_files), 1)
 
-        with csv_files[0].open(encoding="utf-8") as f:
+        with lzma.open(csv_files[0], "rt", encoding="utf-8") as f:
             self.assertEqual(sum(1 for _ in f) - 1, 9)  # header + 9 points (3x3 grid)
 
         # The acquisition wrote no HDF5: the file exists only because the post-processing created it.
