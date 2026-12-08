@@ -6,7 +6,7 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
 ## En cours
 
 - **2026-11-27 19:12 — Signe quadrature et unité de conversion.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\signe-de-la-quadrature-et-unite-de-conversion/`. Session : `e782ef82-a9e2-43a8-8b9b-7e6db3577e17`.
-  État : Tranches 1, 1 bis, 2 et simulateur faits. V4 à −1 confirmé par l'humain ; essai au banc fait par l'humain plus tard, hors chantier. Reste : décision de l'humain sur la tranche 3 (post-traitement des fichiers anciens).
+  État : Données corrigées (Q inversé) : 96 CSV et 43 .h5 dans AEFI_Acquisition_Exports, note LISEZMOI par dossier + index ; originaux et scripts dans Desktop\AEFI_correction-signe-quadrature_2026-12-01. En cours : examen des .xlsx et .mat d'ARCHIVES.
 
 ## En attente
 
