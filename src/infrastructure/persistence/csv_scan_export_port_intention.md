@@ -15,7 +15,11 @@ Implémentation CSV de `IScanExportPort` : la source brute unique de l'acquisiti
 
 - Exporter les résultats de scan 2D en CSV avec une ligne par point (position X, Y, et les 6 composantes de tension).
 - Inclure un en-tête de colonnes.
-- À l'arrêt, remplacer le journal du scan (`_logs.log`) et le flux de l'accéléromètre (`_accelerometer.csv`) par une archive `.xz` chacun, avant le document des paramètres qui liste et hache ce qui est dans le dossier. Un échec de compression garde le fichier en clair. N'écrire aucun fichier d'événements.
+- Écrire le fichier de données `_aefi.csv` en clair pendant l'acquisition : une coupure laisse un CSV lisible, et la compression ne prend pas de calcul pendant la mesure.
+- À l'arrêt, remplacer le fichier de données (`_aefi.csv`, tous types d'acquisition), le journal du scan (`_logs.log`) et le flux de l'accéléromètre (`_accelerometer.csv`) par une archive `.xz` chacun, avant le document des paramètres qui liste et hache ce qui est dans le dossier. Le fichier en clair n'est supprimé qu'une fois l'archive décomprimée en ses octets exacts (même SHA-256). Un échec de compression ou de vérification garde le fichier en clair. N'écrire aucun fichier d'événements.
+- `get_output_path` rend le fichier de données tel qu'il est : le CSV en cours d'écriture, puis, après l'arrêt, le fichier gardé (l'archive, ou le CSV si l'archivage a échoué).
+
+Pourquoi le fichier de données : une série temporelle de 15 h fait un CSV de 429 Mo, au-delà des 100 Mo par fichier de GitHub, alors que le dépôt de données de la thèse garde ces fichiers dans git (le graphe les cite par commit). En xz (preset 6) il tombe à 42 Mo, et pandas le relit seul d'après l'extension.
 
 ## Design
 
