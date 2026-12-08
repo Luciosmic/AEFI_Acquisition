@@ -27,4 +27,4 @@ Une acquisition longue fait un CSV trop gros pour git : une série temporelle de
 
 - Implémente `IScanExportPort`, le seul port d'export de l'acquisition.
 - Utilise le module `csv` standard Python, sans dépendance externe.
-- L'archivage se fait dans `stop()`, sur le fil qui ferme l'export (le fil d'acquisition), jamais sur celui de l'interface. Il dure quelques minutes pour 429 Mo (preset 6, environ 3 Mo/s) ; l'export reste ouvert jusque-là, et le garde de fermeture, libéré par `AcquisitionExportClosed`, l'attend.
+- L'archivage se fait dans `stop()`, sur le fil qui ferme l'export (le fil d'acquisition), jamais sur celui de l'interface. Il dure environ 22 minutes pour 429 Mo (preset 6, 0,32 Mo/s mesurés le 2026-12-08 sur le PC du labo, sur une vraie série temporelle) ; l'export reste ouvert jusque-là, et le garde de fermeture, libéré par `AcquisitionExportClosed`, l'attend.
