@@ -6,7 +6,7 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
 ## En cours
 
 - **2026-11-27 19:12 — Signe quadrature et unité de conversion.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\signe-de-la-quadrature-et-unite-de-conversion/`. Session : `e782ef82-a9e2-43a8-8b9b-7e6db3577e17`.
-  État : Données corrigées (Q inversé) : 96 CSV et 43 .h5 dans AEFI_Acquisition_Exports, note LISEZMOI par dossier + index ; originaux et scripts dans Desktop\AEFI_correction-signe-quadrature_2026-12-01. En cours : examen des .xlsx et .mat d'ARCHIVES.
+  État : Données faites : 96 CSV + 43 .h5 corrigés, LabVIEW non corrigé et annoté, ARCHIVES et LabVIEW rangés par acquisition avec une note chacun. Reste : 2 .xlsx d'avril 2026 (décision de l'humain), essai au banc.
 
 - **2026-12-08 13:27 — Comprimer le CSV de données.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-19-exporter-sans-evenements-et-compresser-accelerometre-et-logs/`. Session : `7d60c033-b265-4f6a-bec9-2c96a8668e99`.
   État : Démarrage : _aefi.csv écrit en clair puis comprimé en .csv.xz à la fermeture (vérifié avant suppression), lecteurs .csv/.csv.xz, empreinte du décomprimé dans les paramètres. Trace propre : 2026-12-08-comprimer-le-csv-de-donnees-en-xz.
