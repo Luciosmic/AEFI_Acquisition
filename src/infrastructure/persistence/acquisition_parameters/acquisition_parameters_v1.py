@@ -507,6 +507,8 @@ def data(
             "format": f.format,
             "byte_size": quantity(f.byte_size, "By"),
             "sha256": f.sha256,
+            # 1.9: an `.xz` archive also gives the SHA-256 of the bytes it decompresses to.
+            **({"decompressed_sha256": f.decompressed_sha256} if f.decompressed_sha256 is not None else {}),
             "was_generated_by": "provenance.activity",
         }
         for f in files
