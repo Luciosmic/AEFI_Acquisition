@@ -60,6 +60,28 @@ class FlyScanProcedureDTO:
 
 
 @dataclass(frozen=True)
+class LineScanProcedureDTO:
+    """The line scan as asked for (LineScanConfig, in primitives): a line of
+    `n_points` points, `length_mm` long, through the center at `theta_deg` from
+    the x axis, run from start to end. No zone nor grid. Filed as a step scan:
+    same per-point settings, read by the same scan loop."""
+
+    center_x_mm: float
+    center_y_mm: float
+    length_mm: float
+    theta_deg: float
+    n_points: int
+    start_x_mm: float
+    start_y_mm: float
+    end_x_mm: float
+    end_y_mm: float
+    stabilization_delay_ms: float
+    averaging_per_position: int
+    differential_mode: bool
+    differential_settle_delay_ms: float
+
+
+@dataclass(frozen=True)
 class ExcitationStateDTO:
     """The excitation during the acquisition, as the operator set it and as applied."""
 
