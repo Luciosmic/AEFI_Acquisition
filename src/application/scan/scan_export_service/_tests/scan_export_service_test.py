@@ -16,6 +16,7 @@ from application.scan.scan_export_service.dtos.scan_acquisition_parameters_dtos 
     STEP_SCAN,
     TIME_SERIES,
     FlyScanProcedureDTO,
+    LineScanProcedureDTO,
 )
 from application.shared.acquisition_parameters.acquisition_conditions_dtos import BenchPositionDTO
 from infrastructure.acquisition_conditions_reader.fake.fake_acquisition_conditions_reader import FakeAcquisitionConditionsPort
