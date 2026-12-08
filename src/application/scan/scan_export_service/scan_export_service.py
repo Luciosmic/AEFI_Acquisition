@@ -538,6 +538,15 @@ class ScanExportService:
     def _scan_procedure(event: ScanStarted) -> Optional[Union[StepScanProcedureDTO, FlyScanProcedureDTO]]:
         cfg = event.config
         if isinstance(cfg, LineScanConfig):
+            start, end = cfg.endpoints()
+            return LineScanProcedureDTO(
+                center_x_mm=cfg.center.x, center_y_mm=cfg.center.y, length_mm=cfg.length_mm,
+                theta_deg=cfg.theta_deg, n_points=cfg.n_points,
+                start_x_mm=start.x, start_y_mm=start.y, end_x_mm=end.x, end_y_mm=end.y,
+                stabilization_delay_ms=cfg.stabilization_delay_ms, averaging_per_position=cfg.averaging_per_position,
+                differential_mode=cfg.differential_mode, differential_settle_delay_ms=cfg.differential_settle_delay_ms,
+            )
+        if not hasattr(cfg, "scan_zone"):  # a scan kind not described yet: the document says so, the export goes on
             return None
         zone = cfg.scan_zone
         if getattr(cfg, "fly_scan", False):
