@@ -150,10 +150,16 @@ class TestCsvScanExportPortMetadata(unittest.TestCase):
         data = self._document()
         self.assertEqual(data["provenance"]["activity"]["status"], "completed")
         files = {f["name"].rsplit("_", 1)[-1]: f for f in data["data"]["files"]}
-        self.assertIn("aefi.csv", files)
+        self.assertNotIn("aefi.csv", files)
         self.assertNotIn("events.jsonl", files)
-        self.assertEqual(len(files["aefi.csv"]["sha256"]), 64)
-        self.assertEqual(files["aefi.csv"]["format"], "CSV")
+        # The data file is listed as its archive, with the hash of the archive and of the CSV it holds.
+        archive = next(self.tmp_dir.glob("*_stepScan_*/*_aefi.csv.xz"))
+        self.assertEqual(files["aefi.csv.xz"]["format"], "CSV (xz)")
+        self.assertEqual(files["aefi.csv.xz"]["sha256"], hashlib.sha256(archive.read_bytes()).hexdigest())
+        self.assertEqual(
+            files["aefi.csv.xz"]["decompressed_sha256"], hashlib.sha256(lzma.decompress(archive.read_bytes())).hexdigest()
+        )
+        self.assertEqual(len(files["logs.log.xz"]["decompressed_sha256"]), 64)
         # The logs are listed as the archive they are, with its own size and hash.
         self.assertIn("logs.log.xz", files)
         self.assertNotIn("logs.log", files)
