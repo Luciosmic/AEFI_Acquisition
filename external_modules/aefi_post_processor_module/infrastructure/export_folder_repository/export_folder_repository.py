@@ -54,6 +54,16 @@ def _kind_from_name(name: str) -> Optional[str]:
     return next((kind for kind in KINDS if f"_{kind}_" in f"{name}_"), None)
 
 
+def _data_files(root: Path) -> List[Path]:
+    """Every data file under `root`, one per acquisition: its archive when the folder holds both the plain
+    CSV and the archive (the acquisition deletes the plain file only once the archive is verified)."""
+    kept = {}
+    for suffix in CSV_SUFFIXES:  # the archive, last, replaces the plain CSV of the same acquisition
+        for path in root.rglob(f"*{suffix}"):
+            kept[path.with_name(path.name[: -len(suffix)])] = path
+    return sorted(kept.values())
+
+
 class ExportFolderRepository(IAcquisitionRepository):
     def list_acquisitions(self, export_folder: str) -> List[AcquisitionRecord]:
         root = Path(export_folder)
