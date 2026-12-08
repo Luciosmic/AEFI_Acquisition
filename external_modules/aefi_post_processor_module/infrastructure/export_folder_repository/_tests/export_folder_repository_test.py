@@ -55,6 +55,28 @@ class TestExportFolderRepository(AcquisitionRepositoryContract):
         assert record.steps_modified_at is not None and record.steps_hold_preprocessed is False
 
 
+    def test_an_acquisition_whose_data_file_is_an_xz_archive_is_listed_on_that_archive(self):
+        folder = self.root / "2026-12-03_205400_stepScan_long"
+        folder.mkdir()
+        archive = folder / f"{folder.name}_aefi.csv.xz"
+        archive.write_bytes(lzma.compress(b"x,y\n"))
+
+        records = ExportFolderRepository().list_acquisitions(self.export_folder)
+
+        assert [(r.name, r.csv_file) for r in records] == [(folder.name, str(archive))]
+
+    def test_a_folder_holding_the_csv_and_its_archive_is_listed_once_on_the_archive(self):
+        folder = self.root / "2026-12-03_205400_stepScan_long"
+        folder.mkdir()
+        (folder / f"{folder.name}_aefi.csv").write_text("x,y\n", encoding="utf-8")
+        archive = folder / f"{folder.name}_aefi.csv.xz"
+        archive.write_bytes(lzma.compress(b"x,y\n"))
+
+        records = ExportFolderRepository().list_acquisitions(self.export_folder)
+
+        assert [r.csv_file for r in records] == [str(archive)]
+
+
 def _write_parameters(folder, name, parameters):
     (folder / f"{name}_acquisition-parameters.json").write_text(json.dumps(parameters), encoding="utf-8")
 
