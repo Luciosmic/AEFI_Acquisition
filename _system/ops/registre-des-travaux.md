@@ -9,8 +9,8 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : Données faites : 96 CSV + 43 .h5 corrigés, LabVIEW non corrigé et annoté, ARCHIVES et LabVIEW rangés par acquisition avec une note chacun. Reste : 2 .xlsx d'avril 2026 (décision de l'humain), essai au banc.
 
 - **2026-12-08 13:27 — Comprimer le CSV de données.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-19-exporter-sans-evenements-et-compresser-accelerometre-et-logs/`. Session : `7d60c033-b265-4f6a-bec9-2c96a8668e99`.
-  État : Démarrage : _aefi.csv écrit en clair puis comprimé en .csv.xz à la fermeture (vérifié avant suppression), lecteurs .csv/.csv.xz, empreinte du décomprimé dans les paramètres. Trace propre : 2026-12-08-comprimer-le-csv-de-donnees-en-xz.
-  Éviter : `src/infrastructure/persistence/csv_scan_export_port.py`, `src/infrastructure/persistence/acquisition_parameters/`, `src/application/scan/scan_export_service/scan_export_service.py`, `external_modules/aefi_post_processor_module/infrastructure/`.
+  État : Code, tests et intentions faits (schéma 1.9, .csv.xz vérifié). Acceptation simulée OK. Attend l'humain : réglage xz 6 (~22 min de fermeture pour 429 Mo) ou 3 (~7 min, ~60 Mo). Trace : 2026-12-08-comprimer-le-csv-de-donnees-en-xz.
+  Éviter : `src/infrastructure/persistence/csv_scan_export_port.py`.
 
 - **2026-12-08 13:58 — Confronter configuration banc et avancée.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-08-confronter-configuration-du-banc-et-reglage-des-puces/`. Session : `eacba845-a80a-4770-a144-fbe5804b588a`.
   État : Confrontation concise écrite (5 récits, 5 tensions, 3 questions) ; attend les réponses de l'humain avant extension.
