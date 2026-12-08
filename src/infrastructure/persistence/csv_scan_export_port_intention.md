@@ -11,6 +11,8 @@ implements: ["[[src/application/scan/scan_export_service/ports/i_scan_export_por
 
 Implémentation CSV de `IScanExportPort` : la source brute unique de l'acquisition, lisible par des outils tiers (Excel, MATLAB, Python basique) et par le post-traitement, qui en tire son propre HDF5.
 
+Une acquisition longue fait un CSV trop gros pour git : une série temporelle de 15 h pèse 429 Mo, au-delà des 100 Mo par fichier de GitHub. Le dépôt de données de la thèse garde pourtant ces fichiers dans git, parce que le graphe de thèse les cite par commit : sans compression, une telle acquisition ne peut plus y entrer. En xz (preset 6) elle tombe à 42 Mo, et pandas la relit seul d'après l'extension.
+
 ## Responsibility
 
 - Exporter les résultats de scan 2D en CSV avec une ligne par point (position X, Y, et les 6 composantes de tension).
