@@ -535,7 +535,9 @@ class ScanExportService:
     # -- acquisition-parameters document (facts only; the port writes schema 1.0) --
 
     @staticmethod
-    def _scan_procedure(event: ScanStarted) -> Optional[Union[StepScanProcedureDTO, FlyScanProcedureDTO]]:
+    def _scan_procedure(
+        event: ScanStarted,
+    ) -> Optional[Union[StepScanProcedureDTO, FlyScanProcedureDTO, LineScanProcedureDTO]]:
         cfg = event.config
         if isinstance(cfg, LineScanConfig):
             start, end = cfg.endpoints()
