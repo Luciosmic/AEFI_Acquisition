@@ -142,7 +142,7 @@ class ScanActivityDTO:
     excitation: ExcitationStateDTO
     owner: Optional[str]
     held_controls: Tuple[str, ...]
-    procedure: Optional[Union[StepScanProcedureDTO, FlyScanProcedureDTO]] = None
+    procedure: Optional[Union[StepScanProcedureDTO, FlyScanProcedureDTO, LineScanProcedureDTO]] = None
     measured_object: Optional[str] = None  # chosen by the operator at start (None = not described)
     measured_object_id: Optional[str] = None  # from the measured objects registry
     # Lift-off: distance between the lowest point of the spheres and the highest point
