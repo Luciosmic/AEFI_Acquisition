@@ -1,4 +1,5 @@
 import hashlib
+import lzma
 
 import numpy as np
 import pytest
