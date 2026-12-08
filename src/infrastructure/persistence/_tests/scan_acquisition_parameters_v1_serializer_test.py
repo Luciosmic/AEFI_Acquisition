@@ -85,6 +85,11 @@ class TestScanAcquisitionParametersV1Serializer(unittest.TestCase):
         column_units = {c["unit"] for c in document["data"]["columns"].values() if "unit" in c}
         self.assertEqual(set(units(document)) - column_units - UCUM_UNITS, set())
 
+    def test_a_scan_kind_the_document_does_not_describe_is_a_warning_not_a_crash(self):
+        document = serialize(make_scan_acquisition_parameters(procedure=None))
+        self.assertIn("procedure.step_scan", warning_paths(document))
+        self.assertNotIn("zone", document["procedure"]["step_scan"])
+
     def test_a_fly_scan_procedure_is_filed_under_fly_scan_without_the_step_scan_only_settings(self):
         document = serialize(make_scan_acquisition_parameters(FLY_SCAN))
         self.assertEqual(document["provenance"]["activity"]["kind"], "fly_scan")
