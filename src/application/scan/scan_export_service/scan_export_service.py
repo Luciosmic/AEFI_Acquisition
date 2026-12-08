@@ -569,7 +569,7 @@ class ScanExportService:
 
     def _start_parameters(
         self, activity_id: str, kind: str, config: ExportConfigDTO,
-        procedure: Optional[Union[StepScanProcedureDTO, FlyScanProcedureDTO]] = None,
+        procedure: Optional[Union[StepScanProcedureDTO, FlyScanProcedureDTO, LineScanProcedureDTO]] = None,
     ) -> ScanAcquisitionParametersDTO:
         """Gather the facts at acquisition start; kept to add the outcome at the end."""
         conditions = (
