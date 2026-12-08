@@ -70,7 +70,9 @@ class IScanExportPort(ABC):
 
     @abstractmethod
     def get_output_path(self) -> Optional[Path]:
-        """Path to this port's main data file, once configured (None before configure())."""
+        """Path to this port's main data file, once configured (None before configure()): the file
+        being written, then, after stop(), the file stop() kept (it may replace it, e.g. by an
+        `.xz` archive), until the next configure()."""
         pass
 
     @abstractmethod
