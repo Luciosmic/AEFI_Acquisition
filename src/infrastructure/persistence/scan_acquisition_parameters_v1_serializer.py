@@ -101,7 +101,46 @@ def _fly_scan_procedure(procedure: FlyScanProcedureDTO) -> Dict[str, Any]:
     }
 
 
-def _step_scan_procedure(procedure: StepScanProcedureDTO) -> Dict[str, Any]:
+def _step_scan_procedure(
+    procedure: Optional[Union[StepScanProcedureDTO, LineScanProcedureDTO]], warn: v1.Warn,
+) -> Dict[str, Any]:
+    """A step scan runs a grid or a line (1.10); a scan kind not described yet is a warning,
+    never a crash: the export of the measures must go on."""
+    if procedure is None:
+        warn("procedure.step_scan", "procédure du scan non décrite : type de scan inconnu du document")
+        return {}
+    if isinstance(procedure, LineScanProcedureDTO):
+        return {"line": _line(procedure), **_per_point_settings(procedure)}
+    return _grid_step_scan_procedure(procedure)
+
+
+def _line(procedure: LineScanProcedureDTO) -> Dict[str, Any]:
+    """The line: through the center at theta from the x axis, run from start to end. No zone nor grid."""
+    q = v1.quantity
+
+    def point(x_mm: float, y_mm: float) -> Dict[str, Any]:
+        return {"x": q(x_mm, "mm"), "y": q(y_mm, "mm")}
+
+    return {
+        "center": point(procedure.center_x_mm, procedure.center_y_mm),
+        "length": q(procedure.length_mm, "mm"),
+        "theta": {**q(procedure.theta_deg, "deg"), "notes": "angle de la ligne depuis l'axe x du banc"},
+        "n_points": procedure.n_points,
+        "start": point(procedure.start_x_mm, procedure.start_y_mm),
+        "end": point(procedure.end_x_mm, procedure.end_y_mm),
+    }
+
+
+def _per_point_settings(procedure: LineScanProcedureDTO) -> Dict[str, Any]:
+    q = v1.quantity
+    return {
+        "stabilization_delay": q(procedure.stabilization_delay_ms, "ms"),
+        "averaging_per_position": q(procedure.averaging_per_position, "{sample}"),
+        "differential": {"enabled": procedure.differential_mode, "settle_delay": q(procedure.differential_settle_delay_ms, "ms")},
+    }
+
+
+def _grid_step_scan_procedure(procedure: StepScanProcedureDTO) -> Dict[str, Any]:
     q = v1.quantity
     return {
         **_grid(procedure),
