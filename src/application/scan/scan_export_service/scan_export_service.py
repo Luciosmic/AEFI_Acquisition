@@ -447,7 +447,7 @@ class ScanExportService:
         with self._events_lock:
             ports, self._active_ports = self._active_ports, []
             record, self._stabilization_record = self._stabilization_record, None
-        # Read before stop() — ports clear their path once closed.
+        # Read after stop(): a port may replace its data file when it closes (CSV -> .csv.xz).
         paths = [port.get_output_path() for port in ports]
         finished = self._finish_parameters(event)
         if finished is not None and record is not None:
