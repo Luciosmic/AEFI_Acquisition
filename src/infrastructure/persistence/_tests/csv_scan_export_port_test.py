@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import json
 import lzma
 import shutil
