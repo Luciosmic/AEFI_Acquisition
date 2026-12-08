@@ -456,6 +456,7 @@ class ScanExportService:
         try:
             for port in ports:
                 port.stop()
+            paths = [port.get_output_path() for port in ports]
             # Once every file is closed: the final document lists and hashes them.
             if finished is not None:
                 for port in ports:
