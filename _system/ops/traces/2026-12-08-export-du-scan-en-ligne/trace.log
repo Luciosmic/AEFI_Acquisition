@@ -1,0 +1,2 @@
+13:42 | depart | quoi=réparer l'export d'un scan en ligne, qui plante à l'écriture du JSON d'acquisition (procedure None) | session=d420e260-d3b0-42db-a685-5048a861a051
+13:42 | cause | ScanExportService._scan_procedure rend None pour un LineScanConfig ; le sérialiseur lit toujours une grille -> AttributeError, l'export ne s'active jamais, aucun point écrit. Défaut présent sur main et develop.
