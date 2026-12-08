@@ -14,6 +14,8 @@ Deroulement :
 6. excitation coupee, scope remis dans son etat d'origine ;
 7. ajuste tau sur CH1 - CH2 et sur chaque voie : y = y_inf + a*exp(-(t - t0)/tau), et temps de montee 10-90 %.
 Sondes x10 lues sur le scope. Application d'acquisition fermee (le script prend COM10 et l'oscilloscope).
+Lancer depuis la racine du depot : uv run python src\\infrastructure\\hardware\\ads131a04\\_tests\\echelon_filtre_rc_a_l_oscilloscope_characterization_test.py
+Script de caracterisation ponctuelle ; pas de fonction test_* : pytest ne ramasse rien.
 """
 import csv
 import json
