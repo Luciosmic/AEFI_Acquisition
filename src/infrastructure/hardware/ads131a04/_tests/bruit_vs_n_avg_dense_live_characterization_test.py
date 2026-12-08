@@ -24,7 +24,7 @@ Deviation deliberee par rapport a MCUCompositionRoot, comme bruit_adc_50hz_secte
 pas de lifecycle.initialize_all() (qui persiste des configs). Aucun fichier de .aefi_acquisition n'est ecrit.
 
 Script de caracterisation ponctuelle, pas du code de production. Pas de fonction test_* : pytest ne ramasse rien.
-Lancer depuis la racine du depot : .venv\\Scripts\\python.exe src\\infrastructure\\hardware\\ads131a04\\_tests\\bruit_vs_n_avg_dense_live_characterization_test.py
+Lancer depuis la racine du depot : uv run python src\\infrastructure\\hardware\\ads131a04\\_tests\\bruit_vs_n_avg_dense_live_characterization_test.py
 """
 import csv
 import json
