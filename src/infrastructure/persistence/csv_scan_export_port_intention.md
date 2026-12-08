@@ -25,3 +25,4 @@ Pourquoi le fichier de données : une série temporelle de 15 h fait un CSV de 4
 
 - Implémente `IScanExportPort`, le seul port d'export de l'acquisition.
 - Utilise le module `csv` standard Python, sans dépendance externe.
+- L'archivage se fait dans `stop()`, sur le fil qui ferme l'export (le fil d'acquisition), jamais sur celui de l'interface. Il dure quelques minutes pour 429 Mo (preset 6, environ 3 Mo/s) ; l'export reste ouvert jusque-là, et le garde de fermeture, libéré par `AcquisitionExportClosed`, l'attend.
