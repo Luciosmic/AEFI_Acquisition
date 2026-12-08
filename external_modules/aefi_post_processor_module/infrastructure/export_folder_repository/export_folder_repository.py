@@ -22,6 +22,8 @@ logger = logging.getLogger(__name__)
 # Step scans (measurements) and fly scans (exploration maps): same files, same processing.
 KINDS = ("stepScan", "flyScan")
 CSV_SUFFIX = "_aefi.csv"
+# The acquisition keeps its data file as an `.csv.xz` archive; older exports kept the plain CSV.
+CSV_SUFFIXES = (CSV_SUFFIX, CSV_SUFFIX + ".xz")
 PARAMETERS_SUFFIX = "_acquisition-parameters.json"
 _UNKNOWN = ParametersDescription(None, None, None, None, None)
 
