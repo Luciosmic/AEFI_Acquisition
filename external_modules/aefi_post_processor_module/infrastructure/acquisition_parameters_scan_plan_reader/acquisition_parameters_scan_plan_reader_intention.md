@@ -13,7 +13,7 @@ L'acquisition écrit, à côté de `<acquisition>_aefi.csv`, un fichier `<acquis
 
 ## Responsibility
 
-- Implémenter `IScanPlanReader` : trouver le fichier des paramètres par le nom du CSV, lire la zone et le nombre de points de chaque axe, rendre la grille prévue.
+- Implémenter `IScanPlanReader` : trouver le fichier des paramètres par le nom du CSV (`_aefi.csv` ou son archive `_aefi.csv.xz`), lire la zone et le nombre de points de chaque axe, rendre la grille prévue.
 - Ne rien rendre, en le journalisant, pour un CSV que l'acquisition n'a pas nommé, un fichier absent, illisible ou incomplet, ou des bornes dans une autre unité que le millimètre des coordonnées du CSV.
 
 ## Design
