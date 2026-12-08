@@ -9,7 +9,7 @@ a scan / time series did: procedure, excitation as set, probe, positions, column
 """
 
 from datetime import datetime
-from typing import Any, Dict, Union
+from typing import Any, Dict, Optional, Union
 
 from application.scan.scan_export_service.dtos.scan_acquisition_parameters_dtos import (
     FLY_SCAN,
