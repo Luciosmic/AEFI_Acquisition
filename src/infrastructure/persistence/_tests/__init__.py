@@ -8,6 +8,7 @@ from application.scan.scan_export_service.dtos.scan_acquisition_parameters_dtos 
     STEP_SCAN,
     ExcitationStateDTO,
     FlyScanProcedureDTO,
+    LineScanProcedureDTO,
     ScanAcquisitionParametersDTO,
     ScanActivityDTO,
     StepScanProcedureDTO,
