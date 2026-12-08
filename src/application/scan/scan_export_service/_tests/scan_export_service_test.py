@@ -399,6 +399,22 @@ class TestScanExportServiceMetadata(unittest.TestCase):
         self.assertEqual(self.post_processing_port.calls, [Path("/fake/scan.csv")])
         self.assertTrue(self.export_port.stopped)
 
+    def test_post_processing_reads_the_data_file_the_port_kept_once_closed(self) -> None:
+        # The CSV port compresses its data file when it closes: only the path read after stop() exists.
+        kept = Path("/fake/scan.csv.xz")
+        stop = self.export_port.stop
+
+        def stop_and_compress() -> None:
+            stop()
+            self.export_port._output_path = kept
+
+        self.export_port.stop = stop_and_compress
+        started = _make_scan_started_event()
+        self.event_bus.publish("scanstarted", started)
+        self.event_bus.publish("scancompleted", ScanCompleted(scan_id=started.scan_id, total_points=1))
+
+        self.assertEqual(self.post_processing_port.calls, [kept])
+
     def test_post_processing_does_not_run_on_scan_cancelled(self) -> None:
         started = _make_scan_started_event()
         self.event_bus.publish("scanstarted", started)
