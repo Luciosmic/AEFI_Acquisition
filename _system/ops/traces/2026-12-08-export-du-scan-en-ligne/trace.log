@@ -1,2 +1,5 @@
 13:42 | depart | quoi=réparer l'export d'un scan en ligne, qui plante à l'écriture du JSON d'acquisition (procedure None) | session=d420e260-d3b0-42db-a685-5048a861a051
 13:42 | cause | ScanExportService._scan_procedure rend None pour un LineScanConfig ; le sérialiseur lit toujours une grille -> AttributeError, l'export ne s'active jamais, aucun point écrit. Défaut présent sur main et develop.
+14:05 | correctif | LineScanProcedureDTO (centre, longueur, angle, points, extrémités, réglages par point) construit par ScanExportService ; le sérialiseur écrit procedure.step_scan.line au lieu de zone/grid ; procédure absente = avertissement, plus d'exception. Intentions DTO et sérialiseur à jour.
+14:05 | verif | tests persistence + application/scan : 345 passés, 2 sautés. Nouveaux : ligne sérialisée, procédure absente, service qui rend la ligne.
+14:05 | reste | version du schéma 1.9 -> 1.10 à poser quand la session « Comprimer le CSV de données » libère ses tests figés à 1.9 ; le correctif n'est que sur develop, pas sur main (checkout du banc).
