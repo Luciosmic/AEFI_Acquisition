@@ -46,6 +46,7 @@ from .dtos.scan_acquisition_parameters_dtos import (
     ElectricFieldProbeDTO,
     ExcitationStateDTO,
     FlyScanProcedureDTO,
+    LineScanProcedureDTO,
     ScanAcquisitionParametersDTO,
     ScanActivityDTO,
     StepScanProcedureDTO,
