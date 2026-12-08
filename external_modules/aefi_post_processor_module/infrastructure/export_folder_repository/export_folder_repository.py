@@ -60,7 +60,7 @@ class ExportFolderRepository(IAcquisitionRepository):
         if not root.exists():
             return []
         records = []
-        for csv_path in sorted(root.rglob(f"*{CSV_SUFFIX}")):
+        for csv_path in _data_files(root):
             folder = csv_path.parent
             if folder == root:
                 continue
