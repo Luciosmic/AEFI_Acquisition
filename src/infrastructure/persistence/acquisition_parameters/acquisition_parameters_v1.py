@@ -25,7 +25,9 @@ from domain.test_bench_calibration.value_objects.rotation_convention.rotation_co
 from domain.shared_kernel.excitation.value_objects.phase_angle import PhaseAngle
 
 ACQUISITION_PARAMETERS_FILE_NAME = "acquisition-parameters.json"
-SCHEMA = {"name": "aefi-acquisition-parameters", "version": "1.9"}
+# 1.10: a line scan writes procedure.step_scan.line (center, length, theta, n_points, start, end)
+# instead of zone and grid; a procedure the document does not describe is a warning.
+SCHEMA = {"name": "aefi-acquisition-parameters", "version": "1.10"}
 
 # Every unit the 1.x documents write, as UCUM codes (guard tests: nothing else).
 # ponytail: UCUM has no fractional exponent — V/√Hz is written V/{sqrt_Hz}.
