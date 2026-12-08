@@ -12,10 +12,6 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : Démarrage : _aefi.csv écrit en clair puis comprimé en .csv.xz à la fermeture (vérifié avant suppression), lecteurs .csv/.csv.xz, empreinte du décomprimé dans les paramètres. Trace propre : 2026-12-08-comprimer-le-csv-de-donnees-en-xz.
   Éviter : `src/infrastructure/persistence/csv_scan_export_port.py`, `src/infrastructure/persistence/acquisition_parameters/`, `src/application/scan/scan_export_service/scan_export_service.py`, `external_modules/aefi_post_processor_module/infrastructure/`.
 
-- **2026-12-08 13:42 — Réparer l'export du scan en ligne.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-08-export-du-scan-en-ligne/`. Session : `d420e260-d3b0-42db-a685-5048a861a051`.
-  État : Correctif sur develop, tests verts (345). Reste : version du schéma 1.10 quand la session compression CSV libère ses tests, et report sur main pour le banc (en attente de l'humain).
-  Éviter : `src/infrastructure/persistence/scan_acquisition_parameters_v1_serializer.py`, `src/application/scan/scan_export_service/`.
-
 - **2026-12-08 13:58 — Confronter configuration banc et avancée.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-08-confronter-configuration-du-banc-et-reglage-des-puces/`. Session : `eacba845-a80a-4770-a144-fbe5804b588a`.
   État : Confrontation concise écrite (5 récits, 5 tensions, 3 questions) ; attend les réponses de l'humain avant extension.
 
@@ -34,4 +30,9 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : AD9106/ADS131A04 v0.3.1 (ports en unités physiques) ; AEFI branché sur feature/drivers-publies (95929863, poussée), 844 tests verts comme avant. Paquets typés : Arcus et LIDAR v0.1.1. Reste : essai au banc (LIDAR et carte MCU), puis fusion dans develop.
   Éviter : `src/infrastructure/hardware/micro_controller/mcu_serial_communicator.py`, `src/infrastructure/hardware/ad9106/ad9106_controller.py`, `src/infrastructure/hardware/ads131a04/ads131_controller.py`, `src/infrastructure/hardware/micro_controller/fake/fake_micro_controller.py`.
   Prochaine action : Humain : essai au banc depuis AEFI_Acquisition_dev_drivers (LIDAR de la sonde inertielle ; carte MCU : excitation, acquisition continue, coupure). Si bon : fusionner feature/drivers-publies dans develop. Puis LSM9DS1 (noms d'AEFI ?).
+
+- **2026-12-08 13:42 — Réparer l'export du scan en ligne.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-08-export-du-scan-en-ligne/`. Session : `d420e260-d3b0-42db-a685-5048a861a051`.
+  État : Correctif de l'export du scan en ligne sur develop, tests verts. Pas encore sur main : l'humain est en acquisition.
+  Éviter : `src/infrastructure/persistence/scan_acquisition_parameters_v1_serializer.py`, `src/application/scan/scan_export_service/`.
+  Prochaine action : À la fin de l'acquisition : reporter le correctif sur main (copie jetable, tests, push, checkout du banc application fermée) ; poser le schéma 1.10 quand la session compression CSV a fini.
 
