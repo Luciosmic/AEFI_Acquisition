@@ -16,6 +16,9 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : Correctif sur develop, tests verts (345). Reste : version du schéma 1.10 quand la session compression CSV libère ses tests, et report sur main pour le banc (en attente de l'humain).
   Éviter : `src/infrastructure/persistence/scan_acquisition_parameters_v1_serializer.py`, `src/application/scan/scan_export_service/`.
 
+- **2026-12-08 13:58 — Confronter configuration banc et avancée.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-08-confronter-configuration-du-banc-et-reglage-des-puces/`. Session : `eacba845-a80a-4770-a144-fbe5804b588a`.
+  État : Modèle concis (récits, tensions, questions) à soumettre à l'humain ; aucun code touché.
+
 ## En attente
 
 - **2026-11-27 18:20 — Accélérer la boucle d'acquisition logicielle.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-accelerer-la-boucle-d-acquisition/`. Session : `ba41e867-56a6-41db-bf6f-2257fc382482`.
