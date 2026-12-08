@@ -124,7 +124,7 @@ def _line(procedure: LineScanProcedureDTO) -> Dict[str, Any]:
     return {
         "center": point(procedure.center_x_mm, procedure.center_y_mm),
         "length": q(procedure.length_mm, "mm"),
-        "theta": {**q(procedure.theta_deg, "deg"), "notes": "angle de la ligne depuis l'axe x du banc"},
+        "theta": q(procedure.theta_deg, "deg"),  # from the bench x axis
         "n_points": procedure.n_points,
         "start": point(procedure.start_x_mm, procedure.start_y_mm),
         "end": point(procedure.end_x_mm, procedure.end_y_mm),
