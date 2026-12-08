@@ -12,6 +12,10 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : Démarrage : _aefi.csv écrit en clair puis comprimé en .csv.xz à la fermeture (vérifié avant suppression), lecteurs .csv/.csv.xz, empreinte du décomprimé dans les paramètres. Trace propre : 2026-12-08-comprimer-le-csv-de-donnees-en-xz.
   Éviter : `src/infrastructure/persistence/csv_scan_export_port.py`, `src/infrastructure/persistence/acquisition_parameters/`, `src/application/scan/scan_export_service/scan_export_service.py`, `external_modules/aefi_post_processor_module/infrastructure/`.
 
+- **2026-12-08 13:42 — Réparer l'export du scan en ligne.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-08-export-du-scan-en-ligne/`. Session : `d420e260-d3b0-42db-a685-5048a861a051`.
+  État : Le JSON d'acquisition plante pour un scan en ligne (procedure None) : ajout d'une procédure de ligne au service d'export et au sérialiseur, sur develop.
+  Éviter : `src/infrastructure/persistence/scan_acquisition_parameters_v1_serializer.py`, `src/application/scan/scan_export_service/`.
+
 ## En attente
 
 - **2026-11-27 18:20 — Accélérer la boucle d'acquisition logicielle.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-accelerer-la-boucle-d-acquisition/`. Session : `ba41e867-56a6-41db-bf6f-2257fc382482`.
