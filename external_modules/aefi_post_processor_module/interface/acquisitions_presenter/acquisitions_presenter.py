@@ -119,7 +119,7 @@ class AcquisitionsPresenter:
         if statuses:
             logger.info("acquisitions.shown export=%s count=%d", self._export_folder, len(statuses))
         else:
-            logger.warning("acquisitions.none_found export=%s pattern=*_<stepScan|flyScan>_*/*_aefi.csv", self._export_folder)
+            logger.warning("acquisitions.none_found export=%s pattern=*_<stepScan|flyScan>_*/*_aefi.csv[.xz]", self._export_folder)
 
     def on_selection_changed(self, names: List[str]) -> None:
         self._selected = [name for name in names if name in self._statuses]
