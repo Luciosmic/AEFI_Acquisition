@@ -340,6 +340,25 @@ class TestScanExportServiceMetadata(unittest.TestCase):
         self.assertAlmostEqual(scan["end_y"], 650.0)
         self.assertEqual(scan["averaging_per_position"], 10)
 
+    def test_a_line_scan_is_recorded_with_its_line_as_procedure(self) -> None:
+        # 2026-12-08: the procedure was None and the acquisition-parameters document crashed on it.
+        from domain.step_scan.value_objects.line_scan_config.line_scan_config import LineScanConfig
+        config = LineScanConfig(
+            center=Position2D(600.0, 600.0), length_mm=100.0, n_points=11, theta_deg=90.0,
+            stabilization_delay_ms=300, averaging_per_position=10,
+        )
+        self.event_bus.publish("scanstarted", ScanStarted(scan_id=uuid4(), config=config))
+
+        activity = self.export_port.parameters[0].activity
+        self.assertEqual(activity.kind, STEP_SCAN)
+        procedure = activity.procedure
+        self.assertIsInstance(procedure, LineScanProcedureDTO)
+        self.assertEqual((procedure.center_x_mm, procedure.center_y_mm), (600.0, 600.0))
+        self.assertEqual((procedure.length_mm, procedure.theta_deg, procedure.n_points), (100.0, 90.0, 11))
+        self.assertAlmostEqual(procedure.start_y_mm, 550.0)
+        self.assertAlmostEqual(procedure.end_y_mm, 650.0)
+        self.assertEqual((procedure.stabilization_delay_ms, procedure.averaging_per_position), (300, 10))
+
     def test_probe_connection_event_is_cached_into_next_metadata(self) -> None:
         probe = ElectricFieldProbe(
             brand="Narda", model="EP-601", serial_number="SN123",
