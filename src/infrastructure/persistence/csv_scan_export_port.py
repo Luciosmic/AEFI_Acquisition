@@ -49,7 +49,8 @@ logger = logging.getLogger(__name__)
 # The data file (`_aefi.csv`), the scan's logs and its accelerometer stream are the largest files
 # of the folder: each is written plain while the acquisition runs (a crash leaves it readable),
 # then replaced by one `.xz` archive when it ends, once the archive is proven to decompress to the
-# same bytes. Preset 6 is about 3 MB/s on a CSV (a 429 MB time series: a few minutes, during which
+# same bytes. Preset 6, measured on the lab PC on a real time series (2026-12-08): 0.32 MB/s, ratio 10
+# (429 MB -> 43 MB in about 22 min; preset 3: 1.07 MB/s, ratio 7). During that time
 # the export stays open and the closing guard holds): lower it if closing takes too long.
 XZ_PRESET = 6
 ARCHIVED_SIDECARS = ("accelerometer",)
