@@ -55,7 +55,7 @@ def serialize_scan_acquisition_parameters_v1(
     components["microcontroller"]["settings"] = _microcontroller_settings(activity, conditions, warn)
     components["electric_field_probe"] = _probe(activity)
     if activity.kind == STEP_SCAN:
-        procedure = _step_scan_procedure(activity.procedure)
+        procedure = _step_scan_procedure(activity.procedure, warn)
         procedure["column_stabilization"] = _column_stabilization(activity.column_stabilization, warn)
     elif activity.kind == FLY_SCAN:
         procedure = _fly_scan_procedure(activity.procedure)
