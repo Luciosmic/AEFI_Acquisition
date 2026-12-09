@@ -65,6 +65,17 @@ def _processing_parameters() -> ProcessingParameters:
     return ProcessingParameters(rotation_angles=_ideal_rotation_angles(), reference_point=(0, 0))
 
 
+def _show_in_this_window(shell, folder: str) -> bool:
+    """What the acquisition app asks at the end of a scan: show its acquisition here, window to the front."""
+    if not shell.acquisitions_presenter.reveal(folder):
+        return False
+    if shell.window.isMinimized():
+        shell.window.showNormal()
+    shell.window.raise_()
+    shell.window.activateWindow()
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description="AEFI Post-Processor Composition Root")
     parser.add_argument(
