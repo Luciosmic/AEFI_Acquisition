@@ -77,6 +77,7 @@ class FrequencySweepPresenter(QObject, IFrequencySweepOutputPort, metaclass=QABC
         points_per_decade, frequency_list_hz, samples_per_frequency, table_height_mm, operator_name,
         operator_id)."""
         self.running_changed.emit(True)
+        self._last_phase_deg = None  # a new sweep starts its own unwrapping
         self.status_message.emit("Balayage lancé…")
         self._service.start_sweep(FrequencySweepRequestDTO(**parameters))
 
