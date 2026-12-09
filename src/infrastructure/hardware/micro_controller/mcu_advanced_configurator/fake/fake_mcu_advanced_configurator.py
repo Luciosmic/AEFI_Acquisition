@@ -40,6 +40,10 @@ class MockHardwareAdvancedConfigurator(IHardwareAdvancedConfigurator):
     def display_name(self) -> str:
         return "Mock Advanced Hardware"
 
+    @property
+    def bench_place(self) -> Optional[HardwareComponentKind]:
+        return self._bench_place
+
     @staticmethod
     def get_parameter_specs() -> List[HardwareAdvancedParameterSchema]:
         """
