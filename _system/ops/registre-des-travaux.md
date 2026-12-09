@@ -16,10 +16,6 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   Éviter : `src/infrastructure/persistence/scan_acquisition_parameters_v1_serializer.py`, `src/application/scan/scan_export_service/`.
   Prochaine action : À la fin de l'acquisition : reporter le correctif et le schéma 1.10 sur main (copie jetable, tests, push, checkout du banc application fermée).
 
-- **2026-12-09 14:24 — Dérouler la phase du balayage.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-09-deroulement-de-la-phase-du-balayage/`. Session : `7c39c9bf-593a-445e-a90d-a4653020ed3e`.
-  État : Phase du balayage en fréquence repliée par atan2 : déroulement dans frequency_sweep_presenter (affichage seul, export I/Q inchangé).
-  Éviter : `src/interface/presenters/frequency_sweep_presenter.py`.
-
 ## En attente
 
 - **2026-11-27 18:20 — Accélérer la boucle d'acquisition logicielle.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-accelerer-la-boucle-d-acquisition/`. Session : `ba41e867-56a6-41db-bf6f-2257fc382482`.
