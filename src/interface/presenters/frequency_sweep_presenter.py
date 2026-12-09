@@ -9,7 +9,7 @@ from its background task, it only emits signals (queued to the GUI thread by Qt)
 import logging
 import math
 from dataclasses import dataclass
-from typing import Tuple
+from typing import Optional, Tuple
 
 from PySide6.QtCore import QObject, Signal, Slot
 
