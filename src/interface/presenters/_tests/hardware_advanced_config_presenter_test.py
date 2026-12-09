@@ -110,6 +110,16 @@ class TestHardwareAdvancedConfigPresenterFrequencySync(unittest.TestCase):
         gain_spec = next(s for s in specs if s.key == "ch1_gain")
         self.assertEqual(gain_spec.default_value, 0.0)
 
+    def test_selecting_hardware_names_its_bench_place(self):
+        messages = []
+        self.presenter.status_message.connect(messages.append)
+
+        self.presenter.select_hardware("ad9106_dds")
+
+        self.assertEqual(
+            messages[-1], "Loaded configuration for AD9106 DDS — place du banc : Génération des signaux d'excitation"
+        )
+
     def test_frequency_change_ignored_when_no_hardware_selected(self):
         self.event_bus.publish(
             EXCITATION_FREQUENCY_CHANGED_TOPIC, ExcitationFrequencyChanged(frequency_hz=2500.0)
