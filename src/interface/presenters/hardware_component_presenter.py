@@ -34,7 +34,18 @@ class HardwareComponentPresenter(QObject):
     mounted_component_updated = Signal(object)
     status_message = Signal(str)
 
-    def __init__(self, service: IApiHardwareComponentService, kind: HardwareComponentKindDTO, event_bus: IDomainEventBus):
+    def __init__(
+        self,
+        service: IApiHardwareComponentService,
+        kind: HardwareComponentKindDTO,
+        event_bus: IDomainEventBus,
+        place_configurations: Sequence[str] = (),
+    ):
+        """place_configurations: display names of the hardware advanced
+        configurations that set this bench place (empty: none). Mounting
+        another component there asks the operator to check them — some
+        settings depend on the component itself; nothing changes on its own."""
+        self._place_configurations = tuple(place_configurations)
         super().__init__()
         self._service = service
         self.kind = kind
