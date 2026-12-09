@@ -153,7 +153,9 @@ class HardwareAdvancedConfigPresenter(QObject):
             self.specs_loaded.emit(hardware_id, domain_specs)
             self.controller_changed.emit(self._service.get_controller(hardware_id) or "")
             display_name = self._service.get_hardware_display_name(hardware_id)
-            self.status_message.emit(f"Loaded configuration for {display_name}")
+            place = self._service.get_bench_place(hardware_id)
+            place_text = f" — place du banc : {place.label}" if place is not None else " — aucune place du banc"
+            self.status_message.emit(f"Loaded configuration for {display_name}{place_text}")
             
         except Exception as e:
             self.status_message.emit(f"Error loading specs: {e}")
