@@ -5,6 +5,10 @@ Excitation panel (see hardware_advanced_config_presenter.py docstring).
 
 import unittest
 
+from domain.test_bench_configuration.value_objects.hardware_component_kind.hardware_component_kind import (
+    HardwareComponentKind,
+)
+
 from interface.presenters.hardware_advanced_config_presenter import HardwareAdvancedConfigPresenter
 from infrastructure.in_memory_event_bus.in_memory_event_bus import InMemoryEventBus
 from application.shared.hardware_configuration_service.hardware_configuration_service import (
