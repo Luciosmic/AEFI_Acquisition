@@ -58,6 +58,27 @@ class TestFrequencySweepPresenter(unittest.TestCase):
         self.assertAlmostEqual(view.amplitude_v[0], 5.0)
         self.assertAlmostEqual(view.phase_deg[1], 90.0)
 
+    def _measure_phase(self, frequency_hz, phase_deg):
+        """One point whose Z axis has unit amplitude at `phase_deg`."""
+        i, q = math.cos(math.radians(phase_deg)), math.sin(math.radians(phase_deg))
+        self.presenter.present_frequency_point_measured(
+            FrequencyPointDTO(0, frequency_hz, 3, (1.0, 1.0, i, 0.0, 0.0, q), (0.0,) * 6, None)
+        )
+        return self.points[-1].phase_deg[2]
+
+    def test_a_phase_crossing_180_degrees_is_unwrapped_instead_of_jumping(self):
+        # Bench sweep of 2026-12-09: Z drifted from -170 deg through -180 deg.
+        self.assertAlmostEqual(self._measure_phase(1e4, -170.0), -170.0)
+        self.assertAlmostEqual(self._measure_phase(2e4, -178.0), -178.0)
+        self.assertAlmostEqual(self._measure_phase(2.5e4, 178.0), -182.0)  # atan2 gives +178
+        self.assertAlmostEqual(self._measure_phase(3e4, -176.0), -176.0)
+
+    def test_a_new_sweep_forgets_the_previous_unwrapping(self):
+        self._measure_phase(1e4, -178.0)
+        self._measure_phase(2e4, 178.0)  # unwrapped to -182
+        self.presenter.on_start_requested({})
+        self.assertAlmostEqual(self._measure_phase(1e4, 178.0), 178.0)
+
     def test_end_and_failure_release_the_panel(self):
         self.presenter.present_frequency_sweep_ended(FrequencySweepResultDTO(
             sweep_id="s", role="background", table_height_mm=1.0, status="cancelled", points=(), export_path="C:/x",
