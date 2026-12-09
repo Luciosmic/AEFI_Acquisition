@@ -79,6 +79,20 @@ class IHardwareAdvancedConfigurator(ABC):
         """
         raise NotImplementedError
 
+    @property
+    @abstractmethod
+    def bench_place(self) -> Optional[HardwareComponentKind]:
+        """
+        The place of the bench whose mounted component this configurator
+        sets (e.g. ADC for the ADS131A04), or None when the bench has no
+        place for it yet (the Arcus motion controller).
+
+        The chip name (`hardware_id`) stays in the adapter; above it, a
+        setting is named by its bench place, the name of the component
+        catalog.
+        """
+        raise NotImplementedError
+
     @staticmethod
     @abstractmethod
     def get_parameter_specs() -> List[HardwareAdvancedParameterSchema]:
