@@ -4,7 +4,7 @@ acquisition app asks it to show a new acquisition before opening another window 
 """
 
 import logging
-from typing import Callable
+from typing import Callable, Dict
 
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
