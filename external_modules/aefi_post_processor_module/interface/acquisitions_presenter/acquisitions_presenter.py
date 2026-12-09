@@ -65,6 +65,15 @@ def _lift_off(lift_off_mm: Optional[float]) -> str:
     return f"{lift_off_mm:g} mm" if lift_off_mm is not None else NOT_SAID
 
 
+def _normalized(path: str) -> str:
+    return os.path.normcase(os.path.abspath(path))
+
+
+def _within(folder: str, export_folder: str) -> bool:
+    folder, export = _normalized(folder), _normalized(export_folder)
+    return folder == export or folder.startswith(export.rstrip(os.sep) + os.sep)
+
+
 class AcquisitionsPresenter:
     """
     `processor_factory(acquisition_file)` rends le service de traitement lié au fichier de cette acquisition et un objet
