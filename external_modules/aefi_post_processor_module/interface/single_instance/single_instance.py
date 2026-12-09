@@ -42,6 +42,7 @@ class SingleInstanceChannel:
 
     def __init__(self, show_acquisition: Callable[[str], bool], channel_name: str = CHANNEL_NAME):
         self._show = show_acquisition
+        self._open: Dict[QLocalSocket, bytearray] = {}  # each open request and what it has sent so far
         self._server = QLocalServer()
         self._server.newConnection.connect(self._on_connection)
         self.listening = self._server.listen(channel_name)
