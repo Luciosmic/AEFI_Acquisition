@@ -108,7 +108,8 @@ def main():
     if args.force:
         shell.acquisitions_presenter.process_pending(force=True)
     else:
-        shell.acquisitions_presenter.refresh()
+        if args.show is None or not shell.acquisitions_presenter.reveal(str(args.show)):
+            shell.acquisitions_presenter.refresh()
 
     logger.info("window.opening repo=%s", raw_dir)
     shell.window.show()
