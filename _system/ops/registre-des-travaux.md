@@ -6,7 +6,7 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
 ## En cours
 
 - **2026-11-27 19:12 — Signe quadrature et unité de conversion.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\signe-de-la-quadrature-et-unite-de-conversion/`. Session : `e782ef82-a9e2-43a8-8b9b-7e6db3577e17`.
-  État : Données faites : 96 CSV + 43 .h5 corrigés, LabVIEW non corrigé et annoté, ARCHIVES et LabVIEW rangés par acquisition avec une note chacun. Reste : 2 .xlsx d'avril 2026 (décision de l'humain), essai au banc.
+  État : Données faites : 96 CSV, 43 .h5 et 2 .xlsx corrigés ; LabVIEW non corrigé et annoté ; ARCHIVES et LabVIEW rangés par acquisition avec une note chacun. Reste : essai du signe au banc par l'humain.
 
 - **2026-12-08 13:58 — Confronter configuration banc et avancée.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-08-confronter-configuration-du-banc-et-reglage-des-puces/`. Session : `eacba845-a80a-4770-a144-fbe5804b588a`.
   État : Confrontation concise écrite (5 récits, 5 tensions, 3 questions) ; attend les réponses de l'humain avant extension.
