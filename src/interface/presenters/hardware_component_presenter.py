@@ -82,6 +82,7 @@ class HardwareComponentPresenter(QObject):
         self._report(
             lambda: self._service.mount_component(self.kind.key, component_name),
             f"{self.kind.label} : '{component_name}' monté",
+            warning=lambda _result: self._settings_to_check(component_name, previous),
         )
 
     def _report(self, action, success_message: str, warning=lambda _result: "") -> None:
