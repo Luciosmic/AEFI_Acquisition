@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Optional
 
+from application.shared.hardware_configuration_service.dtos.bench_place_dto import BenchPlaceDTO
 from domain.shared_kernel.operation_result import OperationResult
 
 from domain.shared_kernel.value_objects.hardware_configuration.hardware_advanced_parameter_schema import HardwareAdvancedParameterSchema
