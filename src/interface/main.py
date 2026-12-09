@@ -646,7 +646,17 @@ def _compose_and_start(hardware_config, app, startup_view, lifecycle_presenter, 
         source_geometry_calibration_service, event_bus
     )
     hardware_component_presenters = [
-        HardwareComponentPresenter(hardware_component_service, kind, event_bus)
+        HardwareComponentPresenter(
+            hardware_component_service, kind, event_bus,
+            # The advanced configurations that set this bench place: mounting
+            # another component there asks the operator to check them.
+            place_configurations=tuple(
+                hardware_config_service.get_hardware_display_name(hardware_id)
+                for hardware_id in hardware_config_service.list_hardware_ids()
+                if (place := hardware_config_service.get_bench_place(hardware_id)) is not None
+                and place.kind_key == kind.key
+            ),
+        )
         for kind in hardware_component_service.list_kinds()
     ]
     acquisition_throughput_presenter = AcquisitionThroughputCharacterizationPresenter(acquisition_throughput_service)
