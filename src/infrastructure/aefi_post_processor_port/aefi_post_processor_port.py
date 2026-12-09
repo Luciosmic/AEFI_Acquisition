@@ -117,6 +117,14 @@ class AefiPostProcessorPort(IPostProcessingPort):
 
     @staticmethod
     def _launch_visualizer(acquisition_dir: Path) -> None:
+        """One window for the bench: the window already open shows the new acquisition; without one, a window opens
+        on the export folder, which lists every acquisition, with the new one selected."""
+        from aefi_post_processor_module.interface.single_instance.single_instance import ask_running_window
+
+        if ask_running_window(str(acquisition_dir)):
+            logger.info("AefiPostProcessorPort: %s shown in the post-processor window already open", acquisition_dir.name)
+            return
+        logger.info("AefiPostProcessorPort: opening the post-processor window on %s", acquisition_dir.parent)
         QProcess.startDetached(
             sys.executable,
             [str(_COMPOSITION_ROOT), "--repo-path", str(acquisition_dir)],
