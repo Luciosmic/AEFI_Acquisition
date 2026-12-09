@@ -113,6 +113,8 @@ def main():
 
     logger.info("window.opening repo=%s", raw_dir)
     shell.window.show()
+    # One window for the bench: the next scans are shown here instead of opening their own (single_instance).
+    channel = SingleInstanceChannel(lambda folder: _show_in_this_window(shell, folder))  # noqa: F841 - lives with main
     sys.exit(app.exec())
 
 if __name__ == "__main__":
