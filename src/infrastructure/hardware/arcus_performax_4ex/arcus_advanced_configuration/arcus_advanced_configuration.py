@@ -238,6 +238,11 @@ class ArcusPerformax4EXAdvancedConfigurator(IHardwareAdvancedConfigurator):
     def display_name(self) -> str:
         return "Arcus Performax 4EX (Advanced)"
 
+    @property
+    def bench_place(self) -> Optional[HardwareComponentKind]:
+        # The bench has no place for the motion controller yet.
+        return None
+
 
 
 
