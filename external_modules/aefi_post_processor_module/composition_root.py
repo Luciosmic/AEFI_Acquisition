@@ -57,6 +57,7 @@ def _ideal_rotation_angles() -> tuple:
 from aefi_post_processor_module.domain.processing.processing_steps.processing_steps import ProcessingParameters
 from aefi_post_processor_module.infrastructure.logging.logging_setup import configure_logging
 from aefi_post_processor_module.interface.shell.shell_wiring import build_shell
+from aefi_post_processor_module.interface.single_instance.single_instance import SingleInstanceChannel
 
 
 def _processing_parameters() -> ProcessingParameters:
