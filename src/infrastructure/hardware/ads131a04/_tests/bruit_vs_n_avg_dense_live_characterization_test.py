@@ -37,7 +37,7 @@ from datetime import datetime, timezone
 import numpy as np
 import matplotlib
 
-matplotlib.use("TkAgg")
+matplotlib.use("TkAgg" if __name__ == "__main__" else "Agg")  # live view when run; pytest imports it under Qt
 import matplotlib.pyplot as plt
 
 sys.path.append(os.path.join(os.path.dirname(__file__), '../../../../..'))
