@@ -77,6 +77,8 @@ class HardwareComponentPresenter(QObject):
 
     @Slot(str)
     def on_mount_requested(self, component_name: str) -> None:
+        mounted = self._service.get_mounted_component(self.kind.key)
+        previous = mounted.component_name if mounted is not None else None
         self._report(
             lambda: self._service.mount_component(self.kind.key, component_name),
             f"{self.kind.label} : '{component_name}' monté",
