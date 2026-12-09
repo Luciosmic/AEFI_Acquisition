@@ -7,3 +7,5 @@
 14:30 | acceptation | série temporelle simulée 77 Mo par le vrai port : clair supprimé, .csv.xz 28 Mo, pandas identique au CSV d'avant compression, octets identiques, sha256 et decompressed_sha256 justes, schéma 1.9 ; aucun matériel touché
 14:40 | mesure | vrai CSV du 2026-12-03 20:54 (50 premiers Mo, lecture seule) : preset 6 = 0,32 Mo/s ratio 10 -> 429 Mo en ~22 min, archive ~43 Mo ; preset 3 = 1,07 Mo/s ratio 7,2 -> ~7 min, ~60 Mo ; vérification 8 à 15 s
 14:40 | question | réglage de compression à trancher par l'humain : 6 (fermeture ~22 min pour 15 h) ou 3 (~7 min, ~60 Mo)
+2026-12-09 | decision | l'humain garde la compression forte (XZ_PRESET=6) : rien à changer dans le code
+2026-12-09 | fin | .csv.xz en place pour toutes les acquisitions, lecteurs .csv et .csv.xz, schéma 1.9 ; non joué : solidai verify (commande absente sur ce PC)
