@@ -1,0 +1,2 @@
+14:20 | depart | quoi=dérouler la phase affichée du balayage en fréquence (sauts de ±360° près de 180°)
+14:20 | cause | atan2 par point dans frequency_sweep_presenter.to_view_model, repli dans ]-180,180] ; l'export garde I et Q, seul l'affichage est touché
