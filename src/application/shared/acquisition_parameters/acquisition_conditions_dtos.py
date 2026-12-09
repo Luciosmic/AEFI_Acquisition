@@ -175,3 +175,5 @@ class ExportedFileDTO:
     format: str
     byte_size: int
     sha256: str
+    # An `.xz` archive: SHA-256 of the bytes it decompresses to, so a reader can check the decompression.
+    decompressed_sha256: Optional[str] = None

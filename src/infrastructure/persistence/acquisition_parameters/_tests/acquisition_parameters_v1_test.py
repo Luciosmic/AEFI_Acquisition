@@ -6,6 +6,7 @@ import dataclasses
 
 from application.shared.acquisition_parameters.acquisition_conditions_dtos import (
     BenchPositionDTO,
+    ExportedFileDTO,
     QuadratureSignCorrectionDTO,
 )
 from infrastructure.acquisition_conditions_reader.fake.fake_acquisition_conditions_reader import make_bench_conditions
@@ -29,6 +30,16 @@ class TestAcquisitionParametersV1(unittest.TestCase):
     def setUp(self):
         self.warnings, self.warn = v1.new_warnings()
         self.conditions = make_bench_conditions()
+
+    def test_an_xz_file_is_listed_with_the_sha256_of_its_decompressed_bytes(self):
+        archive = ExportedFileDTO("scan_aefi.csv.xz", "CSV (xz)", 42, "a" * 64, decompressed_sha256="b" * 64)
+        plain = ExportedFileDTO("scan_column-stabilization.csv", "CSV", 7, "c" * 64)
+
+        listed = {f["name"]: f for f in v1.data((archive, plain), {})["files"]}
+
+        self.assertEqual(listed["scan_aefi.csv.xz"]["sha256"], "a" * 64)
+        self.assertEqual(listed["scan_aefi.csv.xz"]["decompressed_sha256"], "b" * 64)
+        self.assertNotIn("decompressed_sha256", listed["scan_column-stabilization.csv"])
 
     def test_common_sections_write_only_declared_ucum_units(self):
         sections = [

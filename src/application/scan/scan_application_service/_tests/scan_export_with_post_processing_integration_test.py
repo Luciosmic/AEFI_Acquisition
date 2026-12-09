@@ -12,6 +12,7 @@ Responsibility:
 """
 from infrastructure.persistence.acquisition_parameters.acquisition_parameters_v1 import SCHEMA
 import json
+import lzma
 import shutil
 import tempfile
 import threading
@@ -132,12 +133,14 @@ class ScanExportWithPostProcessingIntegrationTest(unittest.TestCase):
         self.assertEqual(len(acquisition_dirs), 1)
         acquisition_dir = acquisition_dirs[0]
 
-        csv_files = list(acquisition_dir.glob("*_aefi.csv"))
+        # The data file is kept as its xz archive only: the plain CSV is gone once the archive is verified.
+        self.assertEqual(list(acquisition_dir.glob("*_aefi.csv")), [])
+        csv_files = list(acquisition_dir.glob("*_aefi.csv.xz"))
         h5_files = list(acquisition_dir.glob("*.h5"))
         self.assertEqual(len(csv_files), 1)
         self.assertEqual(len(h5_files), 1)
 
-        with csv_files[0].open(encoding="utf-8") as f:
+        with lzma.open(csv_files[0], "rt", encoding="utf-8") as f:
             self.assertEqual(sum(1 for _ in f) - 1, 9)  # header + 9 points (3x3 grid)
 
         # The acquisition wrote no HDF5: the file exists only because the post-processing created it.
@@ -157,10 +160,10 @@ class ScanExportWithPostProcessingIntegrationTest(unittest.TestCase):
         with documents[0].open(encoding="utf-8") as f:
             document = json.load(f)
         self.assertEqual(document["schema"]["version"], SCHEMA["version"])
-        self.assertEqual(document["schema"]["version"], "1.8")
+        self.assertEqual(document["schema"]["version"], "1.10")
         self.assertEqual(document["provenance"]["activity"]["status"], "completed")
         listed = {f["format"] for f in document["data"]["files"] if "sha256" in f}
-        self.assertTrue({"CSV", "text (xz)"} <= listed, listed)
+        self.assertTrue({"CSV (xz)", "text (xz)"} <= listed, listed)
         self.assertNotIn("HDF5", listed)
         self.assertNotIn("JSON Lines", listed)
 

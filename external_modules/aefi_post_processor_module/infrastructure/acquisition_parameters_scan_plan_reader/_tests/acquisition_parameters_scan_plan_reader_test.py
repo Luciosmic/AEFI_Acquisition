@@ -44,6 +44,14 @@ class TestAcquisitionParametersScanPlanReader(ScanPlanReaderContract):
     def reader_describing_nothing(self):
         return AcquisitionParametersScanPlanReader()
 
+    def test_the_xz_archive_of_the_data_file_reads_the_grid_of_the_same_parameters_file(self):
+        plan = PLAN
+        self.reader_describing("2026-12-03_205400_stepScan_long_aefi.csv", plan)
+
+        read = AcquisitionParametersScanPlanReader().planned_grid(self.path_of("2026-12-03_205400_stepScan_long_aefi.csv.xz"))
+
+        assert read == plan
+
     def test_a_csv_the_acquisition_did_not_name_has_no_planned_grid(self):
         assert AcquisitionParametersScanPlanReader().planned_grid(self.path_of("scan_001_baseline.csv")) is None
 

@@ -4,6 +4,7 @@ CSV implementation of the scan export port.
 Responsibility:
 - Implement `IExportPort` to export scan point results to a CSV file.
 - Write one row per scan point (position + aggregated measurement + std dev).
+- At stop(), keep the data file as one verified `.csv.xz` archive.
 
 Rationale:
 - Provide a quick, human-inspectable export format for verification.
@@ -13,11 +14,12 @@ from __future__ import annotations
 
 import os
 import csv
+import hashlib
 import json
 import logging
 import lzma
-import shutil
 import threading
+import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -32,6 +34,7 @@ from application.scan.scan_export_service.ports.i_scan_export_port import (
     IScanExportPort,
 )
 from infrastructure.persistence.acquisition_parameters.acquisition_parameters_file import (
+    decompressed_sha256,
     describe_file,
     file_format,
     write_document,
@@ -43,21 +46,34 @@ from infrastructure.persistence.scan_acquisition_parameters_v1_serializer import
 
 logger = logging.getLogger(__name__)
 
-# The scan's logs and its accelerometer stream are rarely read and the largest files of the
-# folder: each is written plain while the scan runs (a crash leaves it readable), then
-# replaced by one `.xz` archive when the scan ends. Preset 6 is about 3 MB/s on a CSV: lower
-# it if closing a very long scan takes too long.
+# The data file (`_aefi.csv`), the scan's logs and its accelerometer stream are the largest files
+# of the folder: each is written plain while the acquisition runs (a crash leaves it readable),
+# then replaced by one `.xz` archive when it ends, once the archive is proven to decompress to the
+# same bytes. Preset 6, measured on the lab PC on a real time series (2026-12-08): 0.32 MB/s, ratio 10
+# (429 MB -> 43 MB in about 22 min; preset 3: 1.07 MB/s, ratio 7). During that time
+# the export stays open and the closing guard holds: lower the preset if closing takes too long.
 XZ_PRESET = 6
 ARCHIVED_SIDECARS = ("accelerometer",)
+_BLOCK = 1 << 20
 
 
-def _archive_xz(path: Path) -> None:
-    """Replace `path` by `path.xz`. Any failure keeps the plain file: an archive is never half-written."""
+def _archive_xz(path: Path) -> Path:
+    """Replace `path` by `path.xz` and return the file kept. The plain file is deleted only once the
+    archive decompresses to its exact bytes (same SHA-256); any failure or mismatch keeps it, and an
+    archive is never half-written."""
     archive = path.with_name(path.name + ".xz")
     temporary = archive.with_name(archive.name + ".tmp")
+    started = time.monotonic()
     try:
+        size = path.stat().st_size
+        logger.info("Archiving %s: %d bytes, xz preset %d", path.name, size, XZ_PRESET)
+        digest = hashlib.sha256()
         with open(path, "rb") as source, lzma.open(temporary, "wb", preset=XZ_PRESET) as target:
-            shutil.copyfileobj(source, target)
+            for block in iter(lambda: source.read(_BLOCK), b""):
+                digest.update(block)
+                target.write(block)
+        if decompressed_sha256(temporary) != digest.hexdigest():
+            raise ValueError("the archive does not decompress to the bytes of the plain file")
         os.replace(temporary, archive)
         path.unlink()
     except Exception:
@@ -66,6 +82,12 @@ def _archive_xz(path: Path) -> None:
             temporary.unlink()
         except OSError:
             pass
+        return path
+    logger.info(
+        "Archived %s: %d -> %d bytes, verified, in %.1f s",
+        archive.name, size, archive.stat().st_size, time.monotonic() - started,
+    )
+    return archive
 
 
 @dataclass
@@ -89,6 +111,8 @@ class CsvScanExportPort(IScanExportPort):
     _writer: Optional[csv.DictWriter] = field(init=False, default=None)
     _fieldnames: Optional[List[str]] = field(init=False, default=None)
     _configured_path: Optional[Path] = field(init=False, default=None)
+    # The data file as it stands: the plain CSV being written, then the file stop() kept.
+    _output_path: Optional[Path] = field(init=False, default=None)
     _dir_path: Optional[Path] = field(init=False, default=None)
     _timestamp: Optional[str] = field(init=False, default=None)
 
@@ -155,6 +179,7 @@ class CsvScanExportPort(IScanExportPort):
         self._timestamp = timestamp
         self._scan_name = f"{acquisition_kind}_{safe_base}"
         self._configured_path = acquisition_dir / f"{timestamp}_{self._scan_name}_aefi.csv"
+        self._output_path = self._configured_path
         logger.debug("CWD: %s", os.getcwd())
         logger.debug("Configured export path (rel): %s", self._configured_path)
         logger.debug("Configured export path (abs): %s", self._configured_path.resolve())
@@ -287,7 +312,8 @@ class CsvScanExportPort(IScanExportPort):
     def write_acquisition_parameters(self, parameters: ScanAcquisitionParametersDTO) -> None:
         """Write `<timestamp>_<kind>_<name>_acquisition-parameters.json` (schema 1.0)
         in the acquisition folder. Once the acquisition has ended (called after
-        stop()), every file of the folder is listed with its size and SHA-256."""
+        stop()), every file of the folder is listed with its size and SHA-256,
+        and each `.xz` archive with the SHA-256 of its decompressed bytes."""
         if self._dir_path is None or self._timestamp is None:
             raise RuntimeError("CsvScanExportPort.configure() must be called before write_acquisition_parameters().")
 
@@ -341,11 +367,15 @@ class CsvScanExportPort(IScanExportPort):
         return list(sidecars)
 
     def get_output_path(self) -> Optional[Path]:
-        """Path to the main `_aefi.csv` file, once configured."""
-        return self._configured_path
+        """The data file as it stands: the plain `_aefi.csv` being written, then, after
+        stop(), the file kept (its `.csv.xz` archive, or the plain CSV if archiving
+        failed), until the next configure()."""
+        return self._output_path
 
     def stop(self) -> None:
-        """Close the CSV file(s) if open."""
+        """Close the CSV file(s) if open, then archive the data file, the logs and the
+        accelerometer stream (a few minutes for a long acquisition)."""
+        data_path = self._configured_path
         if self._file is not None:
             try:
                 self._file.flush()
@@ -380,13 +410,13 @@ class CsvScanExportPort(IScanExportPort):
             self._log_handler.close()
             self._log_handler = None
 
-        # Every file is closed: replace the rarely-read ones by archives. Before the final
+        # Every file is closed: replace the large ones by verified archives. Before the final
         # acquisition-parameters document, which lists and hashes what is really in the folder.
+        if data_path is not None and data_path.exists():
+            self._output_path = _archive_xz(data_path)
         for tag in closed_tags:
             if tag in ARCHIVED_SIDECARS:
                 _archive_xz(self._dir_path / f"{self._timestamp}_{self._scan_name}_{tag}.csv")
         if self._log_path is not None:
             _archive_xz(self._log_path)
             self._log_path = None
-
-

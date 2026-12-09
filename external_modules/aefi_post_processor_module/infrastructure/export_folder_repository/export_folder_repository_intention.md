@@ -23,4 +23,5 @@ Les acquisitions vivent dans des dossiers de l'export, avec leur `*_aefi.csv` et
 
 - Le fichier d'étapes se déduit du fichier d'acquisition `<dossier>/<nom>.h5` par `processing_store_path`, le même chemin que l'écriture.
 - Le fichier d'étapes s'ouvre en lecture seule pour chercher le groupe `preprocessed` (date inchangée) ; un fichier qui ne s'ouvre pas ne contient aucune étape.
-- Un dossier d'export absent ne contient aucune acquisition ; un dossier sans `*_aefi.csv` n'est pas une acquisition.
+- Un dossier d'export absent ne contient aucune acquisition ; un dossier sans `*_aefi.csv` ni `*_aefi.csv.xz` n'est pas une acquisition.
+- Le fichier de données est l'archive `*_aefi.csv.xz` (schéma 1.9) ou le `*_aefi.csv` en clair (exports plus anciens) ; un dossier qui tient les deux pour la même acquisition est listé une fois, sur l'archive.

@@ -448,8 +448,8 @@ class ScanExportService:
         with self._events_lock:
             ports, self._active_ports = self._active_ports, []
             record, self._stabilization_record = self._stabilization_record, None
-        # Read before stop() — ports clear their path once closed.
-        paths = [port.get_output_path() for port in ports]
+        # Read after stop(): a port may replace its data file when it closes (CSV -> .csv.xz).
+        paths: List[Optional[Path]] = []
         finished = self._finish_parameters(event)
         if finished is not None and record is not None:
             finished = replace(finished, activity=replace(
@@ -457,6 +457,7 @@ class ScanExportService:
         try:
             for port in ports:
                 port.stop()
+            paths = [port.get_output_path() for port in ports]
             # Once every file is closed: the final document lists and hashes them.
             if finished is not None:
                 for port in ports:

@@ -1,4 +1,5 @@
 import hashlib
+import lzma
 
 import numpy as np
 import pytest
@@ -44,3 +45,16 @@ class TestCsvScanReader(CsvScanReaderContract):
         read = CsvScanReader().read(self.path_of("scan_aefi.csv"))
 
         assert read.sha256 == hashlib.sha256((self.folder / "scan_aefi.csv").read_bytes()).hexdigest()
+
+    def test_an_xz_archive_reads_like_the_csv_it_holds_and_is_hashed_as_the_file_read(self):
+        text = "x,y,voltage_x_in_phase\n0.0,0.0,1.0\n0.5,0.0,-2.5e-07\n"
+        (self.folder / "scan_aefi.csv").write_text(text, encoding="utf-8")
+        (self.folder / "scan_aefi.csv.xz").write_bytes(lzma.compress(text.encode("utf-8")))
+
+        plain = CsvScanReader().read(self.path_of("scan_aefi.csv"))
+        archived = CsvScanReader().read(self.path_of("scan_aefi.csv.xz"))
+
+        assert archived.channel_names == plain.channel_names
+        assert np.array_equal(archived.x, plain.x) and np.array_equal(archived.y, plain.y)
+        assert np.array_equal(archived.values, plain.values)
+        assert archived.sha256 == hashlib.sha256((self.folder / "scan_aefi.csv.xz").read_bytes()).hexdigest()

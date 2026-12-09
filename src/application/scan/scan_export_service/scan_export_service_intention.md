@@ -26,7 +26,7 @@ Isoler la logique d'export des résultats de scan dans un service dédié pour p
 ## Design
 
 - **Un seul port d'export** (`csv_export_port`), tenu dans la liste `_active_ports` que les handlers de points parcourent.
-- **`IPostProcessingPort` + `IAsyncTaskRunner`** (tous deux optionnels) : le déclenchement est découplé du pipeline de traitement lui-même — ce service ne connaît que « exporté + appelé » sur le chemin du CSV (`run(csv_path)`), jamais « traitement terminé » ni le chemin du HDF5, que le post-traitement crée où son catalogue le cherche.
+- **`IPostProcessingPort` + `IAsyncTaskRunner`** (tous deux optionnels) : le déclenchement est découplé du pipeline de traitement lui-même — ce service ne connaît que « exporté + appelé » sur le chemin du CSV (`run(csv_path)`), lu après la fermeture du port parce que le port peut remplacer son fichier en se fermant (`_aefi.csv` devient `_aefi.csv.xz`), jamais « traitement terminé » ni le chemin du HDF5, que le post-traitement crée où son catalogue le cherche.
 - **Dépendance directe sur `ExcitationConfigurationService`** (pas un événement) pour lire les paramètres d'excitation courants au démarrage du scan — marqué `ponytail:` en attendant qu'un événement `ExcitationChanged` existe.
 - **Injection de dépendances** : tous les ports (`IScanExportPort`, `IAcquisitionConditionsPort`, `ISoftwareProvenancePort`, `IUsbLatencyTimerPort`, `IPostProcessingPort`, `IAsyncTaskRunner`) sont reçus au constructeur.
 - Service séparé de `ScanApplicationService` pour respecter le Single Responsibility Principle.

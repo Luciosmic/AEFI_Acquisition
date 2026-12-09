@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import json
 import lzma
 import shutil
@@ -37,7 +38,7 @@ class TestCsvScanExportPortFieldData(unittest.TestCase):
 
         # Both files land in the same acquisition folder (one bounded context
         # per acquisition), named timestamp_stepScan_<name>_<device>.
-        main_files = list(self.tmp_dir.glob("*_stepScan_*/*_stepScan_scan_aefi.csv"))
+        main_files = list(self.tmp_dir.glob("*_stepScan_*/*_stepScan_scan_aefi.csv.xz"))
         field_files = list(self.tmp_dir.glob("*_stepScan_*/*_stepScan_scan_narda_ep600.csv"))
         self.assertEqual(len(field_files), 1)
         # Field data must be a distinct file from the main aefi_device export.
@@ -133,7 +134,7 @@ class TestCsvScanExportPortMetadata(unittest.TestCase):
 
         data = self._document()
         self.port.stop()
-        self.assertEqual(data["schema"]["version"], "1.8")
+        self.assertEqual(data["schema"]["version"], "1.10")
         self.assertEqual(data["provenance"]["activity"]["status"], "running")
         self.assertEqual(data["procedure"]["step_scan"]["pattern"], "SERPENTINE")
         # Files are listed only once the acquisition has ended; the document lists itself by its real name.
@@ -150,10 +151,16 @@ class TestCsvScanExportPortMetadata(unittest.TestCase):
         data = self._document()
         self.assertEqual(data["provenance"]["activity"]["status"], "completed")
         files = {f["name"].rsplit("_", 1)[-1]: f for f in data["data"]["files"]}
-        self.assertIn("aefi.csv", files)
+        self.assertNotIn("aefi.csv", files)
         self.assertNotIn("events.jsonl", files)
-        self.assertEqual(len(files["aefi.csv"]["sha256"]), 64)
-        self.assertEqual(files["aefi.csv"]["format"], "CSV")
+        # The data file is listed as its archive, with the hash of the archive and of the CSV it holds.
+        archive = next(self.tmp_dir.glob("*_stepScan_*/*_aefi.csv.xz"))
+        self.assertEqual(files["aefi.csv.xz"]["format"], "CSV (xz)")
+        self.assertEqual(files["aefi.csv.xz"]["sha256"], hashlib.sha256(archive.read_bytes()).hexdigest())
+        self.assertEqual(
+            files["aefi.csv.xz"]["decompressed_sha256"], hashlib.sha256(lzma.decompress(archive.read_bytes())).hexdigest()
+        )
+        self.assertEqual(len(files["logs.log.xz"]["decompressed_sha256"]), 64)
         # The logs are listed as the archive they are, with its own size and hash.
         self.assertIn("logs.log.xz", files)
         self.assertNotIn("logs.log", files)
@@ -215,6 +222,70 @@ class TestCsvScanExportPortLogs(unittest.TestCase):
 
         self.assertEqual(list(self.tmp_dir.glob("*_stepScan_*/*events*")), [])
         self.assertFalse(hasattr(self.port, "write_event"))
+
+
+class TestCsvScanExportPortDataFile(unittest.TestCase):
+    """The data file is written plain during the acquisition, then replaced by one `.csv.xz` archive
+    at stop(), only once the archive is proven to decompress to the same bytes."""
+
+    POINTS = ({"x": 1.0, "y": 2.0, "voltage_x_in_phase": 1e-6}, {"x": 1.5, "y": 2.0, "voltage_x_in_phase": -3.25e-7})
+
+    def setUp(self):
+        self.tmp_dir = Path(tempfile.mkdtemp())
+        self.port = CsvScanExportPort()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp_dir, ignore_errors=True)
+
+    def _acquire(self, acquisition_kind="stepScan"):
+        self.port.configure(str(self.tmp_dir), "scan", metadata={}, acquisition_kind=acquisition_kind)
+        self.port.start()
+        for point in self.POINTS:
+            self.port.write_point(point)
+        plain = self.port.get_output_path()
+        written = plain.read_bytes()
+        return plain, written
+
+    def test_the_data_csv_is_replaced_by_an_xz_archive_pandas_reads_back_identical(self):
+        import pandas as pd
+
+        plain, written = self._acquire()
+        expected = pd.read_csv(plain)
+        self.port.stop()
+
+        self.assertFalse(plain.exists())
+        archive = plain.with_name(plain.name + ".xz")
+        self.assertEqual(lzma.decompress(archive.read_bytes()), written)
+        pd.testing.assert_frame_equal(pd.read_csv(archive), expected)
+
+    def test_a_time_series_data_file_is_archived_too(self):
+        plain, written = self._acquire(acquisition_kind="timeSeries")
+        self.port.stop()
+
+        self.assertRegex(plain.name, r"_timeSeries_scan_aefi\.csv$")
+        self.assertEqual(lzma.decompress(plain.with_name(plain.name + ".xz").read_bytes()), written)
+
+    def test_the_output_path_is_the_file_being_written_then_the_kept_archive(self):
+        plain, _ = self._acquire()
+        self.assertEqual(plain.suffix, ".csv")
+        self.port.stop()
+
+        self.assertEqual(self.port.get_output_path(), plain.with_name(plain.name + ".xz"))
+        self.assertTrue(self.port.get_output_path().exists())
+
+    def test_an_archive_that_does_not_decompress_to_the_same_bytes_keeps_the_plain_csv(self):
+        from unittest import mock
+
+        plain, written = self._acquire()
+        with mock.patch(
+            "infrastructure.persistence.csv_scan_export_port.decompressed_sha256", return_value="0" * 64
+        ):
+            self.port.stop()
+
+        self.assertEqual(plain.read_bytes(), written)
+        self.assertEqual(self.port.get_output_path(), plain)
+        folder = plain.parent
+        self.assertEqual(list(folder.glob("*_aefi.csv.xz*")), [])
 
 
 class TestCsvScanExportPortSidecars(unittest.TestCase):

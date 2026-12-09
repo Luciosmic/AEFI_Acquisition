@@ -41,7 +41,8 @@ fait, deux formes, et des scripts d'analyse qui doivent connaître les deux.
   `absent_because`.
 - Le côté fichier, partagé lui aussi par les ports qui écrivent le document,
   est à part (I/O) : `acquisition_parameters_file.py` — `describe_file`
-  (taille + SHA-256 d'un fichier produit) et `write_document` (écriture
+  (taille + SHA-256 d'un fichier produit ; pour une archive `.xz`, aussi le
+  SHA-256 des octets décomprimés, `decompressed_sha256`, depuis le schéma 1.9) et `write_document` (écriture
   atomique : jamais un document à moitié écrit).
 - Extrait le 2026-10-02 du sérialiseur du balayage de débit, à sortie
   identique (seuls deux messages d'avertissement disent désormais

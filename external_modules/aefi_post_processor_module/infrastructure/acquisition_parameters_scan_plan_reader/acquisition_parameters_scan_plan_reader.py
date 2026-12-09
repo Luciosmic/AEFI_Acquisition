@@ -13,19 +13,23 @@ from ...domain.processing.planned_scan_grid.planned_scan_grid import PlannedAxis
 
 logger = logging.getLogger(__name__)
 
-# Export names of the acquisition: <acquisition>_aefi.csv and <acquisition>_acquisition-parameters.json, side by side.
+# Export names of the acquisition: <acquisition>_aefi.csv.xz (older exports: <acquisition>_aefi.csv) and
+# <acquisition>_acquisition-parameters.json, side by side.
 CSV_SUFFIX = '_aefi.csv'
+CSV_SUFFIXES = (CSV_SUFFIX + '.xz', CSV_SUFFIX)
 PARAMETERS_SUFFIX = '_acquisition-parameters.json'
 # Unit of the scan coordinates in the CSV.
 COORDINATE_UNIT = 'mm'
 
 
 def parameters_path_of(csv_path: str) -> Optional[Path]:
-    """The acquisition parameters file next to an exported scan CSV, or None for a CSV the acquisition did not name."""
+    """The acquisition parameters file next to an exported scan CSV (plain or `.xz`), or None for a CSV the
+    acquisition did not name."""
     path = Path(csv_path)
-    if not path.name.endswith(CSV_SUFFIX):
+    suffix = next((s for s in CSV_SUFFIXES if path.name.endswith(s)), None)
+    if suffix is None:
         return None
-    return path.with_name(path.name[: -len(CSV_SUFFIX)] + PARAMETERS_SUFFIX)
+    return path.with_name(path.name[: -len(suffix)] + PARAMETERS_SUFFIX)
 
 
 def _axis(zone: Dict[str, Any], grid: Dict[str, Any], axis: str) -> PlannedAxis:
@@ -42,7 +46,7 @@ class AcquisitionParametersScanPlanReader(IScanPlanReader):
     def planned_grid(self, csv_path: str) -> Optional[PlannedScanGrid]:
         parameters_path = parameters_path_of(csv_path)
         if parameters_path is None:
-            logger.info("scan_plan.unknown csv=%s reason=not an acquisition export name (*%s)", csv_path, CSV_SUFFIX)
+            logger.info("scan_plan.unknown csv=%s reason=not an acquisition export name (*%s)", csv_path, CSV_SUFFIXES)
             return None
         if not parameters_path.is_file():
             logger.info("scan_plan.unknown csv=%s reason=no acquisition parameters file parameters=%s", csv_path, parameters_path)

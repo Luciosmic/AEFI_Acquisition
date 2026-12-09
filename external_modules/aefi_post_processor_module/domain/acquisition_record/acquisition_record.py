@@ -20,7 +20,7 @@ class AcquisitionRecord:
     name: str  # folder name: <timestamp>_<stepScan|flyScan>_<measured object>
     kind: str  # 'stepScan' or 'flyScan'
     folder: str  # the acquisition folder, designated by a string
-    csv_file: str  # the device scan file of the folder (<name>_aefi.csv)
+    csv_file: str  # the device scan file of the folder (<name>_aefi.csv.xz, or <name>_aefi.csv before 1.9)
     acquisition_file: str  # the .h5 of the acquisition, where the processing steps are stored
     csv_modified_at: float  # seconds since the epoch
     steps_modified_at: Optional[float]  # None: the steps file does not exist yet
