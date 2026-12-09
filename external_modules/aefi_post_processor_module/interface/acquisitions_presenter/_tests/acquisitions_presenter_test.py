@@ -181,6 +181,35 @@ def test_choosing_an_acquisition_tells_the_listener_which_one_and_where_its_step
     assert chosen == [(OTHER, f"{EXPORT}/{OTHER}/{OTHER}.h5")]
 
 
+def test_a_new_acquisition_of_its_export_is_listed_selected_and_shown_without_computing(parts):
+    chosen = []
+    parts.presenter.when_acquisition_chosen(lambda name, file: chosen.append(name))
+    parts.presenter.refresh()
+
+    covered = parts.presenter.reveal(f"{EXPORT}/{OTHER}")
+
+    assert covered is True
+    assert parts.view.selected == OTHER
+    assert chosen == [OTHER]
+    assert parts.calls == []
+
+
+def test_a_folder_outside_its_export_is_left_to_another_window(parts):
+    parts.presenter.refresh()
+
+    assert parts.presenter.reveal("/other_export/20261116_stepScan_x") is False
+    assert not hasattr(parts.view, "selected")
+
+
+def test_a_folder_of_its_export_not_listed_yet_is_still_covered_and_said_in_the_journal(parts, caplog):
+    with caplog.at_level(logging.WARNING):
+        covered = parts.presenter.reveal(f"{EXPORT}/20261116_stepScan_without_parameters")
+
+    assert covered is True
+    assert not hasattr(parts.view, "selected")
+    assert any(r.getMessage().startswith("acquisition.reveal_not_listed") for r in caplog.records)
+
+
 def test_the_process_button_calls_the_service_once_per_acquisition_to_recompute_and_stores_the_five_steps(parts):
     parts.presenter.refresh()
 
