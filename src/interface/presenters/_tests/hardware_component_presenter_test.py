@@ -40,6 +40,30 @@ class TestHardwareComponentPresenter(unittest.TestCase):
         self.assertNotIn("Erreur", self.status[1])
         self.assertEqual(self.adc_listed[-1][0].values["lsb_v"], 2.9e-7)
 
+    def test_mounting_another_component_on_a_set_place_asks_to_check_its_settings(self):
+        adc = HardwareComponentPresenter(
+            self.service, self.adc.kind, self.event_bus, place_configurations=("ADS131A04 ADC",)
+        )
+        status = []
+        adc.status_message.connect(status.append)
+        adc.on_save_requested("ADC A", {})
+        adc.on_save_requested("ADC B", {})
+
+        adc.on_mount_requested("ADC A")
+        adc.on_mount_requested("ADC B")
+        adc.on_mount_requested("ADC B")  # already mounted: nothing changes, nothing to check
+
+        self.assertIn("réglages de cette place à vérifier pour 'ADC A' (configuration avancée : ADS131A04 ADC)", status[2])
+        self.assertIn("réglages de cette place à vérifier pour 'ADC B'", status[3])
+        self.assertNotIn("à vérifier", status[4])
+
+    def test_a_place_without_settings_asks_nothing(self):
+        self.adc.on_save_requested("ADC A", {})
+
+        self.adc.on_mount_requested("ADC A")
+
+        self.assertNotIn("à vérifier", self.status[-1])
+
     def test_errors_are_reported_not_raised(self):
         self.adc.on_mount_requested("Unknown")
 
