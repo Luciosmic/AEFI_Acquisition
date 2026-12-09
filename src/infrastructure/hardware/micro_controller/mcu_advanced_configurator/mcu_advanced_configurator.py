@@ -45,6 +45,10 @@ class MCUAdvancedConfigurator(IHardwareAdvancedConfigurator):
     def display_name(self) -> str:
         return "MCU (MicroController Unit)"
 
+    @property
+    def bench_place(self) -> Optional[HardwareComponentKind]:
+        return HardwareComponentKind.MICROCONTROLLER
+
     @staticmethod
     def get_parameter_specs() -> List[HardwareAdvancedParameterSchema]:
         """
