@@ -157,11 +157,16 @@ Choix et raisons :
 | requête d'état matériel | absente ; faite par `AcquisitionConditionsReader` (infrastructure) |
 | pont caractérisation ↔ réglage | identifiant texte rendu par les ports de caractérisation (`get_configuration_hardware_id`) |
 
-## Questions de fond
+## Décision simplifiée (2026-12-09)
 
-1. **Le réglage suit-il la place ou la pièce ?** (T1) A : la place, il reste quand on change de pièce. B : la pièce du catalogue, il la suit. Recommandation : A, car le réglage dépend de l'usage du banc plus que de l'exemplaire, et un seul exemplaire par place est monté à la fois.
-2. **Le réglage des puces est-il un contexte ?** (T2) A : oui, avec son domaine. B : non, un port par place et ses adaptateurs, hors du noyau partagé. Recommandation : B, ses règles changent avec la puce. Avec B, la carte des contextes n'a pas de relation entre ces deux-là : le banc reste le seul contexte, et le réglage est un outil à sa frontière.
-3. **Le contrôleur des moteurs devient-il une place du banc ?** (T1) A : oui, avec ses grandeurs. B : non, il reste un réglage de la transmission mécanique (calibration). Recommandation : A, pour que chaque réglage ait sa place.
+L'humain : certains réglages dépendent directement de la pièce du catalogue, et c'est toute la difficulté ; il faut simplifier, sans partir dans un modèle compliqué. Les trois questions de la première version sont retirées.
+
+Le minimum qui lève la tension, sans nouveau contexte ni nouveau domaine :
+1. **Rendre le lien explicite** : chaque configurateur de réglage déclare la place du banc qu'il règle (`ads131a04` → `adc`, `mcu` → `microcontroller`, `ad9106_dds` → `signal_generation_chip`). Le contrôleur des moteurs reste sans place pour l'instant.
+2. **Rattacher le réglage à la pièce dans la mesure** : les paramètres d'acquisition écrivent, place par place, la pièce montée et le réglage appliqué ensemble. Un réglage lié au matériel est ainsi toujours lu avec la pièce qui le portait.
+3. **Prévenir au changement de pièce** : monter une autre pièce sur une place qui a des réglages affiche « réglages de cette place à vérifier pour la nouvelle pièce ». L'humain vérifie, rien ne change seul (règle 8).
+
+Reportés à l'extension : T2 (sortir le réglage du noyau partagé), T4 (déplacer la jonction hors de l'adaptateur), T5 (événement « réglage appliqué »), et un réglage mémorisé par pièce.
 
 ## Hors modèle (volontairement)
 
