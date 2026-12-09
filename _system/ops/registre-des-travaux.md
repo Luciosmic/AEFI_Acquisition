@@ -9,7 +9,7 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : Données faites : 96 CSV, 43 .h5 et 2 .xlsx corrigés ; LabVIEW non corrigé et annoté ; ARCHIVES et LabVIEW rangés par acquisition avec une note chacun. Reste : essai du signe au banc par l'humain.
 
 - **2026-12-08 13:58 — Confronter configuration banc et avancée.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-08-confronter-configuration-du-banc-et-reglage-des-puces/`. Session : `eacba845-a80a-4770-a144-fbe5804b588a`.
-  État : Confrontation concise écrite (5 récits, 5 tensions, 3 questions) ; attend les réponses de l'humain avant extension.
+  État : Modèle simplifié écrit (lien configurateur → place, pièce et réglage ensemble dans la mesure, alerte au changement de pièce) ; attend l'accord de l'humain pour coder.
 
 - **2026-12-09 14:24 — Réparer l'export du scan en ligne.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-08-export-du-scan-en-ligne/`. Session : `d420e260-d3b0-42db-a685-5048a861a051`.
   État : Correctif de l'export du scan en ligne et schéma 1.10 sur develop, tests verts. Pas encore sur main : l'humain est en acquisition.
