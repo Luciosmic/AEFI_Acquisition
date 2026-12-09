@@ -85,6 +85,14 @@ class HardwareComponentPresenter(QObject):
             warning=lambda _result: self._settings_to_check(component_name, previous),
         )
 
+    def _settings_to_check(self, component_name: str, previous: Optional[str]) -> str:
+        if not self._place_configurations or previous == component_name:
+            return ""
+        return (
+            f" — réglages de cette place à vérifier pour '{component_name}' "
+            f"(configuration avancée : {', '.join(self._place_configurations)})"
+        )
+
     def _report(self, action, success_message: str, warning=lambda _result: "") -> None:
         try:
             success_message += warning(action())
