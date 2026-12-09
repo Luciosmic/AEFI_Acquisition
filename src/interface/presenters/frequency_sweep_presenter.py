@@ -64,6 +64,7 @@ class FrequencySweepPresenter(QObject, IFrequencySweepOutputPort, metaclass=QABC
     def __init__(self, service: IApiFrequencySweepService):
         super().__init__()
         self._service = service
+        self._last_phase_deg: Optional[Tuple[float, float, float]] = None  # unwrapped, per axis
         service.set_output_port(self)
 
     def refresh_state(self) -> None:
