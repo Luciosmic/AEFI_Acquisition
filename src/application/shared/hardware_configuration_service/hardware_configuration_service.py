@@ -100,6 +100,19 @@ class HardwareConfigurationService(IApiHardwareConfigurationService):
         """
         return self._providers_by_id[hardware_id].display_name
 
+    def get_bench_place(self, hardware_id: str) -> Optional[BenchPlaceDTO]:
+        """
+        The bench place whose mounted component this hardware's configuration
+        sets, None if the bench has no place for it.
+
+        Raises:
+            KeyError: if hardware_id is unknown
+        """
+        place = self._providers_by_id[hardware_id].bench_place
+        if place is None:
+            return None
+        return BenchPlaceDTO(kind_key=place.value, label=place.label)
+
     def get_parameter_specs(self, hardware_id: str) -> List[HardwareAdvancedParameterSchema]:
         """
         Get actionable parameter specifications for the given hardware.
