@@ -28,6 +28,10 @@ class IApiHardwareConfigurationService(ABC):
     def get_hardware_display_name(self, hardware_id: str) -> str: ...
 
     @abstractmethod
+    def get_bench_place(self, hardware_id: str) -> Optional[BenchPlaceDTO]:
+        """The bench place this hardware's configuration sets, None if it has none."""
+
+    @abstractmethod
     def get_parameter_specs(self, hardware_id: str) -> List[HardwareAdvancedParameterSchema]: ...
 
     @abstractmethod
