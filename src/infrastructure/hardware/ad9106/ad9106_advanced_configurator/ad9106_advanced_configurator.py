@@ -87,6 +87,10 @@ class AD9106AdvancedConfigurator(IHardwareAdvancedConfigurator):
     def display_name(self) -> str:
         return "AD9106 DDS"
 
+    @property
+    def bench_place(self) -> Optional[HardwareComponentKind]:
+        return HardwareComponentKind.SIGNAL_GENERATION_CHIP
+
     @staticmethod
     def get_parameter_specs() -> List[HardwareAdvancedParameterSchema]:
         specs = []
