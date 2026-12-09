@@ -61,10 +61,20 @@ class SingleInstanceChannel:
         while self._server.hasPendingConnections():
             socket = self._server.nextPendingConnection()
             received = bytearray()
-            socket.readyRead.connect(lambda s=socket, r=received: self._on_ready_read(s, r))
-            socket.disconnected.connect(socket.deleteLater)
+            self._open[socket] = received  # the Python side holds the socket until it closes
+            socket.readyRead.connect(lambda s=socket: self._on_ready_read(s))
+            socket.disconnected.connect(lambda s=socket: self._close(s))
+            if socket.bytesAvailable():  # the request may arrive with the connection: no readyRead follows it
+                self._on_ready_read(socket)
 
-    def _on_ready_read(self, socket: QLocalSocket, received: bytearray) -> None:
+    def _close(self, socket: QLocalSocket) -> None:
+        if self._open.pop(socket, None) is not None:
+            socket.deleteLater()
+
+    def _on_ready_read(self, socket: QLocalSocket) -> None:
+        received = self._open.get(socket)
+        if received is None or received.endswith(b"\n"):  # closed, or already answered
+            return
         received += socket.readAll().data()
         if not received.endswith(b"\n"):
             return
