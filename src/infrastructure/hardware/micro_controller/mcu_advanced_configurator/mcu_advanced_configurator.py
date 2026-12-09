@@ -5,6 +5,9 @@ import os
 from dataclasses import replace
 
 from application.shared.hardware_configuration_service.ports.i_hardware_advanced_configurator import IHardwareAdvancedConfigurator
+from domain.test_bench_configuration.value_objects.hardware_component_kind.hardware_component_kind import (
+    HardwareComponentKind,
+)
 from domain.shared_kernel.value_objects.hardware_configuration.hardware_advanced_parameter_schema import (
     HardwareAdvancedParameterSchema, NumberParameterSchema
 )
