@@ -6,7 +6,8 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
 ## En cours
 
 - **2026-12-08 13:58 — Confronter configuration banc et avancée.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-08-confronter-configuration-du-banc-et-reglage-des-puces/`. Session : `eacba845-a80a-4770-a144-fbe5804b588a`.
-  État : Modèle simplifié écrit (lien configurateur → place, pièce et réglage ensemble dans la mesure, alerte au changement de pièce) ; attend l'accord de l'humain pour coder.
+  État : Point 1 codé (chaque configurateur déclare sa place du banc, affichée dans le panneau de configuration avancée) ; attend l'essai de l'humain avant le point 2.
+  Éviter : `src/application/shared/hardware_configuration_service/`, `src/infrastructure/acquisition_conditions_reader/`.
 
 ## En attente
 
