@@ -80,6 +80,10 @@ class ADS131A04AdvancedConfigurator(IHardwareAdvancedConfigurator):
     def display_name(self) -> str:
         return "ADS131A04 ADC"
 
+    @property
+    def bench_place(self) -> Optional[HardwareComponentKind]:
+        return HardwareComponentKind.ADC
+
     @staticmethod
     def get_parameter_specs() -> List[HardwareAdvancedParameterSchema]:
         specs = []
