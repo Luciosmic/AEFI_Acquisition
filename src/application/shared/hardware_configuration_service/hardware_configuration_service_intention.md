@@ -14,6 +14,7 @@ Fournir un point d'entrée unique à la couche UI pour découvrir et configurer 
 
 - Lister les identifiants de tous les périphériques configurables (`list_hardware_ids`).
 - Exposer le nom affichable et les specs de paramètres par périphérique (`get_hardware_display_name`, `get_parameter_specs`).
+- Dire la place du banc que règle un périphérique (`get_bench_place` → `BenchPlaceDTO` : clé du genre de pièce et libellé, `None` sans place), pour rattacher un réglage à la pièce montée de cette place.
 - Router les configurations utilisateur vers le bon adaptateur (`apply_config`, `save_config_as_default`, `reset_to_default`).
 
 ## Design
