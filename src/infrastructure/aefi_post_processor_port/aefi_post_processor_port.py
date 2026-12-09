@@ -6,7 +6,8 @@ Responsibility:
   `external_modules/aefi_post_processor_module` pipeline in-process on a
   scan's CSV to create its HDF5 file (processing steps included), then spawning the module's
   visualization app as a separate OS process (a second QApplication cannot
-  run inside this one).
+  run inside this one). One window for the bench: a window already open is
+  asked to show the new acquisition before another one is opened.
 
 Rationale:
 - `aefi_post_processor_module` is a third-party module (see CLAUDE.md,
