@@ -163,7 +163,7 @@ L'humain : certains réglages dépendent directement de la pièce du catalogue, 
 
 Le minimum qui lève la tension, sans nouveau contexte ni nouveau domaine :
 1. **Rendre le lien explicite** : chaque configurateur de réglage déclare la place du banc qu'il règle (`ads131a04` → `adc`, `mcu` → `microcontroller`, `ad9106_dds` → `signal_generation_chip`). Le contrôleur des moteurs reste sans place pour l'instant.
-2. **Rattacher le réglage à la pièce dans la mesure** : les paramètres d'acquisition écrivent, place par place, la pièce montée et le réglage appliqué ensemble. Un réglage lié au matériel est ainsi toujours lu avec la pièce qui le portait.
+2. **Rattacher le réglage à la pièce dans la mesure** : déjà tenu (constaté le 2026-12-09). Le fichier des paramètres d'acquisition range, sous chaque place (`components.adc`, `components.signal_generation_chip`, `components.microcontroller`, `components.motors`), la pièce montée, sa caractérisation et le réglage appliqué, pour les scans, la caractérisation du débit et le balayage en fréquence (`src/infrastructure/persistence/acquisition_parameters/acquisition_parameters_v1.py`). Rien à coder.
 3. **Prévenir au changement de pièce** : monter une autre pièce sur une place qui a des réglages affiche « réglages de cette place à vérifier pour la nouvelle pièce ». L'humain vérifie, rien ne change seul (règle 8).
 
 Reportés à l'extension : T2 (sortir le réglage du noyau partagé), T4 (déplacer la jonction hors de l'adaptateur), T5 (événement « réglage appliqué »), et un réglage mémorisé par pièce.
