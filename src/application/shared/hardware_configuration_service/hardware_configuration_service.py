@@ -24,6 +24,7 @@ from domain.shared_kernel.events.hardware_configuration_control_changed.hardware
 from domain.shared_kernel.events.i_domain_event_bus.i_domain_event_bus import IDomainEventBus
 from domain.shared_kernel.operation_result import OperationResult
 from domain.shared_kernel.value_objects.hardware_configuration.hardware_advanced_parameter_schema import HardwareAdvancedParameterSchema
+from .dtos.bench_place_dto import BenchPlaceDTO
 from .i_api_hardware_configuration_service import IApiHardwareConfigurationService
 from .ports.i_hardware_advanced_configurator import IHardwareAdvancedConfigurator
 
