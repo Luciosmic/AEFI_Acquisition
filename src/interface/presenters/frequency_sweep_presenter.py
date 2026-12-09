@@ -48,6 +48,13 @@ def to_view_model(point: FrequencyPointDTO) -> FrequencyPointViewModel:
     )
 
 
+def unwrap_deg(phase_deg: float, previous_deg: float) -> float:
+    """`phase_deg` shifted by the multiple of 360° that puts it within 180° of
+    `previous_deg`: atan2 folds the phase into ]-180°, 180°], so a phase near
+    ±180° would otherwise jump by 360° from one frequency to the next."""
+    return phase_deg + 360.0 * round((previous_deg - phase_deg) / 360.0)
+
+
 class FrequencySweepPresenter(QObject, IFrequencySweepOutputPort, metaclass=QABCMeta):
     running_changed = Signal(bool)  # True while the sweep runs
     request_defaults = Signal(object, object)  # FrequencySweepRequestDTO, role labels ((id, label), ...)
