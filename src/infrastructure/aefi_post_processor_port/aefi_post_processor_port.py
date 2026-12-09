@@ -127,5 +127,5 @@ class AefiPostProcessorPort(IPostProcessingPort):
         logger.info("AefiPostProcessorPort: opening the post-processor window on %s", acquisition_dir.parent)
         QProcess.startDetached(
             sys.executable,
-            [str(_COMPOSITION_ROOT), "--repo-path", str(acquisition_dir)],
+            [str(_COMPOSITION_ROOT), "--repo-path", str(acquisition_dir.parent), "--show", str(acquisition_dir)],
         )
