@@ -12,3 +12,4 @@
 2026-12-09 14:55 | correctif | script bruit_vs_n_avg_dense_live : TkAgg seulement lancé seul (pytest l'importait sous Qt et la collecte cassait).
 2026-12-09 15:05 | fin | main = develop (ee24703a), poussé avec develop ; suite complète 2332 passés, 5 échecs connus du post-traitement ; checkout du banc avancé, casse conforme, imports application et post-traitement OK ; non vérifié au banc. Copie jetable tmp-aefi-main-ligne non retirée (suppression refusée).
 14:20 | attente | l'humain est en acquisition : report sur main dès qu'il a fini (copie jetable, tests, push, mise à jour du checkout du banc application fermée).
+14:57 | fin | resultat=Export du scan en ligne réparé, une seule fenêtre du post-traitement ; main = develop poussé, checkout du banc à jour ; non vérifié au banc., entree=Réparer l'export du scan en ligne, session=d420e260
