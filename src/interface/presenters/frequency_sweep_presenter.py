@@ -90,7 +90,13 @@ class FrequencySweepPresenter(QObject, IFrequencySweepOutputPort, metaclass=QABC
         self.status_message.emit(message)
 
     def present_frequency_point_measured(self, point: FrequencyPointDTO) -> None:
-        self.point_measured.emit(to_view_model(point))
+        view = to_view_model(point)
+        if self._last_phase_deg is not None:
+            view = replace(view, phase_deg=tuple(
+                unwrap_deg(phase, previous) for phase, previous in zip(view.phase_deg, self._last_phase_deg)
+            ))
+        self._last_phase_deg = view.phase_deg
+        self.point_measured.emit(view)
 
     def present_frequency_sweep_ended(self, result: FrequencySweepResultDTO) -> None:
         exported = f"exporté dans {result.export_path}" if result.export_path else "EXPORT ÉCHOUÉ (voir les logs)"
