@@ -122,3 +122,40 @@ def test_a_failed_post_processing_does_not_open_the_visualizer():
         port.run(Path("exports/a/a_aefi.csv"))
 
     assert launched == []
+
+
+class _Launches:
+    """Stands for QProcess: records the processes the port would start."""
+
+    def __init__(self):
+        self.calls = []
+
+    def startDetached(self, program, arguments):
+        self.calls.append(arguments)
+        return True
+
+
+_ASK = "aefi_post_processor_module.interface.single_instance.single_instance.ask_running_window"
+_QPROCESS = "infrastructure.aefi_post_processor_port.aefi_post_processor_port.QProcess"
+
+
+def test_the_acquisition_is_shown_in_the_window_already_open_without_opening_another():
+    folder = Path("exports/2026-12-09_101049_stepScan_fond")
+    launches = _Launches()
+
+    with patch(_ASK, return_value=True) as asked, patch(_QPROCESS, launches):
+        AefiPostProcessorPort._launch_visualizer(folder)
+
+    asked.assert_called_once_with(str(folder))
+    assert launches.calls == []
+
+
+def test_without_an_open_window_one_opens_on_the_export_folder_and_selects_the_acquisition():
+    folder = Path("exports/2026-12-09_101049_stepScan_fond")
+    launches = _Launches()
+
+    with patch(_ASK, return_value=False), patch(_QPROCESS, launches):
+        AefiPostProcessorPort._launch_visualizer(folder)
+
+    assert len(launches.calls) == 1
+    assert launches.calls[0][1:] == ["--repo-path", str(folder.parent), "--show", str(folder)]

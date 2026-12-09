@@ -5,24 +5,12 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
 
 ## En cours
 
-- **2026-11-27 19:12 — Signe quadrature et unité de conversion.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\signe-de-la-quadrature-et-unite-de-conversion/`. Session : `e782ef82-a9e2-43a8-8b9b-7e6db3577e17`.
-  État : Données faites : 96 CSV + 43 .h5 corrigés, LabVIEW non corrigé et annoté, ARCHIVES et LabVIEW rangés par acquisition avec une note chacun. Reste : 2 .xlsx d'avril 2026 (décision de l'humain), essai au banc.
-
-- **2026-12-08 13:27 — Comprimer le CSV de données.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-19-exporter-sans-evenements-et-compresser-accelerometre-et-logs/`. Session : `7d60c033-b265-4f6a-bec9-2c96a8668e99`.
-  État : Code, tests et intentions faits (schéma 1.9, .csv.xz vérifié). Acceptation simulée OK. Attend l'humain : réglage xz 6 (~22 min de fermeture pour 429 Mo) ou 3 (~7 min, ~60 Mo). Trace : 2026-12-08-comprimer-le-csv-de-donnees-en-xz.
-  Éviter : `src/infrastructure/persistence/csv_scan_export_port.py`.
-
 - **2026-12-08 13:58 — Confronter configuration banc et avancée.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-08-confronter-configuration-du-banc-et-reglage-des-puces/`. Session : `eacba845-a80a-4770-a144-fbe5804b588a`.
-  État : Confrontation concise écrite (5 récits, 5 tensions, 3 questions) ; attend les réponses de l'humain avant extension.
+  État : Modèle simplifié écrit (lien configurateur → place, pièce et réglage ensemble dans la mesure, alerte au changement de pièce) ; attend l'accord de l'humain pour coder.
 
 - **2026-12-09 14:24 — Réparer l'export du scan en ligne.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-08-export-du-scan-en-ligne/`. Session : `d420e260-d3b0-42db-a685-5048a861a051`.
-  État : Correctif de l'export du scan en ligne et schéma 1.10 sur develop, tests verts. Pas encore sur main : l'humain est en acquisition.
-  Éviter : `src/infrastructure/persistence/scan_acquisition_parameters_v1_serializer.py`, `src/application/scan/scan_export_service/`.
-  Prochaine action : À la fin de l'acquisition : reporter le correctif et le schéma 1.10 sur main (copie jetable, tests, push, checkout du banc application fermée).
-
-- **2026-12-09 14:24 — Dérouler la phase du balayage.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-09-deroulement-de-la-phase-du-balayage/`. Session : `7c39c9bf-593a-445e-a90d-a4653020ed3e`.
-  État : Phase du balayage en fréquence repliée par atan2 : déroulement dans frequency_sweep_presenter (affichage seul, export I/Q inchangé).
-  Éviter : `src/interface/presenters/frequency_sweep_presenter.py`.
+  État : Demande de l'humain avant l'envoi sur main : une seule fenêtre du post-traitement, réutilisée pour chaque nouvelle mesure (canal local). Sur develop, puis tout sur main et le checkout du banc.
+  Éviter : `external_modules/aefi_post_processor_module/interface/acquisitions_presenter/`, `external_modules/aefi_post_processor_module/interface/acquisitions_panel/`, `external_modules/aefi_post_processor_module/interface/single_instance/`, `external_modules/aefi_post_processor_module/composition_root.py`, `src/infrastructure/aefi_post_processor_port/`.
 
 ## En attente
 

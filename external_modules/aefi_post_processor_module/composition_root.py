@@ -57,11 +57,23 @@ def _ideal_rotation_angles() -> tuple:
 from aefi_post_processor_module.domain.processing.processing_steps.processing_steps import ProcessingParameters
 from aefi_post_processor_module.infrastructure.logging.logging_setup import configure_logging
 from aefi_post_processor_module.interface.shell.shell_wiring import build_shell
+from aefi_post_processor_module.interface.single_instance.single_instance import SingleInstanceChannel
 
 
 def _processing_parameters() -> ProcessingParameters:
     """Parameters of one processing: the default ones, with the ideal rotation angles of the device template."""
     return ProcessingParameters(rotation_angles=_ideal_rotation_angles(), reference_point=(0, 0))
+
+
+def _show_in_this_window(shell, folder: str) -> bool:
+    """What the acquisition app asks at the end of a scan: show its acquisition here, window to the front."""
+    if not shell.acquisitions_presenter.reveal(folder):
+        return False
+    if shell.window.isMinimized():
+        shell.window.showNormal()
+    shell.window.raise_()
+    shell.window.activateWindow()
+    return True
 
 
 def main():
@@ -74,6 +86,9 @@ def main():
         type=Path,
         default=None,
         help="Open the window on this export folder instead of the one of the export configuration.",
+    )
+    parser.add_argument(
+        "--show", type=Path, default=None, help="Select this acquisition folder once the list is read (end of a scan)."
     )
     parser.add_argument("--log-file", type=Path, default=_LOG_FILE, help="Where this run writes its journal.")
     parser.add_argument(
@@ -93,10 +108,13 @@ def main():
     if args.force:
         shell.acquisitions_presenter.process_pending(force=True)
     else:
-        shell.acquisitions_presenter.refresh()
+        if args.show is None or not shell.acquisitions_presenter.reveal(str(args.show)):
+            shell.acquisitions_presenter.refresh()
 
     logger.info("window.opening repo=%s", raw_dir)
     shell.window.show()
+    # One window for the bench: the next scans are shown here instead of opening their own (single_instance).
+    channel = SingleInstanceChannel(lambda folder: _show_in_this_window(shell, folder))  # noqa: F841 - lives with main
     sys.exit(app.exec())
 
 if __name__ == "__main__":

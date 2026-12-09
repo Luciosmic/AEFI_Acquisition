@@ -6,7 +6,8 @@ Responsibility:
   `external_modules/aefi_post_processor_module` pipeline in-process on a
   scan's CSV to create its HDF5 file (processing steps included), then spawning the module's
   visualization app as a separate OS process (a second QApplication cannot
-  run inside this one).
+  run inside this one). One window for the bench: a window already open is
+  asked to show the new acquisition before another one is opened.
 
 Rationale:
 - `aefi_post_processor_module` is a third-party module (see CLAUDE.md,
@@ -117,7 +118,15 @@ class AefiPostProcessorPort(IPostProcessingPort):
 
     @staticmethod
     def _launch_visualizer(acquisition_dir: Path) -> None:
+        """One window for the bench: the window already open shows the new acquisition; without one, a window opens
+        on the export folder, which lists every acquisition, with the new one selected."""
+        from aefi_post_processor_module.interface.single_instance.single_instance import ask_running_window
+
+        if ask_running_window(str(acquisition_dir)):
+            logger.info("AefiPostProcessorPort: %s shown in the post-processor window already open", acquisition_dir.name)
+            return
+        logger.info("AefiPostProcessorPort: opening the post-processor window on %s", acquisition_dir.parent)
         QProcess.startDetached(
             sys.executable,
-            [str(_COMPOSITION_ROOT), "--repo-path", str(acquisition_dir)],
+            [str(_COMPOSITION_ROOT), "--repo-path", str(acquisition_dir.parent), "--show", str(acquisition_dir)],
         )

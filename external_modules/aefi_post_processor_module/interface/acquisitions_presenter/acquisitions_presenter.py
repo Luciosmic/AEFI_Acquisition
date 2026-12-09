@@ -3,6 +3,7 @@ AcquisitionsPresenter - What the Acquisitions panel shows and does (see acquisit
 """
 
 import logging
+import os
 import time
 from datetime import datetime
 from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
@@ -64,6 +65,15 @@ def _lift_off(lift_off_mm: Optional[float]) -> str:
     return f"{lift_off_mm:g} mm" if lift_off_mm is not None else NOT_SAID
 
 
+def _normalized(path: str) -> str:
+    return os.path.normcase(os.path.abspath(path))
+
+
+def _within(folder: str, export_folder: str) -> bool:
+    folder, export = _normalized(folder), _normalized(export_folder)
+    return folder == export or folder.startswith(export.rstrip(os.sep) + os.sep)
+
+
 class AcquisitionsPresenter:
     """
     `processor_factory(acquisition_file)` rends le service de traitement lié au fichier de cette acquisition et un objet
@@ -120,6 +130,22 @@ class AcquisitionsPresenter:
             logger.info("acquisitions.shown export=%s count=%d", self._export_folder, len(statuses))
         else:
             logger.warning("acquisitions.none_found export=%s pattern=*_<stepScan|flyScan>_*/*_aefi.csv[.xz]", self._export_folder)
+
+    def reveal(self, folder: str) -> bool:
+        """Show the acquisition of `folder`, exported since the list was read: list again, select it, which shows it.
+        Computes nothing (the acquisition app has processed it). False when `folder` is outside this window's export
+        folder: another window must show it."""
+        if not _within(folder, self._export_folder):
+            logger.info("acquisition.reveal_elsewhere folder=%s export=%s", folder, self._export_folder)
+            return False
+        self.refresh()
+        name = next((s.name for s in self._statuses.values() if _normalized(s.folder) == _normalized(folder)), None)
+        if name is None:
+            logger.warning("acquisition.reveal_not_listed folder=%s export=%s", folder, self._export_folder)
+            return True
+        logger.info("acquisition.revealed scan=%s", name)
+        self._view.select(name)
+        return True
 
     def on_selection_changed(self, names: List[str]) -> None:
         self._selected = [name for name in names if name in self._statuses]

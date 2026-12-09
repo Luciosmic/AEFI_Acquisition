@@ -1,2 +1,4 @@
 14:20 | depart | quoi=dérouler la phase affichée du balayage en fréquence (sauts de ±360° près de 180°)
 14:20 | cause | atan2 par point dans frequency_sweep_presenter.to_view_model, repli dans ]-180,180] ; l'export garde I et Q, seul l'affichage est touché
+14:40 | fin | presenter déroule la phase par axe (unwrap_deg), remise à zéro au lancement et à la fin ; 2 tests ajoutés, presenter + panneaux 84 verts ; solidai verify sans constat sur le presenter
+14:29 | fin | resultat=Phase du balayage en fréquence déroulée dans le presenter (affichage seul), tests verts., entree=Dérouler la phase du balayage, session=7c39c9bf

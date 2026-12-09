@@ -8,8 +8,8 @@ from its background task, it only emits signals (queued to the GUI thread by Qt)
 
 import logging
 import math
-from dataclasses import dataclass
-from typing import Tuple
+from dataclasses import dataclass, replace
+from typing import Optional, Tuple
 
 from PySide6.QtCore import QObject, Signal, Slot
 
@@ -48,6 +48,13 @@ def to_view_model(point: FrequencyPointDTO) -> FrequencyPointViewModel:
     )
 
 
+def unwrap_deg(phase_deg: float, previous_deg: float) -> float:
+    """`phase_deg` shifted by the multiple of 360° that puts it within 180° of
+    `previous_deg`: atan2 folds the phase into ]-180°, 180°], so a phase near
+    ±180° would otherwise jump by 360° from one frequency to the next."""
+    return phase_deg + 360.0 * round((previous_deg - phase_deg) / 360.0)
+
+
 class FrequencySweepPresenter(QObject, IFrequencySweepOutputPort, metaclass=QABCMeta):
     running_changed = Signal(bool)  # True while the sweep runs
     request_defaults = Signal(object, object)  # FrequencySweepRequestDTO, role labels ((id, label), ...)
@@ -57,6 +64,7 @@ class FrequencySweepPresenter(QObject, IFrequencySweepOutputPort, metaclass=QABC
     def __init__(self, service: IApiFrequencySweepService):
         super().__init__()
         self._service = service
+        self._last_phase_deg: Optional[Tuple[float, float, float]] = None  # unwrapped, per axis
         service.set_output_port(self)
 
     def refresh_state(self) -> None:
@@ -69,6 +77,7 @@ class FrequencySweepPresenter(QObject, IFrequencySweepOutputPort, metaclass=QABC
         points_per_decade, frequency_list_hz, samples_per_frequency, table_height_mm, operator_name,
         operator_id)."""
         self.running_changed.emit(True)
+        self._last_phase_deg = None  # a new sweep starts its own unwrapping
         self.status_message.emit("Balayage lancé…")
         self._service.start_sweep(FrequencySweepRequestDTO(**parameters))
 
@@ -83,14 +92,22 @@ class FrequencySweepPresenter(QObject, IFrequencySweepOutputPort, metaclass=QABC
         self.status_message.emit(message)
 
     def present_frequency_point_measured(self, point: FrequencyPointDTO) -> None:
-        self.point_measured.emit(to_view_model(point))
+        view = to_view_model(point)
+        if self._last_phase_deg is not None:
+            view = replace(view, phase_deg=tuple(
+                unwrap_deg(phase, previous) for phase, previous in zip(view.phase_deg, self._last_phase_deg)
+            ))
+        self._last_phase_deg = view.phase_deg
+        self.point_measured.emit(view)
 
     def present_frequency_sweep_ended(self, result: FrequencySweepResultDTO) -> None:
         exported = f"exporté dans {result.export_path}" if result.export_path else "EXPORT ÉCHOUÉ (voir les logs)"
         status = _STATUS_LABELS.get(result.status, result.status)
         self.status_message.emit(f"Balayage {status} ({len(result.points)} fréquences) — {exported}")
+        self._last_phase_deg = None
         self.running_changed.emit(False)
 
     def present_frequency_sweep_failed(self, reason: str) -> None:
         self.status_message.emit(f"Erreur: balayage en fréquence — {reason}")
+        self._last_phase_deg = None
         self.running_changed.emit(False)
