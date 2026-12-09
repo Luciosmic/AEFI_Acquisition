@@ -23,7 +23,10 @@ class MockHardwareAdvancedConfigurator(IHardwareAdvancedConfigurator):
     - Groups parameters by category (similar to ADS131A04 and MCU configurators)
     """
 
-    def __init__(self, hardware_id: str = "mock_advanced_hw") -> None:
+    def __init__(
+        self, hardware_id: str = "mock_advanced_hw", bench_place: Optional[HardwareComponentKind] = None
+    ) -> None:
+        self._bench_place = bench_place
         self._hardware_id = hardware_id
         self.last_config: Dict[str, Any] = {}
         # We can store state here if needed
