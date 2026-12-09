@@ -43,6 +43,11 @@ class FakeAcquisitionsView:
     def set_rows(self, rows):
         self.rows = list(rows)
 
+    def select(self, name):
+        """As the real panel: selecting a row reports the selection."""
+        self.selected = name
+        self.selection_changed.emit([name])
+
     def open_folder(self, path):
         self.opened_folders.append(path)
 
