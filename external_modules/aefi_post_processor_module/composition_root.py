@@ -87,6 +87,9 @@ def main():
         default=None,
         help="Open the window on this export folder instead of the one of the export configuration.",
     )
+    parser.add_argument(
+        "--show", type=Path, default=None, help="Select this acquisition folder once the list is read (end of a scan)."
+    )
     parser.add_argument("--log-file", type=Path, default=_LOG_FILE, help="Where this run writes its journal.")
     parser.add_argument(
         "--layout-file", type=Path, default=_LAYOUT_FILE, help="Where the layout of the panels is kept between runs."
