@@ -8,7 +8,7 @@ from application.scan.scan_export_service.dtos.scan_acquisition_parameters_dtos 
     ElectricFieldProbeDTO,
 )
 from application.shared.acquisition_parameters.acquisition_conditions_dtos import BenchPositionDTO
-from infrastructure.persistence._tests import make_scan_acquisition_parameters
+from infrastructure.persistence._tests import make_line_scan_procedure, make_scan_acquisition_parameters
 from infrastructure.persistence.acquisition_parameters.acquisition_parameters_v1 import UCUM_UNITS
 from infrastructure.persistence.scan_acquisition_parameters_v1_serializer import (
     SCAN_COLUMNS,
@@ -64,6 +64,31 @@ class TestScanAcquisitionParametersV1Serializer(unittest.TestCase):
         # is the per-point std_dev_* columns.
         procedure = serialize(make_scan_acquisition_parameters())["procedure"]["step_scan"]
         self.assertNotIn("measurement_uncertainty", procedure)
+
+    def test_a_line_scan_describes_its_line_instead_of_a_grid(self):
+        # 2026-12-08: a line scan has no zone nor grid; the document crashed on it and nothing was exported.
+        document = serialize(make_scan_acquisition_parameters(procedure=make_line_scan_procedure(), ended=True))
+        json.dumps(document)
+        procedure = document["procedure"]["step_scan"]
+        self.assertNotIn("zone", procedure)
+        self.assertNotIn("grid", procedure)
+        line = procedure["line"]
+        self.assertEqual(line["center"], {"x": {"value": 600.0, "unit": "mm"}, "y": {"value": 600.0, "unit": "mm"}})
+        self.assertEqual(line["start"]["y"], {"value": 550.0, "unit": "mm"})
+        self.assertEqual(line["end"]["y"], {"value": 650.0, "unit": "mm"})
+        self.assertEqual(line["length"], {"value": 100.0, "unit": "mm"})
+        self.assertEqual(line["theta"], {"value": 90.0, "unit": "deg"})
+        self.assertEqual(line["n_points"], 11)
+        self.assertEqual(procedure["averaging_per_position"], {"value": 10, "unit": "{sample}"})
+        self.assertEqual(procedure["stabilization_delay"], {"value": 300.0, "unit": "ms"})
+        self.assertEqual(procedure["differential"]["enabled"], False)
+        column_units = {c["unit"] for c in document["data"]["columns"].values() if "unit" in c}
+        self.assertEqual(set(units(document)) - column_units - UCUM_UNITS, set())
+
+    def test_a_scan_kind_the_document_does_not_describe_is_a_warning_not_a_crash(self):
+        document = serialize(make_scan_acquisition_parameters(procedure=None))
+        self.assertIn("procedure.step_scan", warning_paths(document))
+        self.assertNotIn("zone", document["procedure"]["step_scan"])
 
     def test_a_fly_scan_procedure_is_filed_under_fly_scan_without_the_step_scan_only_settings(self):
         document = serialize(make_scan_acquisition_parameters(FLY_SCAN))

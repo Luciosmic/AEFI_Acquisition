@@ -35,6 +35,12 @@ USB. Un scan exporté ne pouvait pas être rejoué à l'identique.
 - Fonction pure, sans I/O. `CsvScanExportPort` l'appelle au démarrage puis
   après la fermeture de tous les fichiers (qu'il liste et hache).
 - Tensions exportées dans le repère du capteur : `applies_to_data: false`.
+- Un scan en ligne s'écrit sous `procedure.step_scan` avec une section `line`
+  (centre, longueur, angle depuis l'axe x, points, départ, arrivée) au lieu de
+  `zone` et `grid`, et les mêmes réglages par point. Une procédure absente
+  (type de scan que le document ne décrit pas encore) donne un avertissement,
+  jamais une exception : le 2026-12-08, un scan en ligne a planté ici, et
+  l'export ne s'est jamais ouvert, sans aucun point écrit.
 - Objet mesuré (saisi) et opérateur (choisi dans le registre des opérateurs,
   `provenance.operator {id, name}`) viennent du lancement (panneaux Scan et
   Continuous Reading, `ExportConfigDTO`) ; vide = avertissement, jamais omis.

@@ -46,6 +46,7 @@ from .dtos.scan_acquisition_parameters_dtos import (
     ElectricFieldProbeDTO,
     ExcitationStateDTO,
     FlyScanProcedureDTO,
+    LineScanProcedureDTO,
     ScanAcquisitionParametersDTO,
     ScanActivityDTO,
     StepScanProcedureDTO,
@@ -533,9 +534,20 @@ class ScanExportService:
     # -- acquisition-parameters document (facts only; the port writes schema 1.0) --
 
     @staticmethod
-    def _scan_procedure(event: ScanStarted) -> Optional[Union[StepScanProcedureDTO, FlyScanProcedureDTO]]:
+    def _scan_procedure(
+        event: ScanStarted,
+    ) -> Optional[Union[StepScanProcedureDTO, FlyScanProcedureDTO, LineScanProcedureDTO]]:
         cfg = event.config
         if isinstance(cfg, LineScanConfig):
+            start, end = cfg.endpoints()
+            return LineScanProcedureDTO(
+                center_x_mm=cfg.center.x, center_y_mm=cfg.center.y, length_mm=cfg.length_mm,
+                theta_deg=cfg.theta_deg, n_points=cfg.n_points,
+                start_x_mm=start.x, start_y_mm=start.y, end_x_mm=end.x, end_y_mm=end.y,
+                stabilization_delay_ms=cfg.stabilization_delay_ms, averaging_per_position=cfg.averaging_per_position,
+                differential_mode=cfg.differential_mode, differential_settle_delay_ms=cfg.differential_settle_delay_ms,
+            )
+        if not hasattr(cfg, "scan_zone"):  # a scan kind not described yet: the document says so, the export goes on
             return None
         zone = cfg.scan_zone
         if getattr(cfg, "fly_scan", False):
@@ -556,7 +568,7 @@ class ScanExportService:
 
     def _start_parameters(
         self, activity_id: str, kind: str, config: ExportConfigDTO,
-        procedure: Optional[Union[StepScanProcedureDTO, FlyScanProcedureDTO]] = None,
+        procedure: Optional[Union[StepScanProcedureDTO, FlyScanProcedureDTO, LineScanProcedureDTO]] = None,
     ) -> ScanAcquisitionParametersDTO:
         """Gather the facts at acquisition start; kept to add the outcome at the end."""
         conditions = (

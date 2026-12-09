@@ -8,6 +8,7 @@ from application.scan.scan_export_service.dtos.scan_acquisition_parameters_dtos 
     STEP_SCAN,
     ExcitationStateDTO,
     FlyScanProcedureDTO,
+    LineScanProcedureDTO,
     ScanAcquisitionParametersDTO,
     ScanActivityDTO,
     StepScanProcedureDTO,
@@ -35,6 +36,16 @@ def make_fly_scan_procedure() -> FlyScanProcedureDTO:
     return FlyScanProcedureDTO(
         x_min_mm=435.0, x_max_mm=835.0, y_min_mm=435.0, y_max_mm=835.0, x_nb_points=21, y_nb_points=21,
         total_points=441, pattern="SERPENTINE", fast_axis="Y", stabilization_delay_ms=300.0,
+    )
+
+
+def make_line_scan_procedure() -> LineScanProcedureDTO:
+    """A 100 mm line along y (theta 90°) centered on (600, 600), 11 points."""
+    return LineScanProcedureDTO(
+        center_x_mm=600.0, center_y_mm=600.0, length_mm=100.0, theta_deg=90.0, n_points=11,
+        start_x_mm=600.0, start_y_mm=550.0, end_x_mm=600.0, end_y_mm=650.0,
+        stabilization_delay_ms=300.0, averaging_per_position=10, differential_mode=False,
+        differential_settle_delay_ms=50.0,
     )
 
 

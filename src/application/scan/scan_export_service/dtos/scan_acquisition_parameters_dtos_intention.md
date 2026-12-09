@@ -20,7 +20,9 @@ l'infrastructure les écrive.
 
 - Ce que **l'acquisition** a fait : `ScanActivityDTO` (identifiant, type
   `step_scan` / `time_series`, début / fin, issue, contrôle exclusif tenu,
-  excitation réglée, procédure du scan `StepScanProcedureDTO`, sonde
+  excitation réglée, procédure du scan : grille `StepScanProcedureDTO` ou
+  `FlyScanProcedureDTO`, ligne `LineScanProcedureDTO` (centre, longueur,
+  angle, points, extrémités, réglages par point), sonde
   auxiliaire, positions du banc, latence USB, nombre d'enregistrements).
 - `ScanAcquisitionParametersDTO` : l'activité, les conditions matérielles et la
   provenance du code (DTO partagés de `application/shared/acquisition_parameters/`),
