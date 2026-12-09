@@ -9,9 +9,8 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : Modèle simplifié écrit (lien configurateur → place, pièce et réglage ensemble dans la mesure, alerte au changement de pièce) ; attend l'accord de l'humain pour coder.
 
 - **2026-12-09 14:24 — Réparer l'export du scan en ligne.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-08-export-du-scan-en-ligne/`. Session : `d420e260-d3b0-42db-a685-5048a861a051`.
-  État : Correctif de l'export du scan en ligne et schéma 1.10 sur develop, tests verts. Pas encore sur main : l'humain est en acquisition.
+  État : Correctif sur origin/main (04db4f6b). Fusion du reste de develop dans main (5afbe928, sans le panneau du balayage en cours) : suite complète en cours dans la copie jetable C:\Users\manip\tmp-aefi-main-ligne.
   Éviter : `src/infrastructure/persistence/scan_acquisition_parameters_v1_serializer.py`, `src/application/scan/scan_export_service/`.
-  Prochaine action : À la fin de l'acquisition : reporter le correctif et le schéma 1.10 sur main (copie jetable, tests, push, checkout du banc application fermée).
 
 ## En attente
 
