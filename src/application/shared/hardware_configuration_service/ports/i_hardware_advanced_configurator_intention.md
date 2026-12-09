@@ -13,6 +13,7 @@ Définir le contrat que chaque périphérique hardware avancé (Arcus, MCU, AD91
 ## Responsibility
 
 - Déclarer les propriétés `hardware_id: str` et `display_name: str` pour l'identification.
+- Déclarer `bench_place: Optional[HardwareComponentKind]` : la place du banc dont le configurateur règle la pièce montée (ADC pour l'ADS131A04, microcontrôleur pour le MCU, génération des signaux pour l'AD9106), `None` pour le contrôleur Arcus, qui n'a pas encore de place. Le nom de puce reste dans l'adaptateur ; au-dessus, un réglage se nomme par sa place, le nom du catalogue des pièces (décision du 2026-12-09, `_system/ops/traces/2026-12-08-confronter-configuration-du-banc-et-reglage-des-puces/`).
 - Déclarer `get_parameter_specs() → List[HardwareAdvancedParameterSchema]` (méthode de classe).
 - Déclarer `apply_config(config: Dict[str, Any])`, `save_config_as_default(config: Dict[str, Any])`
   et `reset_to_default()` — ce dernier est le pendant de `save_config_as_default` : celui-ci
