@@ -104,8 +104,10 @@ class FrequencySweepPresenter(QObject, IFrequencySweepOutputPort, metaclass=QABC
         exported = f"exporté dans {result.export_path}" if result.export_path else "EXPORT ÉCHOUÉ (voir les logs)"
         status = _STATUS_LABELS.get(result.status, result.status)
         self.status_message.emit(f"Balayage {status} ({len(result.points)} fréquences) — {exported}")
+        self._last_phase_deg = None
         self.running_changed.emit(False)
 
     def present_frequency_sweep_failed(self, reason: str) -> None:
         self.status_message.emit(f"Erreur: balayage en fréquence — {reason}")
+        self._last_phase_deg = None
         self.running_changed.emit(False)
