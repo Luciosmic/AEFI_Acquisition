@@ -8,10 +8,6 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
 - **2026-12-08 13:58 — Confronter configuration banc et avancée.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-08-confronter-configuration-du-banc-et-reglage-des-puces/`. Session : `eacba845-a80a-4770-a144-fbe5804b588a`.
   État : Modèle simplifié écrit (lien configurateur → place, pièce et réglage ensemble dans la mesure, alerte au changement de pièce) ; attend l'accord de l'humain pour coder.
 
-- **2026-12-09 14:24 — Réparer l'export du scan en ligne.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-12-08-export-du-scan-en-ligne/`. Session : `d420e260-d3b0-42db-a685-5048a861a051`.
-  État : Demande de l'humain avant l'envoi sur main : une seule fenêtre du post-traitement, réutilisée pour chaque nouvelle mesure (canal local). Sur develop, puis tout sur main et le checkout du banc.
-  Éviter : `external_modules/aefi_post_processor_module/interface/acquisitions_presenter/`, `external_modules/aefi_post_processor_module/interface/acquisitions_panel/`, `external_modules/aefi_post_processor_module/interface/single_instance/`, `external_modules/aefi_post_processor_module/composition_root.py`, `src/infrastructure/aefi_post_processor_port/`.
-
 ## En attente
 
 - **2026-11-27 18:20 — Accélérer la boucle d'acquisition logicielle.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-accelerer-la-boucle-d-acquisition/`. Session : `ba41e867-56a6-41db-bf6f-2257fc382482`.
