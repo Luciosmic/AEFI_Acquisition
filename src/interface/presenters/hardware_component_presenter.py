@@ -6,7 +6,7 @@ presenter instance per component kind.
 """
 
 import logging
-from typing import Any, Dict
+from typing import Any, Dict, Optional, Sequence
 
 from PySide6.QtCore import QObject, Signal, Slot
 
