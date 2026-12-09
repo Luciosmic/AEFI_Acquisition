@@ -37,6 +37,7 @@ class FakeAD9106Configurator:
 
     hardware_id = "ad9106_dds"
     display_name = "AD9106 DDS"
+    bench_place = HardwareComponentKind.SIGNAL_GENERATION_CHIP
 
     @staticmethod
     def get_parameter_specs():
