@@ -1,5 +1,8 @@
 import logging
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
+from domain.test_bench_configuration.value_objects.hardware_component_kind.hardware_component_kind import (
+    HardwareComponentKind,
+)
 from application.shared.hardware_configuration_service.ports.i_hardware_advanced_configurator import IHardwareAdvancedConfigurator
 from domain.shared_kernel.value_objects.hardware_configuration.hardware_advanced_parameter_schema import (
     HardwareAdvancedParameterSchema,
