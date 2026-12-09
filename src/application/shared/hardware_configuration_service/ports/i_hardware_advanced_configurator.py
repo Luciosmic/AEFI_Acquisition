@@ -21,6 +21,9 @@ from abc import ABC, abstractmethod
 from typing import Any, Dict, List
 
 from domain.shared_kernel.value_objects.hardware_configuration.hardware_advanced_parameter_schema import HardwareAdvancedParameterSchema
+from domain.test_bench_configuration.value_objects.hardware_component_kind.hardware_component_kind import (
+    HardwareComponentKind,
+)
 
 
 class IHardwareAdvancedConfigurator(ABC):
