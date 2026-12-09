@@ -61,6 +61,15 @@ class AcquisitionsPanel(QWidget):
             self.table.item(r, 0).setData(_NAME, name)
         self.table.blockSignals(False)
 
+    def select(self, name: str) -> None:
+        """Select the row of this acquisition alone and bring it into view; the selection is reported as a click's."""
+        for r in range(self.table.rowCount()):
+            if self.table.item(r, 0).data(_NAME) == name:
+                self.table.clearSelection()
+                self.table.selectRow(r)
+                self.table.scrollToItem(self.table.item(r, 0))
+                return
+
     def open_folder(self, path: str) -> None:
         QDesktopServices.openUrl(QUrl.fromLocalFile(path))
 
