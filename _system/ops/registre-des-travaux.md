@@ -10,7 +10,7 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   Éviter : `src/application/shared/hardware_configuration_service/`, `src/infrastructure/acquisition_conditions_reader/`.
 
 - **2026-12-18 19:02 — Compensation en fréquence par table.** Repos : aefi-acquisition. Plan : `AEFI_Acquisition_dev\_system\ops\traces\acquisition-en-frequence\plan - acquisition en frequence.md`. Session : `ab5c74f8-d2ce-44bc-bfa1-a7feb3a9ee11`.
-  État : Démarrage : table H(f) tirée d'un balayage de référence instrument, enregistrée en calibration, appliquée en logiciel (décision humaine 2026-12-09 : partout, export brut). Tranche 1 : domaine + lecture continue.
+  État : Soustraction de la référence instrument aux scans livrée sur origin/main (3464cd9b), testée en mock. Reste : mettre à jour C:\Users\manip\AEFI_Acquisition après fermeture de l'appli ; puis table H(f) de compensation.
 
 ## En attente
 
