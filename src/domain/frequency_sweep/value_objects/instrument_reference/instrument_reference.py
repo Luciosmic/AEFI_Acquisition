@@ -34,6 +34,10 @@ class InstrumentReference:
     applied_level_s3_s4_percent: float
     frequencies_hz: Tuple[float, ...]
     values_v: Tuple[Tuple[float, ...], ...]
+    # Role of the sweep it comes from (any completed sweep can serve: instrument reference,
+    # background, object measurement) and the table height it was measured at (None: unknown).
+    role: str = "instrument_reference"
+    table_height_mm: Optional[float] = None
 
     def __post_init__(self) -> None:
         if not self.frequencies_hz:
