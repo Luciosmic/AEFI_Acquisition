@@ -221,6 +221,7 @@ class FrequencySweepService(IApiFrequencySweepService):
                 applied_level_s1_s2_percent=level_s1_s2, applied_level_s3_s4_percent=level_s3_s4,
                 frequencies_hz=tuple(point.frequency_hz for point in points),
                 values_v=tuple(tuple(point.mean_v) for point in points),
+                role=sweep.role.value, table_height_mm=sweep.table_height.millimetres,
             )
         except ValueError as error:
             logger.warning("FrequencySweepService: sweep_id=%s not usable as a reference: %s", sweep.id, error)
