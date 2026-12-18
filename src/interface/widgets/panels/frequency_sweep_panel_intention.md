@@ -11,7 +11,7 @@ Un balayage au banc dure plusieurs minutes et pilote le matériel : l'opérateur
 - Tracer en direct l'amplitude et la phase par axe en fonction de la fréquence (échelle logarithmique). Quand les points sont rapportés à la référence active (`is_relative`), tracer à la place, par axe, en haut la variation en phase avec la référence (%) et en bas la quadrature (%) ; un axe faible dans la référence (valeurs `None`) n'est pas tracé.
 - Afficher l'étape en cours, la fin (statut, dossier d'export) ou l'erreur.
 
-- Ligne « Référence pour les scans » : le texte de l'état et les boutons « Soustraire aux scans suivants » / « Ne plus soustraire » (signaux `use_reference_requested`, `stop_reference_requested`).
+- Ligne « Référence (scans et tracé) » : le texte de l'état et les boutons « Utiliser comme référence » / « Ne plus utiliser » (signaux `use_reference_requested`, `stop_reference_requested`). La référence proposée est le dernier balayage terminé, quel que soit son rôle ; active, elle est soustraite aux scans suivants et le tracé des balayages suivants lui est rapporté. Les libellés ne disent pas « référence instrument » : le texte de l'état dit le rôle du balayage.
 
 ## Design
 
