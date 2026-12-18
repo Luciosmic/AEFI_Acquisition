@@ -1505,10 +1505,8 @@ class ScanApplicationService:
         """The `useful_*` channels of a point, or nothing when no reference applies."""
         if self._useful_signal_conditions is None:
             return {}
-        try:
-            useful = self._instrument_reference.useful_signal(measured, *self._useful_signal_conditions)
-        except ValueError:
-            return {}  # reference changed during the scan to one that does not apply: shown from the next scan
+        reference, conditions = self._useful_signal_conditions  # frozen at scan start
+        useful = reference.useful_signal(measured, *conditions)
         return {USEFUL_CHANNEL_PREFIX + channel: value for channel, value in useful.items()}
 
     def _on_scan_completed(self, event: ScanCompleted) -> None:
