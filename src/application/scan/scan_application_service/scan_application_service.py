@@ -1365,6 +1365,7 @@ class ScanApplicationService:
                 "start_y": start.y,
                 "end_x": end.x,
                 "end_y": end.y,
+                "instrument_reference": self._useful_signal_note,
             })
 
         elif isinstance(event, ScanStarted):
