@@ -71,6 +71,16 @@ def test_a_click_on_start_reaches_the_service_after_composition_returned():
     assert not panel.btn_start.isEnabled()  # running: fields locked until the sweep ends
 
 
+def test_a_click_on_subtract_reaches_the_service_after_composition_returned():
+    received = []
+    panel = _composed_panel(received)
+    assert "réf A" in panel.lbl_reference.text() and panel.btn_use_reference.isEnabled()
+
+    QTest.mouseClick(panel.btn_use_reference, Qt.MouseButton.LeftButton)
+
+    assert received == ["use reference"]
+
+
 def test_a_frequency_list_typed_by_the_operator_reaches_the_service():
     received = []
     panel = _composed_panel(received)
