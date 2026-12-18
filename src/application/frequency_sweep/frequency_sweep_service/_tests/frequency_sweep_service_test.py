@@ -302,7 +302,7 @@ class TestInstrumentReferenceForScans(TestFrequencySweepService):
 
     def test_a_completed_background_is_offered_with_its_role_and_table_height(self) -> None:
         service = self._service()
-        service.start_sweep(REQUEST)  # background at 42.5 mm
+        service.start_sweep(REQUEST)  # a background at 42.5 mm
 
         state = service.get_instrument_reference_state()
         self.assertTrue(state.last_reference.startswith("fond"), state.last_reference)
