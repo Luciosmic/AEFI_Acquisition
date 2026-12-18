@@ -35,6 +35,15 @@ class RecordingSweepService(IApiFrequencySweepService):
     def stop_sweep(self):
         self._received.append("stop")
 
+    def use_last_instrument_reference_for_scans(self):
+        self._received.append("use reference")
+
+    def stop_using_instrument_reference_for_scans(self):
+        self._received.append("stop reference")
+
+    def get_instrument_reference_state(self):
+        return InstrumentReferenceStateDTO(last_reference="réf A", active_reference=None)
+
 
 def _compose(panel, received) -> None:
     """Like main.py: the presenter and its service are locals of a function that returns."""
