@@ -1378,6 +1378,7 @@ class ScanApplicationService:
                 "y_min": event.config.scan_zone.y_min,
                 "y_max": event.config.scan_zone.y_max,
                 "y_nb_points": event.config.y_nb_points,
+                "instrument_reference": self._useful_signal_note,
             })
 
         elif isinstance(event, AefiLinePreviewPointAcquired):
