@@ -18,6 +18,7 @@ L'acquisition en fréquence est la base de la méthode lente et robuste : réfé
 - Fin : exporter la réponse par fréquence et les échantillons bruts (même partiels), écrire les paramètres d'acquisition (`completed`, `cancelled` ou `failed`), présenter le résultat.
 - Annoncer sur le bus l'export ouvert dès que son dossier existe (`AcquisitionExportOpened`, sorte `frequency_sweep`, identifiant du balayage, objet mesuré), et sa fermeture quoi qu'il arrive (`AcquisitionExportClosed`) : la garde de fermeture refuse de fermer l'application pendant le balayage, dont les échantillons ne s'écrivent qu'à la fin.
 - Restaurer quoi qu'il arrive : la fréquence de l'opérateur, le flux d'acquisition (arrêté s'il a été démarré ici), la propriété de l'excitation et du flux.
+- Référence pour les scans : un balayage `instrument_reference` terminé devient la référence proposée (`InstrumentReference` : mode et niveaux appliqués au début du balayage, moyennes par fréquence) ; `use_last_instrument_reference_for_scans()` la publie sur le bus (`InstrumentReferenceForScansChanged`), `stop_using_instrument_reference_for_scans()` publie `None`, `get_instrument_reference_state()` dit la référence proposée et la référence soustraite, présentées aussi par `present_instrument_reference_state`. Jamais automatique : l'opérateur choisit de soustraire.
 
 ## Design
 
