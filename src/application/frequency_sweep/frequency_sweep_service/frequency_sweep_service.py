@@ -124,6 +124,10 @@ class FrequencySweepService(IApiFrequencySweepService):
         # The last completed instrument reference, and the one subtracted from the next scans.
         self._last_reference: Optional[InstrumentReference] = None
         self._active_reference: Optional[InstrumentReference] = None
+        # The active reference frozen at the start of the sweep in progress, when it applies to it,
+        # and what the operator must read about it (not applied and why, table height mismatch).
+        self._sweep_reference: Optional[InstrumentReference] = None
+        self._sweep_reference_note: Optional[str] = None
 
     def set_output_port(self, output_port: IFrequencySweepOutputPort) -> None:
         self._output_port = output_port
