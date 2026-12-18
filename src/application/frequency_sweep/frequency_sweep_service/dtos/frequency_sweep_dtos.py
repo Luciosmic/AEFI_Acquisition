@@ -91,7 +91,7 @@ class FrequencySweepResultDTO:
 @dataclass(frozen=True)
 class InstrumentReferenceStateDTO:
     """The instrument reference for the scans, in clear. `last_reference`:
-    the last completed instrument-reference sweep, usable for the scans
+    the last completed sweep, whatever its role, usable for the scans and the plot
     (None: none yet); `active_reference`: the one subtracted from the next
     scans (None: nothing subtracted)."""
 
