@@ -93,6 +93,18 @@ class FrequencySweepPresenter(QObject, IFrequencySweepOutputPort, metaclass=QABC
     def refresh_state(self) -> None:
         """Pre-fill the panel with the default request (one source: the DTO)."""
         self.request_defaults.emit(FrequencySweepRequestDTO(), ROLE_LABELS)
+        self.present_instrument_reference_state(self._service.get_instrument_reference_state())
+
+    @Slot()
+    def on_use_reference_requested(self) -> None:
+        self._service.use_last_instrument_reference_for_scans()
+
+    @Slot()
+    def on_stop_reference_requested(self) -> None:
+        self._service.stop_using_instrument_reference_for_scans()
+
+    def present_instrument_reference_state(self, state: InstrumentReferenceStateDTO) -> None:
+        self.instrument_reference_changed.emit(to_reference_view_model(state))
 
     @Slot(object)
     def on_start_requested(self, parameters: dict) -> None:
