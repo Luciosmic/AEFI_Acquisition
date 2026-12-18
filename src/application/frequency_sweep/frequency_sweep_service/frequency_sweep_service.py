@@ -179,7 +179,7 @@ class FrequencySweepService(IApiFrequencySweepService):
             logger.info("FrequencySweepService: Command use_last_instrument_reference_for_scans but none. Doing nothing.")
             if self._output_port is not None:
                 self._output_port.present_frequency_sweep_failed(
-                    "aucune référence instrument terminée : lancer d'abord un balayage « Référence instrument »"
+                    "aucun balayage terminé : en lancer un jusqu'au bout (référence instrument, fond ou mesure objet)"
                 )
             return
         logger.info(
