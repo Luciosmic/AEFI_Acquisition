@@ -1496,7 +1496,7 @@ class ScanApplicationService:
         try:
             reference.expected_at(*conditions)
         except ValueError as error:
-            self._useful_signal_note = f"référence instrument NON soustraite : {getattr(error, 'reason', error)}"
+            self._useful_signal_note = f"référence NON soustraite : {getattr(error, 'reason', error)}"
             logger.warning("ScanApplicationService: %s", self._useful_signal_note)
             return
         self._useful_signal_conditions = (reference, conditions)
