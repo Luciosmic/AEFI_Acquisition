@@ -88,6 +88,11 @@ from .errors.motion_sync_error import (
 
 logger = logging.getLogger(__name__)
 
+# The operator chose the instrument reference subtracted from the next scans (frequency sweep tab).
+INSTRUMENT_REFERENCE_FOR_SCANS_CHANGED_TOPIC = "instrumentreferenceforscanschanged"
+# Prefix of the live channels "measured minus instrument reference" (display only, the export stays raw).
+USEFUL_CHANNEL_PREFIX = "useful_"
+
 # Owner name of the excitation and of the acquisition stream during a scan.
 SCAN_EXCITATION_CONTROLLER = "scan"
 
