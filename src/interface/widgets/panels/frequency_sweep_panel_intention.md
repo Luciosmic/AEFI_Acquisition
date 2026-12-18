@@ -8,7 +8,7 @@ Un balayage au banc dure plusieurs minutes et pilote le matériel : l'opérateur
 
 - Saisir le rôle (référence instrument, fond, mesure objet), l'objet mesuré et son lift-off (mesure objet seulement, champs grisés sinon), la hauteur de la table (obligatoire, en mm, lue sur le panneau de la table), la grille (points par décade entre deux bornes, ou liste de fréquences, seuls les champs de la grille choisie actifs), N par fréquence, l'opérateur.
 - Lancer et arrêter le balayage ; verrouiller les champs pendant qu'il tourne.
-- Tracer en direct l'amplitude et la phase par axe en fonction de la fréquence (échelle logarithmique).
+- Tracer en direct l'amplitude et la phase par axe en fonction de la fréquence (échelle logarithmique). Quand les points sont rapportés à la référence active (`is_relative`), tracer à la place, par axe, en haut la variation en phase avec la référence (%) et en bas la quadrature (%) ; un axe faible dans la référence (valeurs `None`) n'est pas tracé.
 - Afficher l'étape en cours, la fin (statut, dossier d'export) ou l'erreur.
 
 - Ligne « Référence pour les scans » : le texte de l'état et les boutons « Soustraire aux scans suivants » / « Ne plus soustraire » (signaux `use_reference_requested`, `stop_reference_requested`).
