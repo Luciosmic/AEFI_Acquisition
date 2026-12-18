@@ -374,7 +374,7 @@ class TestInstrumentReferenceForScans(TestFrequencySweepService):
 
         self.assertIsNone(service.get_instrument_reference_state().last_reference)
         service.use_last_instrument_reference_for_scans()
-        self.assertIn("aucune référence", self.output.failed[-1])
+        self.assertIn("aucun balayage terminé", self.output.failed[-1])
         self.assertEqual(self.reference_events, [])
 
 
