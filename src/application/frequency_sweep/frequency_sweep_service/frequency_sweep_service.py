@@ -121,7 +121,8 @@ class FrequencySweepService(IApiFrequencySweepService):
         self._export_location: Optional[str] = None
         # Excitation of the sweep in progress (mode, applied levels S1-S2, S3-S4), kept with its reference.
         self._sweep_excitation: Optional[Tuple[ExcitationMode, float, float]] = None
-        # The last completed instrument reference, and the one subtracted from the next scans.
+        # The last completed sweep (any role), and the active reference: subtracted from the next
+        # scans, and the one the next sweeps are plotted against.
         self._last_reference: Optional[InstrumentReference] = None
         self._active_reference: Optional[InstrumentReference] = None
         # The active reference frozen at the start of the sweep in progress, when it applies to it,
