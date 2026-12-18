@@ -1486,7 +1486,7 @@ class ScanApplicationService:
         if reference is None:
             return
         if self._excitation_service is None:
-            self._useful_signal_note = "référence instrument NON soustraite : excitation inconnue"
+            self._useful_signal_note = "référence NON soustraite : excitation inconnue"
             return
         parameters = self._excitation_service.get_current_parameters()
         applied = self._excitation_service.get_applied_excitation()
@@ -1496,7 +1496,7 @@ class ScanApplicationService:
         try:
             reference.expected_at(*conditions)
         except ValueError as error:
-            self._useful_signal_note = f"référence instrument NON soustraite : {getattr(error, 'reason', error)}"
+            self._useful_signal_note = f"référence NON soustraite : {getattr(error, 'reason', error)}"
             logger.warning("ScanApplicationService: %s", self._useful_signal_note)
             return
         self._useful_signal_conditions = (reference, conditions)

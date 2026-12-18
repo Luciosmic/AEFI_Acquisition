@@ -39,7 +39,16 @@ _EXPLANATION = (
     "la réponse I/Q moyenne par axe à chaque fréquence. Rôle « Référence instrument » : table en position "
     "basse, sans objet. Rôle « Fond » : table à la hauteur de travail, support de l'objet en place, sans objet. "
     "Rôle « Mesure objet » : même hauteur de table que le fond, objet posé sur son support. Excitation et flux "
-    "d'acquisition sont verrouillés pendant le balayage ; la fréquence de l'opérateur est rétablie à la fin."
+    "d'acquisition sont verrouillés pendant le balayage ; la fréquence de l'opérateur est rétablie à la fin. "
+    "Le dernier balayage terminé, quel que soit son rôle, peut servir de référence : le tracé des balayages "
+    "suivants lui est alors rapporté, en % en phase et en quadrature par axe."
+)
+REFERENCE_TOOLTIP = (
+    "Le dernier balayage terminé devient la référence active :\n"
+    "- soustraite aux scans suivants (voies « utiles »), à leur fréquence et leur niveau ;\n"
+    "- le tracé des balayages suivants lui est rapporté : (S_mesure / S_référence − 1) en %, par axe,\n"
+    "  en phase avec la référence en haut, en quadrature en bas. Un axe faible dans la référence n'est pas tracé.\n"
+    "S'applique au même mode et aux niveaux dans le même rapport ; sinon la raison s'affiche."
 )
 TABLE_HEIGHT_TOOLTIP = (
     "Hauteur de la table, en mm, lue sur le panneau de commande de la table.\n"
@@ -147,18 +156,21 @@ class FrequencySweepPanel(QWidget):
         self.lbl_status.setWordWrap(True)
         layout.addWidget(self.lbl_status)
 
-        # Instrument reference subtracted from the next scans (useful_* channels of the scan display).
+        # Reference (last completed sweep, any role): subtracted from the next scans (useful_* channels
+        # of the scan display) and the one the next sweeps are plotted against.
         reference_row = QHBoxLayout()
         self.lbl_reference = QLabel()
         self.lbl_reference.setWordWrap(True)
         self.lbl_reference.setStyleSheet(_MUTED)
-        self.btn_use_reference = QPushButton("Soustraire aux scans suivants")
+        self.btn_use_reference = QPushButton("Utiliser comme référence")
+        self.btn_use_reference.setToolTip(REFERENCE_TOOLTIP)
         self.btn_use_reference.setEnabled(False)
         self.btn_use_reference.clicked.connect(self.use_reference_requested.emit)
-        self.btn_stop_reference = QPushButton("Ne plus soustraire")
+        self.btn_stop_reference = QPushButton("Ne plus utiliser")
+        self.btn_stop_reference.setToolTip("Les scans suivants ne soustraient plus rien ; les balayages suivants sont tracés bruts.")
         self.btn_stop_reference.setEnabled(False)
         self.btn_stop_reference.clicked.connect(self.stop_reference_requested.emit)
-        reference_row.addWidget(QLabel("Référence pour les scans :"))
+        reference_row.addWidget(QLabel("Référence (scans et tracé) :"))
         reference_row.addWidget(self.lbl_reference, 1)
         reference_row.addWidget(self.btn_use_reference)
         reference_row.addWidget(self.btn_stop_reference)
@@ -298,24 +310,44 @@ class FrequencySweepPanel(QWidget):
             self._plot()
 
     def _plot(self) -> None:
+        """Raw amplitude and phase per axis, or — when the sweep is related to the
+        active reference — the change in phase with it and in quadrature, in %."""
         self._plot_pending = False
         self.figure.clear()
-        amplitude_ax = self.figure.add_subplot(211, facecolor=_BG)
-        phase_ax = self.figure.add_subplot(212, facecolor=_BG, sharex=amplitude_ax)
+        top_ax = self.figure.add_subplot(211, facecolor=_BG)
+        bottom_ax = self.figure.add_subplot(212, facecolor=_BG, sharex=top_ax)
         frequencies = [p.frequency_hz for p in self._points]
+        relative = any(p.is_relative for p in self._points)
         for axis_index, (name, color) in enumerate(zip(("X", "Y", "Z"), _AXIS_COLORS)):
-            amplitude_ax.plot(frequencies, [p.amplitude_v[axis_index] for p in self._points], "o-",
-                              color=color, markersize=3, label=name)
-            phase_ax.plot(frequencies, [p.phase_deg[axis_index] for p in self._points], "o-",
-                          color=color, markersize=3, label=name)
-        amplitude_ax.set_ylabel("amplitude (V)", color=_FG, fontsize=8)
-        phase_ax.set_ylabel("phase (°)", color=_FG, fontsize=8)
-        phase_ax.set_xlabel("fréquence (Hz)", color=_FG, fontsize=8)
-        for ax in (amplitude_ax, phase_ax):
+            if relative:
+                top = [_value(p.in_phase_percent, axis_index) for p in self._points]
+                bottom = [_value(p.quadrature_percent, axis_index) for p in self._points]
+                if all(v != v for v in top):  # weak in the reference: a ratio to it means nothing
+                    continue
+            else:
+                top = [p.amplitude_v[axis_index] for p in self._points]
+                bottom = [p.phase_deg[axis_index] for p in self._points]
+            top_ax.plot(frequencies, top, "o-", color=color, markersize=3, label=name)
+            bottom_ax.plot(frequencies, bottom, "o-", color=color, markersize=3, label=name)
+        if relative:
+            top_ax.set_ylabel("en phase avec la référence (%)", color=_FG, fontsize=8)
+            bottom_ax.set_ylabel("quadrature (%)", color=_FG, fontsize=8)
+        else:
+            top_ax.set_ylabel("amplitude (V)", color=_FG, fontsize=8)
+            bottom_ax.set_ylabel("phase (°)", color=_FG, fontsize=8)
+        bottom_ax.set_xlabel("fréquence (Hz)", color=_FG, fontsize=8)
+        for ax in (top_ax, bottom_ax):
             ax.set_xscale("log")
             ax.tick_params(colors=_FG, labelsize=7)
             ax.grid(True, linestyle=":", color="#333333")
-        if self._points:
-            amplitude_ax.legend(fontsize=7, facecolor=_BG, labelcolor=_FG)
+        if top_ax.get_lines():
+            top_ax.legend(fontsize=7, facecolor=_BG, labelcolor=_FG)
         self.figure.tight_layout()
         self.canvas.draw_idle()
+
+
+def _value(values, axis_index: int) -> float:
+    """One axis of a per-axis tuple, NaN (a gap in the line) when absent."""
+    if values is None or values[axis_index] is None:
+        return float("nan")
+    return values[axis_index]

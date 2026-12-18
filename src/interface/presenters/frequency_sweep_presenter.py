@@ -38,6 +38,16 @@ class FrequencyPointViewModel:
     frequency_hz: float
     amplitude_v: Tuple[float, float, float]
     phase_deg: Tuple[float, float, float]
+    # Against the active reference, per axis, in %: real part (in phase with the reference) and
+    # imaginary part (quadrature) of S_measured / S_reference - 1; None for an axis weak in the
+    # reference. None as a whole: no reference applies, the raw amplitude and phase are plotted.
+    in_phase_percent: Optional[Tuple[Optional[float], Optional[float], Optional[float]]] = None
+    quadrature_percent: Optional[Tuple[Optional[float], Optional[float], Optional[float]]] = None
+
+    @property
+    def is_relative(self) -> bool:
+        """Plot this point against the reference (in %) rather than raw."""
+        return self.in_phase_percent is not None
 
 
 def to_view_model(point: FrequencyPointDTO) -> FrequencyPointViewModel:
@@ -46,7 +56,16 @@ def to_view_model(point: FrequencyPointDTO) -> FrequencyPointViewModel:
         frequency_hz=point.frequency_hz,
         amplitude_v=tuple(math.hypot(i, q) for i, q in zip(in_phase, quadrature)),
         phase_deg=tuple(math.degrees(math.atan2(q, i)) for i, q in zip(in_phase, quadrature)),
+        in_phase_percent=_percent(point.relative_to_reference, 0),
+        quadrature_percent=_percent(point.relative_to_reference, 1),
     )
+
+
+def _percent(relative, part: int):
+    """One part (0: real, 1: imaginary) of the per-axis relative change, in %."""
+    if relative is None:
+        return None
+    return tuple(None if axis is None else 100.0 * axis[part] for axis in relative)
 
 
 @dataclass(frozen=True)
@@ -61,11 +80,11 @@ class InstrumentReferenceViewModel:
 
 def to_reference_view_model(state: InstrumentReferenceStateDTO) -> InstrumentReferenceViewModel:
     if state.active_reference is not None:
-        text = f"Soustraite aux scans suivants : {state.active_reference}"
+        text = f"Soustraite aux scans suivants, tracé des balayages rapporté à elle : {state.active_reference}"
     elif state.last_reference is not None:
-        text = f"Disponible, non soustraite : {state.last_reference}"
+        text = f"Disponible, non utilisée : {state.last_reference}"
     else:
-        text = "Aucune référence : lancer un balayage « Référence instrument » jusqu'au bout."
+        text = "Aucune : un balayage mené jusqu'au bout (référence instrument, fond ou mesure objet) sera proposé."
     can_use = state.last_reference is not None and state.last_reference != state.active_reference
     return InstrumentReferenceViewModel(text=text, can_use=can_use, can_stop=state.active_reference is not None)
 
@@ -138,7 +157,8 @@ class FrequencySweepPresenter(QObject, IFrequencySweepOutputPort, metaclass=QABC
     def present_frequency_sweep_ended(self, result: FrequencySweepResultDTO) -> None:
         exported = f"exporté dans {result.export_path}" if result.export_path else "EXPORT ÉCHOUÉ (voir les logs)"
         status = _STATUS_LABELS.get(result.status, result.status)
-        self.status_message.emit(f"Balayage {status} ({len(result.points)} fréquences) — {exported}")
+        note = f" — {result.reference_note}" if result.reference_note else ""
+        self.status_message.emit(f"Balayage {status} ({len(result.points)} fréquences) — {exported}{note}")
         self._last_phase_deg = None
         self.running_changed.emit(False)
 

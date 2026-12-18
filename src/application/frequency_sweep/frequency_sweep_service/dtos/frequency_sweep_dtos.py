@@ -55,6 +55,11 @@ class FrequencyPointDTO:
     mean_v: Tuple[float, ...]
     std_v: Tuple[float, ...]
     reference_phase_offset_deg: Optional[float]
+    # Display only, never exported. Per axis X, Y, Z: (real, imaginary) of
+    # S_measured / S_reference(f) - 1 (fractions) against the active reference,
+    # None for an axis weak in the reference or a frequency outside its range;
+    # None as a whole when no reference applies to the sweep.
+    relative_to_reference: Optional[Tuple[Optional[Tuple[float, float]], ...]] = None
 
 
 @dataclass(frozen=True)
@@ -78,12 +83,15 @@ class FrequencySweepResultDTO:
     status: str
     points: Tuple[FrequencyPointDTO, ...]
     export_path: Optional[str]
+    # What the operator must read about the reference of the plot (not
+    # applied and why, table height mismatch); None without an active reference.
+    reference_note: Optional[str] = None
 
 
 @dataclass(frozen=True)
 class InstrumentReferenceStateDTO:
     """The instrument reference for the scans, in clear. `last_reference`:
-    the last completed instrument-reference sweep, usable for the scans
+    the last completed sweep, whatever its role, usable for the scans and the plot
     (None: none yet); `active_reference`: the one subtracted from the next
     scans (None: nothing subtracted)."""
 

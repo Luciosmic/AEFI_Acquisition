@@ -300,16 +300,81 @@ class TestInstrumentReferenceForScans(TestFrequencySweepService):
         self.assertIsNone(self.reference_events[-1].reference)
         self.assertIsNone(service.get_instrument_reference_state().active_reference)
 
-    def test_a_background_or_a_stopped_reference_is_not_offered(self) -> None:
+    def test_a_completed_background_is_offered_with_its_role_and_table_height(self) -> None:
         service = self._service()
-        service.start_sweep(REQUEST)  # background
+        service.start_sweep(REQUEST)  # a background at 42.5 mm
+
+        state = service.get_instrument_reference_state()
+        self.assertTrue(state.last_reference.startswith("fond"), state.last_reference)
+        self.assertIn("table 42.5 mm", state.last_reference)
+        service.use_last_instrument_reference_for_scans()
+        reference = self.reference_events[-1].reference
+        self.assertEqual((reference.role, reference.table_height_mm), ("background", 42.5))
+
+    def _sweep_with_active_reference(self, **request_overrides):
+        """An instrument reference at 42.5 mm in X_DIR, made active, then a background sweep."""
+        from dataclasses import replace
+
+        service = self._service()
+        service.start_sweep(self._reference_request())
+        service.use_last_instrument_reference_for_scans()
+        self.output = RecordingOutputPort()
+        service.set_output_port(self.output)
+        service.start_sweep(replace(REQUEST, **request_overrides))
+        return service
+
+    def test_a_sweep_with_an_active_reference_carries_its_relative_change(self) -> None:
+        self._sweep_with_active_reference()
+
+        self.assertEqual(self.output.failed, [])
+        self.assertEqual(len(self.output.points), 3)
+        for point in self.output.points:
+            self.assertEqual(len(point.relative_to_reference), 3)
+            # the strongest axis of the reference is never weak
+            self.assertTrue(any(axis is not None for axis in point.relative_to_reference))
+        (result,) = self.output.ended
+        self.assertIn("tracé rapporté à", result.reference_note)
+        self.assertNotIn("non appliquée", result.reference_note)
+        self.assertNotIn("mesure à", result.reference_note)  # same table height
+
+    def test_an_other_mode_leaves_the_relative_change_unset_and_says_why(self) -> None:
+        service = self._service()
+        service.start_sweep(self._reference_request())  # X_DIR
+        service.use_last_instrument_reference_for_scans()
+        self.excitation_service.set_excitation(ExcitationMode.Y_DIR, 40.0, 40.0, OPERATOR_FREQUENCY_HZ)
+        self.output = RecordingOutputPort()
+        service.set_output_port(self.output)
+
+        service.start_sweep(REQUEST)
+
+        self.assertEqual(len(self.output.points), 3)
+        self.assertTrue(all(point.relative_to_reference is None for point in self.output.points))
+        self.assertIn("référence non appliquée : mode", self.output.steps[0])
+        self.assertIn("référence non appliquée : mode", self.output.ended[0].reference_note)
+
+    def test_a_different_table_height_is_said_at_the_start_and_at_the_end(self) -> None:
+        self._sweep_with_active_reference(table_height_mm=60.0)
+
+        self.assertIn("référence à 42.5 mm, mesure à 60 mm", self.output.steps[0])
+        self.assertIn("référence à 42.5 mm, mesure à 60 mm", self.output.ended[0].reference_note)
+        self.assertTrue(all(point.relative_to_reference is not None for point in self.output.points))
+
+    def test_without_an_active_reference_the_points_stay_raw(self) -> None:
+        self._service().start_sweep(REQUEST)
+
+        self.assertTrue(all(point.relative_to_reference is None for point in self.output.points))
+        self.assertIsNone(self.output.ended[0].reference_note)
+
+    def test_a_stopped_sweep_is_not_offered(self) -> None:
+        service = self._service()
+        # even an instrument reference, when stopped before its end
         self.output = RecordingOutputPort(on_point=lambda p: service.stop_sweep())
         service.set_output_port(self.output)
         service.start_sweep(self._reference_request())  # stopped after one frequency
 
         self.assertIsNone(service.get_instrument_reference_state().last_reference)
         service.use_last_instrument_reference_for_scans()
-        self.assertIn("aucune référence", self.output.failed[-1])
+        self.assertIn("aucun balayage terminé", self.output.failed[-1])
         self.assertEqual(self.reference_events, [])
 
 

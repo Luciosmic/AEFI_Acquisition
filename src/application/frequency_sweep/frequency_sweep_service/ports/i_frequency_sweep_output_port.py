@@ -20,7 +20,7 @@ class IFrequencySweepOutputPort(ABC):
         - `present_frequency_point_measured` : une fréquence acquise, pour le tracé en direct.
         - `present_frequency_sweep_ended` : fin normale ou arrêt demandé, avec ce qui a été acquis et le dossier d'export.
         - `present_frequency_sweep_failed` : refus au démarrage ou échec en cours, avec la raison.
-        - `present_instrument_reference_state` : la référence instrument disponible pour les scans, et celle qu'on leur soustrait.
+        - `present_instrument_reference_state` : la référence proposée (dernier balayage terminé, quel que soit son rôle), et la référence active (soustraite aux scans suivants, référence du tracé des balayages suivants).
 
     Rationale:
         Un balayage au banc dure plusieurs minutes : l'opérateur doit voir chaque fréquence arriver, et non un résultat final après un silence. Le service ne connaît pas Qt.
