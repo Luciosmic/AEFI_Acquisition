@@ -27,4 +27,6 @@ Sans objet, le capteur mesure déjà un signal : le champ primaire que l'instrum
 - `@dataclass(frozen=True)` ; l'invariant de construction refuse une référence vide, des fréquences non croissantes, des valeurs qui ne sont pas 6 par fréquence, une excitation éteinte.
 - Interpolation de I et Q (pas du module et de la phase) : stable sur un axe dont le signal est proche de zéro.
 - Pas d'extrapolation : hors plage, on refuse plutôt que deviner.
+- Rapport complexe plutôt que différence : la variation relative en phase et en quadrature se lit directement en %, quel que soit le niveau du champ primaire à cette fréquence. L'axe faible est jugé sur la référence à la fréquence demandée, pas sur la mesure.
+- Le nom `InstrumentReference` est gardé même quand la référence vient d'un fond ou d'une mesure objet : le rôle le dit.
 - Domaine pur : bibliothèque standard et noyau partagé seulement.
