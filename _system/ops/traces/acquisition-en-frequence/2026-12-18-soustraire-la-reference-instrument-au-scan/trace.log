@@ -1,0 +1,3 @@
+19:20 | depart | quoi=soustraire la référence instrument du balayage en fréquence aux scans suivants, affichage du signal utile | session=ab5c74f8
+19:20 | decision | humain 2026-12-18 : priorité shipping direct ; la table H(f) de compensation (division) passe après. Référence = balayage instrument_reference terminé ; offset = référence interpolée (I, Q linéaires en log f) à la fréquence du scan, × niveau appliqué du scan / niveau appliqué de la référence (hypothèse linéaire) ; même mode exigé.
+19:20 | decision | affichage seul : voies useful_* ajoutées aux points du scan ; export brut inchangé (à faire : noter la référence dans acquisition-parameters du scan).
