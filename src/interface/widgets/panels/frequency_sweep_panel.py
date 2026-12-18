@@ -145,6 +145,23 @@ class FrequencySweepPanel(QWidget):
         self.lbl_status.setWordWrap(True)
         layout.addWidget(self.lbl_status)
 
+        # Instrument reference subtracted from the next scans (useful_* channels of the scan display).
+        reference_row = QHBoxLayout()
+        self.lbl_reference = QLabel()
+        self.lbl_reference.setWordWrap(True)
+        self.lbl_reference.setStyleSheet(_MUTED)
+        self.btn_use_reference = QPushButton("Soustraire aux scans suivants")
+        self.btn_use_reference.setEnabled(False)
+        self.btn_use_reference.clicked.connect(self.use_reference_requested.emit)
+        self.btn_stop_reference = QPushButton("Ne plus soustraire")
+        self.btn_stop_reference.setEnabled(False)
+        self.btn_stop_reference.clicked.connect(self.stop_reference_requested.emit)
+        reference_row.addWidget(QLabel("Référence pour les scans :"))
+        reference_row.addWidget(self.lbl_reference, 1)
+        reference_row.addWidget(self.btn_use_reference)
+        reference_row.addWidget(self.btn_stop_reference)
+        layout.addLayout(reference_row)
+
         self.figure = Figure(facecolor=_BG, figsize=(6, 4))
         self.canvas = FigureCanvasQTAgg(self.figure)
         self.canvas.setMinimumHeight(320)
