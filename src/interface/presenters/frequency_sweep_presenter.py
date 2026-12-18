@@ -82,6 +82,7 @@ class FrequencySweepPresenter(QObject, IFrequencySweepOutputPort, metaclass=QABC
     request_defaults = Signal(object, object)  # FrequencySweepRequestDTO, role labels ((id, label), ...)
     status_message = Signal(str)
     point_measured = Signal(object)  # FrequencyPointViewModel
+    instrument_reference_changed = Signal(object)  # InstrumentReferenceViewModel
 
     def __init__(self, service: IApiFrequencySweepService):
         super().__init__()
