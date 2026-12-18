@@ -165,6 +165,60 @@ class FrequencySweepService(IApiFrequencySweepService):
         logger.info("FrequencySweepService: Command stop_sweep (after the frequency being acquired)")
         self._stop_requested.set()
 
+    def use_last_instrument_reference_for_scans(self) -> None:
+        if self._last_reference is None:
+            logger.info("FrequencySweepService: Command use_last_instrument_reference_for_scans but none. Doing nothing.")
+            if self._output_port is not None:
+                self._output_port.present_frequency_sweep_failed(
+                    "aucune référence instrument terminée : lancer d'abord un balayage « Référence instrument »"
+                )
+            return
+        logger.info(
+            "FrequencySweepService: Command use_last_instrument_reference_for_scans sweep_id=%s",
+            self._last_reference.sweep_id,
+        )
+        self._set_active_reference(self._last_reference)
+
+    def stop_using_instrument_reference_for_scans(self) -> None:
+        logger.info("FrequencySweepService: Command stop_using_instrument_reference_for_scans")
+        self._set_active_reference(None)
+
+    def get_instrument_reference_state(self) -> InstrumentReferenceStateDTO:
+        return InstrumentReferenceStateDTO(
+            last_reference=self._last_reference.describe() if self._last_reference is not None else None,
+            active_reference=self._active_reference.describe() if self._active_reference is not None else None,
+        )
+
+    def _set_active_reference(self, reference: Optional[InstrumentReference]) -> None:
+        self._active_reference = reference
+        self._event_bus.publish(
+            INSTRUMENT_REFERENCE_FOR_SCANS_CHANGED_TOPIC, InstrumentReferenceForScansChanged(reference=reference)
+        )
+        self._present_reference_state()
+
+    def _present_reference_state(self) -> None:
+        if self._output_port is not None:
+            self._output_port.present_instrument_reference_state(self.get_instrument_reference_state())
+
+    def _keep_instrument_reference(self, sweep: FrequencySweep, points: Sequence[FrequencyPointDTO]) -> None:
+        """A completed instrument reference becomes the one offered for the
+        scans (the operator decides to subtract it)."""
+        if self._sweep_excitation is None or not points:
+            return
+        mode, level_s1_s2, level_s3_s4 = self._sweep_excitation
+        try:
+            self._last_reference = InstrumentReference(
+                sweep_id=str(sweep.id), mode=mode,
+                applied_level_s1_s2_percent=level_s1_s2, applied_level_s3_s4_percent=level_s3_s4,
+                frequencies_hz=tuple(point.frequency_hz for point in points),
+                values_v=tuple(tuple(point.mean_v) for point in points),
+            )
+        except ValueError as error:
+            logger.warning("FrequencySweepService: sweep_id=%s not usable as a reference: %s", sweep.id, error)
+            return
+        logger.info("FrequencySweepService: sweep_id=%s kept as the instrument reference offered for scans", sweep.id)
+        self._present_reference_state()
+
     def _new_sweep(self, request: FrequencySweepRequestDTO):
         """The sweep to run, or the reason it is refused."""
         try:
