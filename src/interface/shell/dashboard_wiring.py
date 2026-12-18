@@ -461,6 +461,9 @@ def wire_frequency_sweep(panel, presenter: FrequencySweepPresenter) -> None:
     presenter.running_changed.connect(panel.set_running)
     presenter.status_message.connect(panel.set_status_message)
     presenter.point_measured.connect(panel.add_point)
+    panel.use_reference_requested.connect(presenter.on_use_reference_requested)
+    panel.stop_reference_requested.connect(presenter.on_stop_reference_requested)
+    presenter.instrument_reference_changed.connect(panel.set_instrument_reference)
     presenter.refresh_state()
 
 
