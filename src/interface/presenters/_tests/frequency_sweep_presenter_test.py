@@ -51,6 +51,23 @@ class TestFrequencySweepPresenter(unittest.TestCase):
         self.presenter.running_changed.connect(self.running.append)
         self.presenter.point_measured.connect(self.points.append)
 
+    def test_reference_state_drives_the_text_and_the_two_buttons(self):
+        views = []
+        self.presenter.instrument_reference_changed.connect(views.append)
+
+        self.presenter.present_instrument_reference_state(InstrumentReferenceStateDTO(None, None))
+        self.presenter.present_instrument_reference_state(InstrumentReferenceStateDTO("réf A", None))
+        self.presenter.present_instrument_reference_state(InstrumentReferenceStateDTO("réf A", "réf A"))
+
+        self.assertEqual([(v.can_use, v.can_stop) for v in views], [(False, False), (True, False), (False, True)])
+        self.assertIn("réf A", views[2].text)
+        self.assertIn("Soustraite", views[2].text)
+
+    def test_reference_buttons_are_forwarded(self):
+        self.presenter.on_use_reference_requested()
+        self.presenter.on_stop_reference_requested()
+        self.assertEqual(self.service.reference_commands, ["use", "stop"])
+
     def test_registers_itself_as_output_port(self):
         self.assertIs(self.service.output_port, self.presenter)
 
