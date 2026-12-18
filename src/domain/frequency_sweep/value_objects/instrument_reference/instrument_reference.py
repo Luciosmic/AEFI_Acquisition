@@ -2,7 +2,7 @@
 
 import math
 from dataclasses import dataclass
-from typing import Dict, Mapping, Tuple
+from typing import Dict, Mapping, Optional, Tuple
 
 from domain.frequency_sweep.errors.instrument_reference_not_applicable_error import InstrumentReferenceNotApplicableError
 from domain.shared_kernel.excitation.value_objects.excitation_mode import ExcitationMode
