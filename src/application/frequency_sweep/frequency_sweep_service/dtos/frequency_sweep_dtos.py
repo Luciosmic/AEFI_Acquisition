@@ -83,6 +83,9 @@ class FrequencySweepResultDTO:
     status: str
     points: Tuple[FrequencyPointDTO, ...]
     export_path: Optional[str]
+    # What the operator must read about the reference of the plot (not
+    # applied and why, table height mismatch); None without an active reference.
+    reference_note: Optional[str] = None
 
 
 @dataclass(frozen=True)
