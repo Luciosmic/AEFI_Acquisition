@@ -46,6 +46,10 @@ from application.shared.exclusive_control.exclusive_control import take_all
 from application.shared.ports.i_async_task_runner import IAsyncTaskRunner
 from application.shared.settled_sample_collection.settled_sample_collection import collect_settled_samples
 from domain.frequency_sweep.frequency_sweep import FrequencySweep
+from domain.frequency_sweep.events.instrument_reference_for_scans_changed.instrument_reference_for_scans_changed import (
+    InstrumentReferenceForScansChanged,
+)
+from domain.frequency_sweep.value_objects.instrument_reference.instrument_reference import InstrumentReference
 from domain.frequency_sweep.value_objects.frequency_grid.frequency_grid import FrequencyGrid
 from domain.frequency_sweep.value_objects.frequency_sweep_id.frequency_sweep_id import FrequencySweepId
 from domain.frequency_sweep.value_objects.frequency_sweep_role.frequency_sweep_role import FrequencySweepRole
