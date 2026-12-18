@@ -10,8 +10,8 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   Éviter : `src/application/shared/hardware_configuration_service/`, `src/infrastructure/acquisition_conditions_reader/`.
 
 - **2026-12-18 19:51 — Compensation en fréquence par table.** Repos : aefi-acquisition. Plan : `AEFI_Acquisition_dev\_system\ops\traces\acquisition-en-frequence\plan - acquisition en frequence.md`. Session : `ab5c74f8-d2ce-44bc-bfa1-a7feb3a9ee11`.
-  État : Soustraction de la référence aux scans livrée (main 3464cd9b, checkout du banc à jour) ; quadrature tracée par défaut en lecture continue sur main 50f3895c, checkout du banc à avancer à la prochaine fermeture de l'appli.
-  Prochaine action : Avancer C:\Users\manip\AEFI_Acquisition sur main (50f3895c) appli fermée ; retour du banc sur useful_* ; puis référence dans l'export du scan et table H(f) de compensation.
+  État : Sous-agent en cours : onglet Balayage trace mesure/référence − 1 (en phase, quadrature) ; tout balayage terminé peut servir de référence ; avertissement si la hauteur de table diffère. Livraison sur main après retour.
+  Éviter : `src/domain/frequency_sweep`, `src/application/frequency_sweep`, `src/interface/presenters/frequency_sweep_presenter.py`, `src/interface/widgets/panels/frequency_sweep_panel.py`.
 
 ## En attente
 
