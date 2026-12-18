@@ -251,5 +251,67 @@ class TestFrequencySweepService(unittest.TestCase):
         self.assertEqual(self.export.opened, [])
 
 
+class TestInstrumentReferenceForScans(TestFrequencySweepService):
+    """A completed instrument reference is offered for the scans; the
+    operator decides to subtract it (event on the bus), or not anymore."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.reference_events = []
+        self.event_bus.subscribe("instrumentreferenceforscanschanged", self.reference_events.append)
+
+    def _reference_request(self):
+        from dataclasses import replace
+
+        return replace(REQUEST, role="instrument_reference")
+
+    def test_a_completed_instrument_reference_is_offered_but_not_subtracted(self) -> None:
+        service = self._service()
+        service.start_sweep(self._reference_request())
+
+        state = service.get_instrument_reference_state()
+        self.assertIn("X_DIR", state.last_reference)
+        self.assertIsNone(state.active_reference)
+        self.assertEqual(self.reference_events, [])
+        self.assertEqual(self.output.reference_states[-1], state)
+
+    def test_use_publishes_the_reference_with_the_sweep_excitation(self) -> None:
+        service = self._service()
+        service.start_sweep(self._reference_request())
+
+        service.use_last_instrument_reference_for_scans()
+
+        (event,) = self.reference_events
+        reference = event.reference
+        self.assertEqual(reference.mode, ExcitationMode.X_DIR)
+        applied = self.excitation_service.get_applied_excitation()
+        self.assertEqual(reference.applied_level_s1_s2_percent, applied.level_s1_s2_percent)
+        self.assertEqual(reference.frequencies_hz, (100.0, 1000.0, 10000.0))
+        self.assertEqual(reference.values_v[0], self.output.points[0].mean_v)
+        self.assertIsNotNone(service.get_instrument_reference_state().active_reference)
+
+    def test_stop_using_publishes_none(self) -> None:
+        service = self._service()
+        service.start_sweep(self._reference_request())
+        service.use_last_instrument_reference_for_scans()
+
+        service.stop_using_instrument_reference_for_scans()
+
+        self.assertIsNone(self.reference_events[-1].reference)
+        self.assertIsNone(service.get_instrument_reference_state().active_reference)
+
+    def test_a_background_or_a_stopped_reference_is_not_offered(self) -> None:
+        service = self._service()
+        service.start_sweep(REQUEST)  # background
+        self.output = RecordingOutputPort(on_point=lambda p: service.stop_sweep())
+        service.set_output_port(self.output)
+        service.start_sweep(self._reference_request())  # stopped after one frequency
+
+        self.assertIsNone(service.get_instrument_reference_state().last_reference)
+        service.use_last_instrument_reference_for_scans()
+        self.assertIn("aucune référence", self.output.failed[-1])
+        self.assertEqual(self.reference_events, [])
+
+
 if __name__ == "__main__":
     unittest.main()
