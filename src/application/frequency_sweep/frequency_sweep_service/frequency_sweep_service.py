@@ -390,6 +390,7 @@ class FrequencySweepService(IApiFrequencySweepService):
                 measurement.std_dev_x_quadrature, measurement.std_dev_y_quadrature, measurement.std_dev_z_quadrature,
             ),
             reference_phase_offset_deg=phase_offset,
+            relative_to_reference=self._relative_to_reference(frequency_hz, _values(measurement)),
         )
         point_samples = [
             FrequencySweepSampleDTO(
