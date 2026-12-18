@@ -311,7 +311,7 @@ class AefiContinuousReadingPanel(QWidget):
             # Draw at most about one point per pixel, whatever the history length.
             curve.setDownsampling(auto=True, method="peak")
             curve.setClipToView(True)
-            curve.setVisible("In-Phase" in ch["name"])
+            curve.setVisible(True)
             self.curves[ch["name"]] = curve
 
         # Ignored: the dock's scroll area sizes the panel from its height-for-
