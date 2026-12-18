@@ -56,6 +56,7 @@ from domain.shared_kernel.excitation.value_objects.excitation_mode import Excita
 from domain.shared_kernel.excitation.value_objects.phase_angle import PhaseAngle
 
 AEFI_VOLTAGE_SAMPLE_ACQUIRED_TOPIC = "aefivoltagesampleacquired"
+INSTRUMENT_REFERENCE_FOR_SCANS_CHANGED_TOPIC = "instrumentreferenceforscanschanged"
 # Owner name of the excitation and the acquisition stream while sweeping.
 CONTROLLER = "balayage en fréquence"
 MIN_SAMPLES_PER_FREQUENCY = 3
