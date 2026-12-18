@@ -210,7 +210,7 @@ class FrequencySweepService(IApiFrequencySweepService):
             self._output_port.present_instrument_reference_state(self.get_instrument_reference_state())
 
     def _keep_instrument_reference(self, sweep: FrequencySweep, points: Sequence[FrequencyPointDTO]) -> None:
-        """A completed instrument reference becomes the one offered for the
+        """A completed sweep, whatever its role, becomes the reference offered for the
         scans (the operator decides to subtract it)."""
         if self._sweep_excitation is None or not points:
             return
