@@ -27,7 +27,9 @@ L'acquisition en fréquence est la base de la méthode lente et robuste : réfé
 - Propriétaire `"balayage en fréquence"` de l'excitation (panneau Excitation verrouillé) et du flux (Start/Stop de Continuous Reading verrouillés).
 - L'excitation reste celle de l'opérateur : seule la fréquence change. Le mode personnalisé est refusé parce que `set_excitation` réécrit les phases du mode choisi.
 - La compensation de phase de la détection synchrone se réapplique à chaque changement de fréquence (`SynchronousDetectionService` écoute `ExcitationFrequencyChanged`) en prenant le point de calibration le plus proche en fréquence ; le décalage effectivement écrit est gardé par fréquence. Le biais d'une calibration lointaine est le même dans le fond et dans l'objet, il s'annule dans la différence.
-- Mesures brutes, repère du capteur, sans correction de champ primaire.
+- Mesures brutes, repère du capteur, sans correction de champ primaire. La variation relative à la référence est une donnée d'affichage portée par le point ; elle n'entre pas dans l'export.
+- La référence du tracé est figée au début du balayage, comme pour un scan : un clic sur « Utiliser comme référence » pendant un balayage vaut pour le suivant. Un seul calcul d'applicabilité sur la grille au démarrage, pour dire la raison une fois.
+- Les noms `InstrumentReference`, `InstrumentReferenceForScansChanged`, `use_last_instrument_reference_for_scans` sont gardés bien que la référence puisse venir d'un fond ou d'une mesure objet : renommer touchait le scan et le câblage, pour rien côté opérateur.
 - Dépendance directe à `ExcitationConfigurationService` (même précédent que le scan et la caractérisation du débit).
 - Boutons de banc : `settle_delay_s` (0,5 s après chaque changement de fréquence), `frequency_timeout_s` (60 s par fréquence).
 - Pas de repository : un balayage vit le temps de son acquisition ; son export et ses événements en gardent la trace.
