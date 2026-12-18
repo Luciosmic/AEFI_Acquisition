@@ -15,7 +15,7 @@ Un balayage au banc dure plusieurs minutes et pilote le matériel : l'opérateur
 
 ## Design
 
-- Affichage seul : amplitude et phase arrivent calculées (`FrequencyPointViewModel`) ; aucun import `domain/`.
+- Affichage seul : amplitude et phase, ou variations relatives en %, arrivent calculées (`FrequencyPointViewModel`) ; aucun import `domain/`. Le panneau choisit le tracé relatif dès qu'un point du balayage l'est (le service décide une fois par balayage, tous ses points sont pareils).
 - Hauteur vide = non saisie : transmise telle quelle, c'est le service qui refuse et dit pourquoi.
 - Liste de fréquences : lue en nombres par le panneau (séparateurs espace ou « ; », virgule ou point décimal), et les valeurs lues s'affichent pendant la saisie, pour qu'une virgule tapée comme séparateur se voie avant le lancement ; un texte illisible bloque le lancement avec son erreur. Tri et doublons relèvent de la grille du domaine.
 - Sélecteurs d'opérateur et d'objet mesuré, saisie du lift-off : mêmes widgets et mêmes registres que les panneaux Scan et Continuous Reading.
