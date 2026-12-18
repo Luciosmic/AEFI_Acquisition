@@ -19,4 +19,5 @@ Le panneau de balayage ne doit connaître ni le service ni les DTOs de mesure : 
 
 - Calque `AcquisitionThroughputCharacterizationPresenter` : signaux Qt seulement, sûrs entre threads.
 - Amplitude et phase sont une projection d'affichage des moyennes I/Q : l'export garde I et Q, rien n'est perdu.
+- Le choix du tracé (relatif ou brut) se fait par point, depuis le DTO : le service décide une fois par balayage si la référence s'applique, donc tous les points d'un balayage ont le même tracé. La conversion en % est faite ici, le calcul du rapport dans le domaine.
 - Le déroulement est un état d'affichage : le présentateur garde la dernière phase déroulée par axe, dans l'ordre d'arrivée des points (l'ordre de tracé du panneau), et l'oublie au lancement et à la fin d'un balayage.
