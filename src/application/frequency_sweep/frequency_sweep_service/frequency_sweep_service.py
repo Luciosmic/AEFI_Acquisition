@@ -503,7 +503,7 @@ class FrequencySweepService(IApiFrequencySweepService):
         write the final acquisition parameters."""
         result = FrequencySweepResultDTO(
             sweep_id=str(sweep.id), role=sweep.role.value, table_height_mm=sweep.table_height.millimetres,
-            status=status, points=tuple(points), export_path=None,
+            status=status, points=tuple(points), export_path=None, reference_note=self._sweep_reference_note,
         )
         logger.info(
             "FrequencySweepService: sweep_id=%s ended status=%s acquired=%d/%d reason=%s",
