@@ -157,7 +157,8 @@ class FrequencySweepPresenter(QObject, IFrequencySweepOutputPort, metaclass=QABC
     def present_frequency_sweep_ended(self, result: FrequencySweepResultDTO) -> None:
         exported = f"exporté dans {result.export_path}" if result.export_path else "EXPORT ÉCHOUÉ (voir les logs)"
         status = _STATUS_LABELS.get(result.status, result.status)
-        self.status_message.emit(f"Balayage {status} ({len(result.points)} fréquences) — {exported}")
+        note = f" — {result.reference_note}" if result.reference_note else ""
+        self.status_message.emit(f"Balayage {status} ({len(result.points)} fréquences) — {exported}{note}")
         self._last_phase_deg = None
         self.running_changed.emit(False)
 
