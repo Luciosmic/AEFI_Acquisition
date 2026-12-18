@@ -401,6 +401,49 @@ class FrequencySweepService(IApiFrequencySweepService):
         ]
         return point, point_samples
 
+    def _reference_for_this_sweep(self, sweep: FrequencySweep) -> Tuple[Optional[InstrumentReference], Optional[str]]:
+        """The active reference, frozen for this sweep: itself when it applies
+        to at least one grid frequency with the sweep's mode and levels (None
+        otherwise), and what the operator must read about it (None: no active
+        reference)."""
+        reference = self._active_reference
+        if reference is None or self._sweep_excitation is None:
+            return None, None
+        mode, level_s1_s2, level_s3_s4 = self._sweep_excitation
+        refusals = []
+        for frequency_hz in sweep.grid.frequencies_hz:
+            try:
+                reference.expected_at(frequency_hz, mode, level_s1_s2, level_s3_s4)
+            except InstrumentReferenceNotApplicableError as error:
+                refusals.append(error.reason)
+        if len(refusals) == len(sweep.grid):
+            note = f"référence non appliquée : {refusals[0]}"
+            logger.warning("FrequencySweepService: sweep_id=%s %s", sweep.id, note)
+            return None, note
+        notes = [f"tracé rapporté à {reference.describe()}"]
+        if refusals:
+            notes.append(f"référence non appliquée à {len(refusals)}/{len(sweep.grid)} fréquences : {refusals[0]}")
+        mismatch = reference.table_height_mismatch(sweep.table_height.millimetres)
+        if mismatch is not None:
+            notes.append(f"attention, hauteur de table différente : {mismatch}")
+        note = " ; ".join(notes)
+        logger.info("FrequencySweepService: sweep_id=%s %s", sweep.id, note)
+        return reference, note
+
+    def _relative_to_reference(
+        self, frequency_hz: float, mean_v: Sequence[float]
+    ) -> Optional[Tuple[Optional[Tuple[float, float]], ...]]:
+        """Per axis, the change relative to the sweep's reference; None when no reference applies."""
+        reference = self._sweep_reference
+        if reference is None or self._sweep_excitation is None:
+            return None
+        mode, level_s1_s2, level_s3_s4 = self._sweep_excitation
+        try:
+            change = reference.relative_change(dict(zip(CHANNELS, mean_v)), frequency_hz, mode, level_s1_s2, level_s3_s4)
+        except InstrumentReferenceNotApplicableError:
+            return (None,) * len(AXES)  # this frequency outside the reference's range
+        return tuple(change[axis] for axis in AXES)
+
     def _reference_phase_offset_deg(self) -> Optional[float]:
         """Phase of the synchronous detection reference relative to the
         excitation (DDS4 − DDS1), as written on the chip at this frequency —
