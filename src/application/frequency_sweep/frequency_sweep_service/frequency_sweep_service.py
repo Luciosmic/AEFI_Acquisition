@@ -114,6 +114,11 @@ class FrequencySweepService(IApiFrequencySweepService):
         self._activity_conditions = AcquisitionConditionsDTO()
         self._activity_software: Optional[SoftwareProvenanceDTO] = None
         self._export_location: Optional[str] = None
+        # Excitation of the sweep in progress (mode, applied levels S1-S2, S3-S4), kept with its reference.
+        self._sweep_excitation: Optional[Tuple[ExcitationMode, float, float]] = None
+        # The last completed instrument reference, and the one subtracted from the next scans.
+        self._last_reference: Optional[InstrumentReference] = None
+        self._active_reference: Optional[InstrumentReference] = None
 
     def set_output_port(self, output_port: IFrequencySweepOutputPort) -> None:
         self._output_port = output_port
