@@ -22,5 +22,6 @@ Le panneau et l'export ne doivent dépendre ni de l'agrégat `FrequencySweep` ni
 ## Design
 
 - `@dataclass(frozen=True)`, primitives seulement.
+- Les nouveaux champs (`relative_to_reference`, `reference_note`) ont une valeur par défaut `None` : l'export, qui nomme ses colonnes une à une, ne les voit pas et reste brut.
 - Le rôle voyage par son identifiant stable (valeur de `FrequencySweepRole`) ; le service le traduit.
 - Bornes par défaut (100 Hz à 10 kHz, 21 fréquences) : point de départ à corriger au premier essai au banc.
