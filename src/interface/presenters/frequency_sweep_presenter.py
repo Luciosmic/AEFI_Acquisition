@@ -49,6 +49,27 @@ def to_view_model(point: FrequencyPointDTO) -> FrequencyPointViewModel:
     )
 
 
+@dataclass(frozen=True)
+class InstrumentReferenceViewModel:
+    """The reference for the scans, as the panel shows it: one line of text,
+    and which of the two buttons is available."""
+
+    text: str
+    can_use: bool
+    can_stop: bool
+
+
+def to_reference_view_model(state: InstrumentReferenceStateDTO) -> InstrumentReferenceViewModel:
+    if state.active_reference is not None:
+        text = f"Soustraite aux scans suivants : {state.active_reference}"
+    elif state.last_reference is not None:
+        text = f"Disponible, non soustraite : {state.last_reference}"
+    else:
+        text = "Aucune référence : lancer un balayage « Référence instrument » jusqu'au bout."
+    can_use = state.last_reference is not None and state.last_reference != state.active_reference
+    return InstrumentReferenceViewModel(text=text, can_use=can_use, can_stop=state.active_reference is not None)
+
+
 def unwrap_deg(phase_deg: float, previous_deg: float) -> float:
     """`phase_deg` shifted by the multiple of 360° that puts it within 180° of
     `previous_deg`: atan2 folds the phase into ]-180°, 180°], so a phase near
