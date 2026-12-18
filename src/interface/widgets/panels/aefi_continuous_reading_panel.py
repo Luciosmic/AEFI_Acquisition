@@ -188,8 +188,8 @@ class AefiContinuousReadingPanel(QWidget):
         for i, ch in enumerate(self.CHANNELS):
             cb = QPushButton(ch["label"])
             cb.setCheckable(True)
-            # Default check only In-Phase to avoid clutter
-            cb.setChecked("In-Phase" in ch["name"])
+            # In-phase and quadrature both shown by default (operator's request, 2026-12-18)
+            cb.setChecked(True)
             cb.setStyleSheet(f"QPushButton {{ color: {ch['color']}; font-weight: bold; padding: 1px 6px; }}"
                              f"QPushButton:checked {{ border: 2px solid {ch['color']}; }}")
             cb.clicked.connect(self._on_channel_toggled)
@@ -311,7 +311,7 @@ class AefiContinuousReadingPanel(QWidget):
             # Draw at most about one point per pixel, whatever the history length.
             curve.setDownsampling(auto=True, method="peak")
             curve.setClipToView(True)
-            curve.setVisible("In-Phase" in ch["name"])
+            curve.setVisible(True)
             self.curves[ch["name"]] = curve
 
         # Ignored: the dock's scroll area sizes the panel from its height-for-
