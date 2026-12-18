@@ -55,6 +55,9 @@ class RecordingOutputPort(IFrequencySweepOutputPort):
     def present_frequency_sweep_failed(self, reason):
         self.failed.append(reason)
 
+    def present_instrument_reference_state(self, state):
+        self.reference_states = getattr(self, "reference_states", []) + [state]
+
 
 class TestFrequencySweepService(unittest.TestCase):
     def setUp(self) -> None:
