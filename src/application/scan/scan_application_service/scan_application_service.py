@@ -1464,6 +1464,53 @@ class ScanApplicationService:
             "z_quadrature": m.voltage_z_quadrature,
         }
 
+    # -- instrument reference subtracted from the live display ---------------------
+
+    def _on_instrument_reference_changed(self, event) -> None:
+        """The reference chosen in the frequency sweep tab applies from the next scan on."""
+        self._instrument_reference = event.reference
+        logger.info(
+            "ScanApplicationService: instrument reference for the next scans: %s",
+            event.reference.describe() if event.reference is not None else "none",
+        )
+
+    def _prepare_useful_signal(self) -> None:
+        """At scan start (excitation held, frozen for the scan): does the
+        chosen reference apply to this scan's frequency, mode and levels?
+        The answer, in clear, goes with ScanStarted."""
+        self._useful_signal_conditions = None
+        self._useful_signal_note = None
+        reference = self._instrument_reference
+        if reference is None:
+            return
+        if self._excitation_service is None:
+            self._useful_signal_note = "référence instrument NON soustraite : excitation inconnue"
+            return
+        parameters = self._excitation_service.get_current_parameters()
+        applied = self._excitation_service.get_applied_excitation()
+        conditions = (
+            parameters.frequency, parameters.mode, applied.level_s1_s2_percent, applied.level_s3_s4_percent,
+        )
+        try:
+            reference.expected_at(*conditions)
+        except ValueError as error:
+            self._useful_signal_note = f"référence instrument NON soustraite : {getattr(error, 'reason', error)}"
+            logger.warning("ScanApplicationService: %s", self._useful_signal_note)
+            return
+        self._useful_signal_conditions = conditions
+        self._useful_signal_note = f"signal utile = mesure − {reference.describe()}, à {parameters.frequency:g} Hz"
+        logger.info("ScanApplicationService: %s", self._useful_signal_note)
+
+    def _useful_signal(self, measured: Dict[str, float]) -> Dict[str, float]:
+        """The `useful_*` channels of a point, or nothing when no reference applies."""
+        if self._useful_signal_conditions is None or self._instrument_reference is None:
+            return {}
+        try:
+            useful = self._instrument_reference.useful_signal(measured, *self._useful_signal_conditions)
+        except ValueError:
+            return {}  # reference changed during the scan to one that does not apply: shown from the next scan
+        return {USEFUL_CHANNEL_PREFIX + channel: value for channel, value in useful.items()}
+
     def _on_scan_completed(self, event: ScanCompleted) -> None:
         """The thin Scan completed: the step/line StepScan follows (no event of its own)."""
         scan = self._current_scan
