@@ -17,7 +17,10 @@ Sans objet, le capteur mesure déjà un signal : le champ primaire que l'instrum
 - `expected_at(f, mode, niveau S1-S2, niveau S3-S4)` : la référence à `f`, I et Q interpolés linéairement en log f entre les deux fréquences voisines, multipliée par le rapport des niveaux appliqués (hypothèse : signal linéaire en l'amplitude du champ primaire, vérifiée à 1-2 % près entre les niveaux 3 et 20 le 2026-12-09).
 - Refuser (`InstrumentReferenceNotApplicableError`) : un autre mode, une fréquence hors de la plage mesurée, des niveaux S1-S2 et S3-S4 qui ne sont pas dans le même rapport qu'à la référence (1 % près), une paire éteinte dans la référence et allumée ensuite, une excitation éteinte.
 - `useful_signal(mesure, …)` : la mesure moins la référence, voie par voie.
-- `describe()` : une ligne pour l'opérateur.
+- `relative_change(mesure, f, mode, niveau S1-S2, niveau S3-S4)` : par axe x, y, z, R = S_mesure / S_référence(f) − 1 avec S = I + jQ, rendu en fractions (partie réelle : variation en phase avec la référence ; partie imaginaire : quadrature). `None` pour un axe dont la référence à `f` est faible (module < `WEAK_AXIS_FRACTION` = 5 % de l'axe le plus fort, par exemple Y en mode X_DIR) : un rapport à un signal presque nul ne veut rien dire. Mêmes refus que `expected_at`.
+- Porter le rôle du balayage dont elle vient (`role` : référence instrument, fond, mesure objet — tout balayage terminé peut servir de référence) et la hauteur de table de ce balayage (`table_height_mm`, `None` si inconnue).
+- `table_height_mismatch(hauteur)` : la phrase « référence à 600 mm, mesure à 982 mm » quand la hauteur de table d'une mesure diffère de celle de la référence de plus de `TABLE_HEIGHT_TOLERANCE_MM` (1 mm), sinon `None` (aussi quand l'une des deux hauteurs est inconnue). C'est un avertissement, pas un refus : la référence s'applique quand même.
+- `describe()` : une ligne pour l'opérateur, qui dit le rôle et la hauteur de table : « fond f6abab00, table 982 mm — X_DIR, niveaux … ».
 
 ## Design
 
