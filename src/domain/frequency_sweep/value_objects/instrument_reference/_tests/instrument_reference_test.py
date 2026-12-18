@@ -86,3 +86,49 @@ def test_refuse_une_construction_incoherente() -> None:
 def test_description_lisible() -> None:
     text = _reference().describe()
     assert "Y_DIR" in text and "1 kHz" in text and "10 kHz" in text
+
+
+def test_description_dit_le_role_et_la_hauteur_de_table() -> None:
+    text = _reference(sweep_id="f6abab00-1234", role="background", table_height_mm=982.0).describe()
+    assert text.startswith("fond f6abab00, table 982 mm — Y_DIR")
+    assert _reference().describe().startswith("référence instrument ref-1 — Y_DIR")
+
+
+def _x_dir_reference() -> InstrumentReference:
+    """X fort, Y faible (2 % de X), Z moyen ; même réponse aux deux fréquences."""
+    values = (1.0, 0.02, 0.0, 0.0, 0.0, 0.5)  # x = 1, y = 0,02, z = 0,5j
+    return _reference(mode=ExcitationMode.X_DIR, values_v=(values, values))
+
+
+def test_variation_relative_par_axe_en_phase_et_en_quadrature() -> None:
+    # x : 1,1 + 0,1j rapporté à 1 → +10 % en phase, +10 % en quadrature ; z : 0,5j → 0,55j, +10 % en phase.
+    measured = dict(zip(CHANNELS, (1.1, 0.5, 0.0, 0.1, 0.0, 0.55)))
+    change = _x_dir_reference().relative_change(measured, 1000.0, ExcitationMode.X_DIR, 2.0, 2.0)
+    assert change["x"] == pytest.approx((0.1, 0.1))
+    assert change["z"] == pytest.approx((0.1, 0.0))
+
+
+def test_un_axe_faible_dans_la_reference_n_a_pas_de_variation_relative() -> None:
+    measured = dict(zip(CHANNELS, (1.0, 0.5, 0.0, 0.0, 0.0, 0.5)))
+    change = _x_dir_reference().relative_change(measured, 1000.0, ExcitationMode.X_DIR, 2.0, 2.0)
+    assert change["y"] is None
+    assert change["x"] == pytest.approx((0.0, 0.0))
+
+
+def test_la_variation_relative_tient_compte_du_niveau_applique() -> None:
+    measured = dict(zip(CHANNELS, (2.0, 0.04, 0.0, 0.0, 0.0, 1.0)))  # niveau double : réponse double
+    change = _x_dir_reference().relative_change(measured, 1000.0, ExcitationMode.X_DIR, 4.0, 4.0)
+    assert change["x"] == pytest.approx((0.0, 0.0))
+
+
+def test_la_variation_relative_refuse_un_autre_mode() -> None:
+    measured = dict(zip(CHANNELS, (1.0,) * 6))
+    with pytest.raises(InstrumentReferenceNotApplicableError, match="mode"):
+        _x_dir_reference().relative_change(measured, 1000.0, ExcitationMode.Y_DIR, 2.0, 2.0)
+
+
+def test_hauteur_de_table_differente_dite_en_clair() -> None:
+    reference = _reference(table_height_mm=600.0)
+    assert reference.table_height_mismatch(982.0) == "référence à 600 mm, mesure à 982 mm"
+    assert reference.table_height_mismatch(600.5) is None
+    assert _reference().table_height_mismatch(982.0) is None  # hauteur de la référence inconnue
