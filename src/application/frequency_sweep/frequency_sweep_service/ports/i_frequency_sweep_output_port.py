@@ -3,6 +3,7 @@ from abc import ABC, abstractmethod
 from application.frequency_sweep.frequency_sweep_service.dtos.frequency_sweep_dtos import (
     FrequencyPointDTO,
     FrequencySweepResultDTO,
+    InstrumentReferenceStateDTO,
 )
 
 
