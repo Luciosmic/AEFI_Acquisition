@@ -1503,7 +1503,7 @@ class ScanApplicationService:
 
     def _useful_signal(self, measured: Dict[str, float]) -> Dict[str, float]:
         """The `useful_*` channels of a point, or nothing when no reference applies."""
-        if self._useful_signal_conditions is None or self._instrument_reference is None:
+        if self._useful_signal_conditions is None:
             return {}
         try:
             useful = self._instrument_reference.useful_signal(measured, *self._useful_signal_conditions)
