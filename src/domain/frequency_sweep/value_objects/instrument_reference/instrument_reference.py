@@ -24,9 +24,9 @@ _ROLE_LABELS = {"instrument_reference": "référence instrument", "background": 
 
 @dataclass(frozen=True)
 class InstrumentReference:
-    """The instrument's own response (I and Q per axis, V) measured by a
-    completed instrument-reference sweep, with the excitation it was
-    measured under. Frequencies strictly increasing."""
+    """The mean response (I and Q per axis, V) measured by a completed sweep
+    (instrument reference, background or object measurement), with the
+    excitation it was measured under. Frequencies strictly increasing."""
 
     sweep_id: str
     mode: ExcitationMode
