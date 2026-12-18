@@ -84,7 +84,7 @@ def to_reference_view_model(state: InstrumentReferenceStateDTO) -> InstrumentRef
     elif state.last_reference is not None:
         text = f"Disponible, non utilisée : {state.last_reference}"
     else:
-        text = "Aucune référence : lancer un balayage « Référence instrument » jusqu'au bout."
+        text = "Aucune : un balayage mené jusqu'au bout (référence instrument, fond ou mesure objet) sera proposé."
     can_use = state.last_reference is not None and state.last_reference != state.active_reference
     return InstrumentReferenceViewModel(text=text, can_use=can_use, can_stop=state.active_reference is not None)
 
