@@ -80,7 +80,7 @@ class InstrumentReferenceViewModel:
 
 def to_reference_view_model(state: InstrumentReferenceStateDTO) -> InstrumentReferenceViewModel:
     if state.active_reference is not None:
-        text = f"Soustraite aux scans suivants : {state.active_reference}"
+        text = f"Soustraite aux scans suivants, tracé des balayages rapporté à elle : {state.active_reference}"
     elif state.last_reference is not None:
         text = f"Disponible, non soustraite : {state.last_reference}"
     else:
