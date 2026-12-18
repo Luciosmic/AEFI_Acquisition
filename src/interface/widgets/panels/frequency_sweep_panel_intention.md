@@ -11,6 +11,8 @@ Un balayage au banc dure plusieurs minutes et pilote le matériel : l'opérateur
 - Tracer en direct l'amplitude et la phase par axe en fonction de la fréquence (échelle logarithmique).
 - Afficher l'étape en cours, la fin (statut, dossier d'export) ou l'erreur.
 
+- Ligne « Référence pour les scans » : le texte de l'état et les boutons « Soustraire aux scans suivants » / « Ne plus soustraire » (signaux `use_reference_requested`, `stop_reference_requested`).
+
 ## Design
 
 - Affichage seul : amplitude et phase arrivent calculées (`FrequencyPointViewModel`) ; aucun import `domain/`.
