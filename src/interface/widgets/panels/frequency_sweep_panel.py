@@ -298,24 +298,44 @@ class FrequencySweepPanel(QWidget):
             self._plot()
 
     def _plot(self) -> None:
+        """Raw amplitude and phase per axis, or — when the sweep is related to the
+        active reference — the change in phase with it and in quadrature, in %."""
         self._plot_pending = False
         self.figure.clear()
-        amplitude_ax = self.figure.add_subplot(211, facecolor=_BG)
-        phase_ax = self.figure.add_subplot(212, facecolor=_BG, sharex=amplitude_ax)
+        top_ax = self.figure.add_subplot(211, facecolor=_BG)
+        bottom_ax = self.figure.add_subplot(212, facecolor=_BG, sharex=top_ax)
         frequencies = [p.frequency_hz for p in self._points]
+        relative = any(p.is_relative for p in self._points)
         for axis_index, (name, color) in enumerate(zip(("X", "Y", "Z"), _AXIS_COLORS)):
-            amplitude_ax.plot(frequencies, [p.amplitude_v[axis_index] for p in self._points], "o-",
-                              color=color, markersize=3, label=name)
-            phase_ax.plot(frequencies, [p.phase_deg[axis_index] for p in self._points], "o-",
-                          color=color, markersize=3, label=name)
-        amplitude_ax.set_ylabel("amplitude (V)", color=_FG, fontsize=8)
-        phase_ax.set_ylabel("phase (°)", color=_FG, fontsize=8)
-        phase_ax.set_xlabel("fréquence (Hz)", color=_FG, fontsize=8)
-        for ax in (amplitude_ax, phase_ax):
+            if relative:
+                top = [_value(p.in_phase_percent, axis_index) for p in self._points]
+                bottom = [_value(p.quadrature_percent, axis_index) for p in self._points]
+                if all(v != v for v in top):  # weak in the reference: a ratio to it means nothing
+                    continue
+            else:
+                top = [p.amplitude_v[axis_index] for p in self._points]
+                bottom = [p.phase_deg[axis_index] for p in self._points]
+            top_ax.plot(frequencies, top, "o-", color=color, markersize=3, label=name)
+            bottom_ax.plot(frequencies, bottom, "o-", color=color, markersize=3, label=name)
+        if relative:
+            top_ax.set_ylabel("en phase avec la référence (%)", color=_FG, fontsize=8)
+            bottom_ax.set_ylabel("quadrature (%)", color=_FG, fontsize=8)
+        else:
+            top_ax.set_ylabel("amplitude (V)", color=_FG, fontsize=8)
+            bottom_ax.set_ylabel("phase (°)", color=_FG, fontsize=8)
+        bottom_ax.set_xlabel("fréquence (Hz)", color=_FG, fontsize=8)
+        for ax in (top_ax, bottom_ax):
             ax.set_xscale("log")
             ax.tick_params(colors=_FG, labelsize=7)
             ax.grid(True, linestyle=":", color="#333333")
-        if self._points:
-            amplitude_ax.legend(fontsize=7, facecolor=_BG, labelcolor=_FG)
+        if top_ax.get_lines():
+            top_ax.legend(fontsize=7, facecolor=_BG, labelcolor=_FG)
         self.figure.tight_layout()
         self.canvas.draw_idle()
+
+
+def _value(values, axis_index: int) -> float:
+    """One axis of a per-axis tuple, NaN (a gap in the line) when absent."""
+    if values is None or values[axis_index] is None:
+        return float("nan")
+    return values[axis_index]
