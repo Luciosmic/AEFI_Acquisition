@@ -274,6 +274,12 @@ class FrequencySweepPanel(QWidget):
         self.lbl_status.setStyleSheet(_ERROR if message.startswith("Erreur") else _MUTED)
         self.lbl_status.setText(message)
 
+    def set_instrument_reference(self, view) -> None:
+        """`view`: InstrumentReferenceViewModel (text, can_use, can_stop)."""
+        self.lbl_reference.setText(view.text)
+        self.btn_use_reference.setEnabled(view.can_use)
+        self.btn_stop_reference.setEnabled(view.can_stop)
+
     def add_point(self, point) -> None:
         self._points.append(point)
         self._draw()
