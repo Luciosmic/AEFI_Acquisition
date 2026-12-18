@@ -1,6 +1,6 @@
 ---
 type: value-object::solidai-ddd
-tldr: "La réponse propre de l'instrument (I et Q par axe) mesurée par un balayage référence instrument terminé, avec son mode et ses niveaux d'excitation ; la rend à une fréquence et un niveau donnés, et la soustrait d'une mesure pour donner le signal utile."
+tldr: "La réponse moyenne (I et Q par axe) d'un balayage terminé — référence instrument, fond ou mesure objet —, avec son mode, ses niveaux d'excitation, son rôle et sa hauteur de table ; la rend à une fréquence et un niveau donnés, la soustrait d'une mesure (signal utile) ou y rapporte une mesure (variation relative en phase et en quadrature)."
 code: ["[[src/domain/frequency_sweep/value_objects/instrument_reference/instrument_reference.py]]"]
 cause_de_changement: regle-metier
 part_of: "[[src/domain/frequency_sweep/frequency_sweep_intention]]"
