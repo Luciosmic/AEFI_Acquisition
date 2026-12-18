@@ -1366,6 +1366,7 @@ class ScanApplicationService:
                 "end_x": end.x,
                 "end_y": end.y,
                 "instrument_reference": self._useful_signal_note,
+                "useful_signal": self._useful_signal_conditions is not None,
             })
 
         elif isinstance(event, ScanStarted):
@@ -1379,6 +1380,7 @@ class ScanApplicationService:
                 "y_max": event.config.scan_zone.y_max,
                 "y_nb_points": event.config.y_nb_points,
                 "instrument_reference": self._useful_signal_note,
+                "useful_signal": self._useful_signal_conditions is not None,
             })
 
         elif isinstance(event, AefiLinePreviewPointAcquired):
