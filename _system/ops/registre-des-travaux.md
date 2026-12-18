@@ -9,6 +9,9 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : Points 1 et 3 codés (place du banc par configurateur, alerte au montage d'une autre pièce) ; point 2 déjà tenu. Attend l'essai de l'alerte au banc après relance de l'application.
   Éviter : `src/application/shared/hardware_configuration_service/`, `src/infrastructure/acquisition_conditions_reader/`.
 
+- **2026-12-18 19:02 — Compensation en fréquence par table.** Repos : aefi-acquisition. Plan : `AEFI_Acquisition_dev\_system\ops\traces\acquisition-en-frequence\plan - acquisition en frequence.md`. Session : `ab5c74f8-d2ce-44bc-bfa1-a7feb3a9ee11`.
+  État : Démarrage : table H(f) tirée d'un balayage de référence instrument, enregistrée en calibration, appliquée en logiciel (décision humaine 2026-12-09 : partout, export brut). Tranche 1 : domaine + lecture continue.
+
 ## En attente
 
 - **2026-11-27 18:20 — Accélérer la boucle d'acquisition logicielle.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-accelerer-la-boucle-d-acquisition/`. Session : `ba41e867-56a6-41db-bf6f-2257fc382482`.
