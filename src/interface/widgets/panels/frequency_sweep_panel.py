@@ -76,6 +76,8 @@ def parse_frequency_list(text: str) -> Tuple[float, ...]:
 class FrequencySweepPanel(QWidget):
     start_requested = Signal(object)  # dict of the request fields
     stop_requested = Signal()
+    use_reference_requested = Signal()
+    stop_reference_requested = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
