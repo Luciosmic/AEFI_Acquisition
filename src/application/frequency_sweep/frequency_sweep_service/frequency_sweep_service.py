@@ -277,7 +277,7 @@ class FrequencySweepService(IApiFrequencySweepService):
                 self._fail(str(error))
                 return
             status = "completed" if sweep.is_completed else "cancelled"
-            if sweep.is_completed and sweep.role is FrequencySweepRole.INSTRUMENT_REFERENCE:
+            if sweep.is_completed:
                 self._keep_instrument_reference(sweep, points)
             result = self._finish(sweep, status, None, points, samples)
             if self._output_port is not None:
