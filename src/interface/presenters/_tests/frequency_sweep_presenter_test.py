@@ -28,6 +28,18 @@ class FakeFrequencySweepService(IApiFrequencySweepService):
     def stop_sweep(self):
         self.stops += 1
 
+    reference_state = InstrumentReferenceStateDTO(last_reference=None, active_reference=None)
+    reference_commands: list = []
+
+    def use_last_instrument_reference_for_scans(self):
+        self.reference_commands = self.reference_commands + ["use"]
+
+    def stop_using_instrument_reference_for_scans(self):
+        self.reference_commands = self.reference_commands + ["stop"]
+
+    def get_instrument_reference_state(self):
+        return self.reference_state
+
 
 class TestFrequencySweepPresenter(unittest.TestCase):
     def setUp(self):
