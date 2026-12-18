@@ -367,7 +367,7 @@ class TestInstrumentReferenceForScans(TestFrequencySweepService):
 
     def test_a_stopped_sweep_is_not_offered(self) -> None:
         service = self._service()
-        service.start_sweep(REQUEST)  # background
+        # even an instrument reference, when stopped before its end
         self.output = RecordingOutputPort(on_point=lambda p: service.stop_sweep())
         service.set_output_port(self.output)
         service.start_sweep(self._reference_request())  # stopped after one frequency
