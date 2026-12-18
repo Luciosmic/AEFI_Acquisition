@@ -61,6 +61,13 @@ def to_view_model(point: FrequencyPointDTO) -> FrequencyPointViewModel:
     )
 
 
+def _percent(relative, part: int):
+    """One part (0: real, 1: imaginary) of the per-axis relative change, in %."""
+    if relative is None:
+        return None
+    return tuple(None if axis is None else 100.0 * axis[part] for axis in relative)
+
+
 @dataclass(frozen=True)
 class InstrumentReferenceViewModel:
     """The reference for the scans, as the panel shows it: one line of text,
