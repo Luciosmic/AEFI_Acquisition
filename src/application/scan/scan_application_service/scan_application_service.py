@@ -1497,7 +1497,7 @@ class ScanApplicationService:
             self._useful_signal_note = f"référence instrument NON soustraite : {getattr(error, 'reason', error)}"
             logger.warning("ScanApplicationService: %s", self._useful_signal_note)
             return
-        self._useful_signal_conditions = conditions
+        self._useful_signal_conditions = (reference, conditions)
         self._useful_signal_note = f"signal utile = mesure − {reference.describe()}, à {parameters.frequency:g} Hz"
         logger.info("ScanApplicationService: %s", self._useful_signal_note)
 
