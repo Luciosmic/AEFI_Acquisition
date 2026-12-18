@@ -29,3 +29,16 @@ class IApiFrequencySweepService(ABC):
     @abstractmethod
     def stop_sweep(self) -> None:
         """Stop after the frequency being acquired; what was acquired is exported."""
+
+    @abstractmethod
+    def use_last_instrument_reference_for_scans(self) -> None:
+        """Subtract the last completed instrument reference from the next scans
+        (refused through the output port if there is none)."""
+
+    @abstractmethod
+    def stop_using_instrument_reference_for_scans(self) -> None:
+        """The next scans no longer subtract any reference."""
+
+    @abstractmethod
+    def get_instrument_reference_state(self) -> InstrumentReferenceStateDTO:
+        """Query: the reference available for the scans, and the one subtracted."""
