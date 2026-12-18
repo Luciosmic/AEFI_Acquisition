@@ -356,6 +356,7 @@ class FrequencySweepService(IApiFrequencySweepService):
         if self._output_port is not None:
             self._output_port.present_frequency_sweep_step(
                 f"Fréquence {index + 1}/{len(sweep.grid)} : {frequency_hz:g} Hz…"
+                + (f" — {self._sweep_reference_note}" if self._sweep_reference_note else "")
             )
         applied = self._excitation_service.set_excitation(
             operator.mode, operator.level_s1_s2.value, operator.level_s3_s4.value, frequency_hz, controller=CONTROLLER,
