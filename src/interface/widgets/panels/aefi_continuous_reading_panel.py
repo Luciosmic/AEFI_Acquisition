@@ -189,7 +189,7 @@ class AefiContinuousReadingPanel(QWidget):
             cb = QPushButton(ch["label"])
             cb.setCheckable(True)
             # In-phase and quadrature both shown by default (operator's request, 2026-12-18)
-            cb.setChecked("In-Phase" in ch["name"])
+            cb.setChecked(True)
             cb.setStyleSheet(f"QPushButton {{ color: {ch['color']}; font-weight: bold; padding: 1px 6px; }}"
                              f"QPushButton:checked {{ border: 2px solid {ch['color']}; }}")
             cb.clicked.connect(self._on_channel_toggled)
