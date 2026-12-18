@@ -311,6 +311,12 @@ class ScanApplicationService:
         self._event_bus.subscribe("aefilinepreviewpointacquired", self._on_domain_event)
         self._event_bus.subscribe("aefilineabandoned", self._on_domain_event)
         self._event_bus.subscribe("scanclosurefailed", self._on_scan_closure_failed)
+        # Instrument reference chosen for the next scans, and how it applies to the scan in progress
+        # (excitation frozen at its start): (reference, frequency, mode, level S1-S2, level S3-S4) or None.
+        self._instrument_reference = None
+        self._useful_signal_conditions = None
+        self._useful_signal_note: Optional[str] = None
+        self._event_bus.subscribe(INSTRUMENT_REFERENCE_FOR_SCANS_CHANGED_TOPIC, self._on_instrument_reference_changed)
 
     def set_output_port(self, output_port: IScanOutputPort) -> None:
         self._output_port = output_port
