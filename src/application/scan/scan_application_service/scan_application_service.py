@@ -1397,6 +1397,7 @@ class ScanApplicationService:
 
         elif isinstance(event, ScanPointAcquired):
             value = self._voltage_value(event.measurement)
+            value.update(self._useful_signal(value))
             b = event.baseline_measurement
             if b is not None:
                 # Differential mode only — exposed as its own channel so the
