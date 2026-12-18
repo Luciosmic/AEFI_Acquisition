@@ -38,6 +38,16 @@ class FrequencyPointViewModel:
     frequency_hz: float
     amplitude_v: Tuple[float, float, float]
     phase_deg: Tuple[float, float, float]
+    # Against the active reference, per axis, in %: real part (in phase with the reference) and
+    # imaginary part (quadrature) of S_measured / S_reference - 1; None for an axis weak in the
+    # reference. None as a whole: no reference applies, the raw amplitude and phase are plotted.
+    in_phase_percent: Optional[Tuple[Optional[float], Optional[float], Optional[float]]] = None
+    quadrature_percent: Optional[Tuple[Optional[float], Optional[float], Optional[float]]] = None
+
+    @property
+    def is_relative(self) -> bool:
+        """Plot this point against the reference (in %) rather than raw."""
+        return self.in_phase_percent is not None
 
 
 def to_view_model(point: FrequencyPointDTO) -> FrequencyPointViewModel:
