@@ -306,6 +306,7 @@ class FrequencySweepService(IApiFrequencySweepService):
         operator = self._excitation_service.get_current_parameters()
         applied = self._excitation_service.get_applied_excitation()
         self._sweep_excitation = (operator.mode, applied.level_s1_s2_percent, applied.level_s3_s4_percent)
+        self._sweep_reference, self._sweep_reference_note = self._reference_for_this_sweep(sweep)
         events: "queue.Queue" = queue.Queue()
 
         def _on_sample(event) -> None:
