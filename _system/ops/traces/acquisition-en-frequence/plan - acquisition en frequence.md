@@ -1,7 +1,7 @@
 # Plan — Acquisition en fréquence
 
 **État :** tranche 1 au banc le 2026-11-12 (un balayage court terminé et exporté) ; rôle « Mesure objet » ajouté (objet du registre + lift-off, exportés) — première moitié de la tranche 2, la différence objet − fond se fait encore à l'analyse. Le 2026-11-13 : grille en points par décade ou en liste de fréquences ; le fond se fait avec le support de l'objet en place.
-**Prochaine action :** au banc, la chaîne complète : deux références instrument à la suite (superposition), un fond, une mesure objet à la même hauteur ; puis coder le choix du fond et la différence affichée (seconde moitié de la tranche 2). Constat du premier essai : à 100 Hz l'écart-type vaut un quart du signal (0,1 V pour 0,4 V), contre 0,0006 V à 10 kHz — revoir la borne basse ou N.
+**Prochaine action :** (2026-12-18) la référence instrument se soustrait aux scans suivants (onglet Balayage, « Soustraire aux scans suivants », voies useful_* du scan, livré sur main 3464cd9b) : l'essayer au banc ; puis noter la référence dans l'export du scan, et la table H(f) de compensation (trace `2026-12-18-soustraire-la-reference-instrument-au-scan`). Avant : au banc, la chaîne complète : deux références instrument à la suite (superposition), un fond, une mesure objet à la même hauteur ; puis coder le choix du fond et la différence affichée (seconde moitié de la tranche 2). Constat du premier essai : à 100 Hz l'écart-type vaut un quart du signal (0,1 V pour 0,4 V), contre 0,0006 V à 10 kHz — revoir la borne basse ou N.
 
 ## Pourquoi
 
