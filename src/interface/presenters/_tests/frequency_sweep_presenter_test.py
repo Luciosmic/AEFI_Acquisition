@@ -119,6 +119,41 @@ class TestFrequencySweepPresenter(unittest.TestCase):
         self.assertIn("arrêté avant la fin", self.messages[0])
         self.assertTrue(self.messages[1].startswith("Erreur"))
 
+    def test_a_point_related_to_the_reference_is_shown_in_percent(self):
+        self.presenter.present_frequency_point_measured(FrequencyPointDTO(
+            0, 100.0, 3, (1.0,) * 6, (0.0,) * 6, None,
+            relative_to_reference=((0.1, -0.02), None, (-0.005, 0.25)),
+        ))
+        (view,) = self.points
+        self.assertTrue(view.is_relative)
+        self.assertEqual(view.in_phase_percent[1], None)  # Y weak in the reference: not plotted
+        self.assertAlmostEqual(view.in_phase_percent[0], 10.0)
+        self.assertAlmostEqual(view.quadrature_percent[0], -2.0)
+        self.assertAlmostEqual(view.in_phase_percent[2], -0.5)
+        self.assertAlmostEqual(view.quadrature_percent[2], 25.0)
+
+    def test_a_point_without_reference_keeps_the_raw_plot(self):
+        self.presenter.present_frequency_point_measured(
+            FrequencyPointDTO(0, 100.0, 3, (3.0, 0.0, 0.0, 4.0, 1.0, 0.0), (0.0,) * 6, None)
+        )
+        (view,) = self.points
+        self.assertFalse(view.is_relative)
+        self.assertIsNone(view.in_phase_percent)
+
+    def test_the_end_message_says_why_the_reference_was_not_applied(self):
+        self.presenter.present_frequency_sweep_ended(FrequencySweepResultDTO(
+            sweep_id="s", role="background", table_height_mm=982.0, status="completed", points=(), export_path="C:/x",
+            reference_note="référence non appliquée : mode d'excitation Y_DIR, la référence est en X_DIR",
+        ))
+        self.assertIn("référence non appliquée : mode", self.messages[-1])
+
+    def test_without_reference_the_text_does_not_ask_for_an_instrument_reference(self):
+        views = []
+        self.presenter.instrument_reference_changed.connect(views.append)
+        self.presenter.present_instrument_reference_state(InstrumentReferenceStateDTO(None, None))
+        self.assertNotIn("Référence instrument", views[0].text)
+        self.assertIn("jusqu'au bout", views[0].text)
+
     def test_stop_is_forwarded(self):
         self.presenter.on_stop_requested()
         self.assertEqual(self.service.stops, 1)
