@@ -55,6 +55,11 @@ class FrequencyPointDTO:
     mean_v: Tuple[float, ...]
     std_v: Tuple[float, ...]
     reference_phase_offset_deg: Optional[float]
+    # Display only, never exported. Per axis X, Y, Z: (real, imaginary) of
+    # S_measured / S_reference(f) - 1 (fractions) against the active reference,
+    # None for an axis weak in the reference or a frequency outside its range;
+    # None as a whole when no reference applies to the sweep.
+    relative_to_reference: Optional[Tuple[Optional[Tuple[float, float]], ...]] = None
 
 
 @dataclass(frozen=True)
