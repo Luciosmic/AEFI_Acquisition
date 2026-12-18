@@ -13,6 +13,13 @@ CHANNELS = ("x_in_phase", "y_in_phase", "z_in_phase", "x_quadrature", "y_quadrat
 
 # Two excitation pairs are in the same level ratio as the reference within this relative gap.
 LEVEL_RATIO_TOLERANCE = 0.01
+# An axis whose reference is below this fraction of the strongest axis carries almost no primary
+# field (e.g. Y in X_DIR mode): a ratio to it means nothing.
+WEAK_AXIS_FRACTION = 0.05
+# Two table heights (operator readings, mm) are the same within this gap.
+TABLE_HEIGHT_TOLERANCE_MM = 1.0
+AXES = ("x", "y", "z")
+_ROLE_LABELS = {"instrument_reference": "référence instrument", "background": "fond", "object_measurement": "mesure objet"}
 
 
 @dataclass(frozen=True)
