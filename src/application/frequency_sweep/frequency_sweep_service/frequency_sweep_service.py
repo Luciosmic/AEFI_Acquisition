@@ -29,6 +29,7 @@ from application.frequency_sweep.frequency_sweep_service.dtos.frequency_sweep_dt
     FrequencySweepRequestDTO,
     FrequencySweepResultDTO,
     FrequencySweepSampleDTO,
+    InstrumentReferenceStateDTO,
 )
 from application.frequency_sweep.frequency_sweep_service.i_api_frequency_sweep_service import IApiFrequencySweepService
 from application.frequency_sweep.frequency_sweep_service.ports.i_frequency_sweep_export_port import IFrequencySweepExportPort
