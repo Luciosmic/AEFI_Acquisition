@@ -267,6 +267,8 @@ class FrequencySweepService(IApiFrequencySweepService):
     def _run(self, sweep: FrequencySweep, request: FrequencySweepRequestDTO) -> None:
         self._activity = None
         self._export_location = None
+        self._sweep_reference = None
+        self._sweep_reference_note = None
         points: List[FrequencyPointDTO] = []
         samples: List[FrequencySweepSampleDTO] = []
         try:
