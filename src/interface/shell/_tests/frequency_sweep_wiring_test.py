@@ -11,6 +11,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
+from application.frequency_sweep.frequency_sweep_service.dtos.frequency_sweep_dtos import InstrumentReferenceStateDTO
 from application.frequency_sweep.frequency_sweep_service.i_api_frequency_sweep_service import IApiFrequencySweepService
 from application.measured_object_registry.measured_object_service.dtos.measured_object_dto import MeasuredObjectDTO
 from interface.presenters.frequency_sweep_presenter import FrequencySweepPresenter
