@@ -393,6 +393,7 @@ class ScanApplicationService:
                 logger.warning("ScanApplicationService: scan refused — %s", taken.error)
                 return False
             self._control_releases = taken.value
+            self._prepare_useful_signal()
 
             self._acquired_count = 0
             self._pause_epoch = 0
