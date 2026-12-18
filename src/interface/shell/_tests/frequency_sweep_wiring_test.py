@@ -11,6 +11,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
+from application.frequency_sweep.frequency_sweep_service.dtos.frequency_sweep_dtos import InstrumentReferenceStateDTO
 from application.frequency_sweep.frequency_sweep_service.i_api_frequency_sweep_service import IApiFrequencySweepService
 from application.measured_object_registry.measured_object_service.dtos.measured_object_dto import MeasuredObjectDTO
 from interface.presenters.frequency_sweep_presenter import FrequencySweepPresenter
@@ -34,6 +35,15 @@ class RecordingSweepService(IApiFrequencySweepService):
 
     def stop_sweep(self):
         self._received.append("stop")
+
+    def use_last_instrument_reference_for_scans(self):
+        self._received.append("use reference")
+
+    def stop_using_instrument_reference_for_scans(self):
+        self._received.append("stop reference")
+
+    def get_instrument_reference_state(self):
+        return InstrumentReferenceStateDTO(last_reference="réf A", active_reference=None)
 
 
 def _compose(panel, received) -> None:
@@ -59,6 +69,16 @@ def test_a_click_on_start_reaches_the_service_after_composition_returned():
     (request,) = received
     assert (request.role, request.table_height_mm) == ("instrument_reference", 60.0)
     assert not panel.btn_start.isEnabled()  # running: fields locked until the sweep ends
+
+
+def test_a_click_on_subtract_reaches_the_service_after_composition_returned():
+    received = []
+    panel = _composed_panel(received)
+    assert "réf A" in panel.lbl_reference.text() and panel.btn_use_reference.isEnabled()
+
+    QTest.mouseClick(panel.btn_use_reference, Qt.MouseButton.LeftButton)
+
+    assert received == ["use reference"]
 
 
 def test_a_frequency_list_typed_by_the_operator_reaches_the_service():

@@ -78,3 +78,14 @@ class FrequencySweepResultDTO:
     status: str
     points: Tuple[FrequencyPointDTO, ...]
     export_path: Optional[str]
+
+
+@dataclass(frozen=True)
+class InstrumentReferenceStateDTO:
+    """The instrument reference for the scans, in clear. `last_reference`:
+    the last completed instrument-reference sweep, usable for the scans
+    (None: none yet); `active_reference`: the one subtracted from the next
+    scans (None: nothing subtracted)."""
+
+    last_reference: Optional[str]
+    active_reference: Optional[str]

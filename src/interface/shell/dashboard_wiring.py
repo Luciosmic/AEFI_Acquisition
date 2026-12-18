@@ -364,7 +364,11 @@ def wire_dashboard(
                 config["y_min"], config["y_max"], config["y_nb_points"],
             )
         for panel in aefi_voltage_panels + electric_field_panels:
-            getattr(panel, init)(*geometry)
+            # Instrument reference subtracted: the useful_* channels first (shown by default), raw ones after.
+            channels = None
+            if config.get("useful_signal") and panel in aefi_voltage_panels:
+                channels = tuple("useful_" + c for c in panel.VOLTAGE_CHANNELS) + tuple(panel.VOLTAGE_CHANNELS)
+            getattr(panel, init)(*geometry, channels=channels)
 
     def on_scan_progress_viz(current, total, data):
         # data has 'x', 'y', 'value'. Deferred redraw: a panel redraws on its
@@ -461,6 +465,9 @@ def wire_frequency_sweep(panel, presenter: FrequencySweepPresenter) -> None:
     presenter.running_changed.connect(panel.set_running)
     presenter.status_message.connect(panel.set_status_message)
     presenter.point_measured.connect(panel.add_point)
+    panel.use_reference_requested.connect(presenter.on_use_reference_requested)
+    panel.stop_reference_requested.connect(presenter.on_stop_reference_requested)
+    presenter.instrument_reference_changed.connect(panel.set_instrument_reference)
     presenter.refresh_state()
 
 

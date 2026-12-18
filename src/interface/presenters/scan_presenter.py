@@ -79,7 +79,8 @@ class ScanPresenter(QObject, IScanOutputPort, metaclass=QABCMeta):
         self._point_durations = []
         
         self.scan_started.emit(scan_id, config)
-        self.status_updated.emit(f"Scan started (ID: {scan_id})")
+        note = config.get("instrument_reference")
+        self.status_updated.emit(f"Scan started (ID: {scan_id})" + (f" — {note}" if note else ""))
         
     def present_scan_progress(self, current_point_index: int, total_points: int, point_data: Any) -> None:
         self.scan_progress.emit(current_point_index, total_points, point_data)

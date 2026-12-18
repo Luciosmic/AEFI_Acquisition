@@ -19,6 +19,8 @@ Orchestrer le cycle de vie d'un scan 2D step-by-step. Ce service est le point ce
 - S'abonner aux événements domain publiés sur `IDomainEventBus` et les forwarder vers `IScanOutputPort` (Presenter).
 - Exposer une query `get_status() → ScanStatusDTO` sans dépendance infrastructure.
 
+- Signal utile : écoute `InstrumentReferenceForScansChanged` ; au démarrage d'un scan, fige la référence choisie avec la fréquence, le mode et les niveaux appliqués du scan, et dit en clair dans la config de `present_scan_started` (`instrument_reference`, `useful_signal`) si elle s'applique et sinon pourquoi. Chaque point présenté porte alors les voies `useful_*` = mesure − référence (calcul de `InstrumentReference`). Affichage seul : l'export reste brut.
+
 ## Design
 
 - **Injection de dépendances** : `IMotionPort`, `IAcquisitionPort`, `IDomainEventBus`, `IScanExecutor`, `IScanOutputPort` sont tous injectés au constructeur.

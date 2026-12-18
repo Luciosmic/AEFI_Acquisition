@@ -18,6 +18,7 @@ from application.frequency_sweep.frequency_sweep_service.dtos.frequency_sweep_dt
     FrequencyPointDTO,
     FrequencySweepRequestDTO,
     FrequencySweepResultDTO,
+    InstrumentReferenceStateDTO,
 )
 from application.frequency_sweep.frequency_sweep_service.i_api_frequency_sweep_service import IApiFrequencySweepService
 from application.frequency_sweep.frequency_sweep_service.ports.i_frequency_sweep_output_port import IFrequencySweepOutputPort
@@ -48,6 +49,27 @@ def to_view_model(point: FrequencyPointDTO) -> FrequencyPointViewModel:
     )
 
 
+@dataclass(frozen=True)
+class InstrumentReferenceViewModel:
+    """The reference for the scans, as the panel shows it: one line of text,
+    and which of the two buttons is available."""
+
+    text: str
+    can_use: bool
+    can_stop: bool
+
+
+def to_reference_view_model(state: InstrumentReferenceStateDTO) -> InstrumentReferenceViewModel:
+    if state.active_reference is not None:
+        text = f"Soustraite aux scans suivants : {state.active_reference}"
+    elif state.last_reference is not None:
+        text = f"Disponible, non soustraite : {state.last_reference}"
+    else:
+        text = "Aucune référence : lancer un balayage « Référence instrument » jusqu'au bout."
+    can_use = state.last_reference is not None and state.last_reference != state.active_reference
+    return InstrumentReferenceViewModel(text=text, can_use=can_use, can_stop=state.active_reference is not None)
+
+
 def unwrap_deg(phase_deg: float, previous_deg: float) -> float:
     """`phase_deg` shifted by the multiple of 360° that puts it within 180° of
     `previous_deg`: atan2 folds the phase into ]-180°, 180°], so a phase near
@@ -60,6 +82,7 @@ class FrequencySweepPresenter(QObject, IFrequencySweepOutputPort, metaclass=QABC
     request_defaults = Signal(object, object)  # FrequencySweepRequestDTO, role labels ((id, label), ...)
     status_message = Signal(str)
     point_measured = Signal(object)  # FrequencyPointViewModel
+    instrument_reference_changed = Signal(object)  # InstrumentReferenceViewModel
 
     def __init__(self, service: IApiFrequencySweepService):
         super().__init__()
@@ -70,6 +93,18 @@ class FrequencySweepPresenter(QObject, IFrequencySweepOutputPort, metaclass=QABC
     def refresh_state(self) -> None:
         """Pre-fill the panel with the default request (one source: the DTO)."""
         self.request_defaults.emit(FrequencySweepRequestDTO(), ROLE_LABELS)
+        self.present_instrument_reference_state(self._service.get_instrument_reference_state())
+
+    @Slot()
+    def on_use_reference_requested(self) -> None:
+        self._service.use_last_instrument_reference_for_scans()
+
+    @Slot()
+    def on_stop_reference_requested(self) -> None:
+        self._service.stop_using_instrument_reference_for_scans()
+
+    def present_instrument_reference_state(self, state: InstrumentReferenceStateDTO) -> None:
+        self.instrument_reference_changed.emit(to_reference_view_model(state))
 
     @Slot(object)
     def on_start_requested(self, parameters: dict) -> None:

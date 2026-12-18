@@ -29,6 +29,7 @@ from application.frequency_sweep.frequency_sweep_service.dtos.frequency_sweep_dt
     FrequencySweepRequestDTO,
     FrequencySweepResultDTO,
     FrequencySweepSampleDTO,
+    InstrumentReferenceStateDTO,
 )
 from application.frequency_sweep.frequency_sweep_service.i_api_frequency_sweep_service import IApiFrequencySweepService
 from application.frequency_sweep.frequency_sweep_service.ports.i_frequency_sweep_export_port import IFrequencySweepExportPort
@@ -45,6 +46,10 @@ from application.shared.exclusive_control.exclusive_control import take_all
 from application.shared.ports.i_async_task_runner import IAsyncTaskRunner
 from application.shared.settled_sample_collection.settled_sample_collection import collect_settled_samples
 from domain.frequency_sweep.frequency_sweep import FrequencySweep
+from domain.frequency_sweep.events.instrument_reference_for_scans_changed.instrument_reference_for_scans_changed import (
+    InstrumentReferenceForScansChanged,
+)
+from domain.frequency_sweep.value_objects.instrument_reference.instrument_reference import InstrumentReference
 from domain.frequency_sweep.value_objects.frequency_grid.frequency_grid import FrequencyGrid
 from domain.frequency_sweep.value_objects.frequency_sweep_id.frequency_sweep_id import FrequencySweepId
 from domain.frequency_sweep.value_objects.frequency_sweep_role.frequency_sweep_role import FrequencySweepRole
@@ -56,6 +61,7 @@ from domain.shared_kernel.excitation.value_objects.excitation_mode import Excita
 from domain.shared_kernel.excitation.value_objects.phase_angle import PhaseAngle
 
 AEFI_VOLTAGE_SAMPLE_ACQUIRED_TOPIC = "aefivoltagesampleacquired"
+INSTRUMENT_REFERENCE_FOR_SCANS_CHANGED_TOPIC = "instrumentreferenceforscanschanged"
 # Owner name of the excitation and the acquisition stream while sweeping.
 CONTROLLER = "balayage en fréquence"
 MIN_SAMPLES_PER_FREQUENCY = 3
@@ -108,6 +114,11 @@ class FrequencySweepService(IApiFrequencySweepService):
         self._activity_conditions = AcquisitionConditionsDTO()
         self._activity_software: Optional[SoftwareProvenanceDTO] = None
         self._export_location: Optional[str] = None
+        # Excitation of the sweep in progress (mode, applied levels S1-S2, S3-S4), kept with its reference.
+        self._sweep_excitation: Optional[Tuple[ExcitationMode, float, float]] = None
+        # The last completed instrument reference, and the one subtracted from the next scans.
+        self._last_reference: Optional[InstrumentReference] = None
+        self._active_reference: Optional[InstrumentReference] = None
 
     def set_output_port(self, output_port: IFrequencySweepOutputPort) -> None:
         self._output_port = output_port
@@ -153,6 +164,60 @@ class FrequencySweepService(IApiFrequencySweepService):
             return
         logger.info("FrequencySweepService: Command stop_sweep (after the frequency being acquired)")
         self._stop_requested.set()
+
+    def use_last_instrument_reference_for_scans(self) -> None:
+        if self._last_reference is None:
+            logger.info("FrequencySweepService: Command use_last_instrument_reference_for_scans but none. Doing nothing.")
+            if self._output_port is not None:
+                self._output_port.present_frequency_sweep_failed(
+                    "aucune référence instrument terminée : lancer d'abord un balayage « Référence instrument »"
+                )
+            return
+        logger.info(
+            "FrequencySweepService: Command use_last_instrument_reference_for_scans sweep_id=%s",
+            self._last_reference.sweep_id,
+        )
+        self._set_active_reference(self._last_reference)
+
+    def stop_using_instrument_reference_for_scans(self) -> None:
+        logger.info("FrequencySweepService: Command stop_using_instrument_reference_for_scans")
+        self._set_active_reference(None)
+
+    def get_instrument_reference_state(self) -> InstrumentReferenceStateDTO:
+        return InstrumentReferenceStateDTO(
+            last_reference=self._last_reference.describe() if self._last_reference is not None else None,
+            active_reference=self._active_reference.describe() if self._active_reference is not None else None,
+        )
+
+    def _set_active_reference(self, reference: Optional[InstrumentReference]) -> None:
+        self._active_reference = reference
+        self._event_bus.publish(
+            INSTRUMENT_REFERENCE_FOR_SCANS_CHANGED_TOPIC, InstrumentReferenceForScansChanged(reference=reference)
+        )
+        self._present_reference_state()
+
+    def _present_reference_state(self) -> None:
+        if self._output_port is not None:
+            self._output_port.present_instrument_reference_state(self.get_instrument_reference_state())
+
+    def _keep_instrument_reference(self, sweep: FrequencySweep, points: Sequence[FrequencyPointDTO]) -> None:
+        """A completed instrument reference becomes the one offered for the
+        scans (the operator decides to subtract it)."""
+        if self._sweep_excitation is None or not points:
+            return
+        mode, level_s1_s2, level_s3_s4 = self._sweep_excitation
+        try:
+            self._last_reference = InstrumentReference(
+                sweep_id=str(sweep.id), mode=mode,
+                applied_level_s1_s2_percent=level_s1_s2, applied_level_s3_s4_percent=level_s3_s4,
+                frequencies_hz=tuple(point.frequency_hz for point in points),
+                values_v=tuple(tuple(point.mean_v) for point in points),
+            )
+        except ValueError as error:
+            logger.warning("FrequencySweepService: sweep_id=%s not usable as a reference: %s", sweep.id, error)
+            return
+        logger.info("FrequencySweepService: sweep_id=%s kept as the instrument reference offered for scans", sweep.id)
+        self._present_reference_state()
 
     def _new_sweep(self, request: FrequencySweepRequestDTO):
         """The sweep to run, or the reason it is refused."""
@@ -202,6 +267,8 @@ class FrequencySweepService(IApiFrequencySweepService):
                 self._fail(str(error))
                 return
             status = "completed" if sweep.is_completed else "cancelled"
+            if sweep.is_completed and sweep.role is FrequencySweepRole.INSTRUMENT_REFERENCE:
+                self._keep_instrument_reference(sweep, points)
             result = self._finish(sweep, status, None, points, samples)
             if self._output_port is not None:
                 self._output_port.present_frequency_sweep_ended(result)
@@ -225,6 +292,8 @@ class FrequencySweepService(IApiFrequencySweepService):
         Restores the operator's frequency and the acquisition stream whatever happens."""
         started_at = _now()
         operator = self._excitation_service.get_current_parameters()
+        applied = self._excitation_service.get_applied_excitation()
+        self._sweep_excitation = (operator.mode, applied.level_s1_s2_percent, applied.level_s3_s4_percent)
         events: "queue.Queue" = queue.Queue()
 
         def _on_sample(event) -> None:

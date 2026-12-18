@@ -88,6 +88,11 @@ from .errors.motion_sync_error import (
 
 logger = logging.getLogger(__name__)
 
+# The operator chose the instrument reference subtracted from the next scans (frequency sweep tab).
+INSTRUMENT_REFERENCE_FOR_SCANS_CHANGED_TOPIC = "instrumentreferenceforscanschanged"
+# Prefix of the live channels "measured minus instrument reference" (display only, the export stays raw).
+USEFUL_CHANNEL_PREFIX = "useful_"
+
 # Owner name of the excitation and of the acquisition stream during a scan.
 SCAN_EXCITATION_CONTROLLER = "scan"
 
@@ -306,6 +311,12 @@ class ScanApplicationService:
         self._event_bus.subscribe("aefilinepreviewpointacquired", self._on_domain_event)
         self._event_bus.subscribe("aefilineabandoned", self._on_domain_event)
         self._event_bus.subscribe("scanclosurefailed", self._on_scan_closure_failed)
+        # Instrument reference chosen for the next scans, and how it applies to the scan in progress
+        # (excitation frozen at its start): (reference, frequency, mode, level S1-S2, level S3-S4) or None.
+        self._instrument_reference = None
+        self._useful_signal_conditions = None
+        self._useful_signal_note: Optional[str] = None
+        self._event_bus.subscribe(INSTRUMENT_REFERENCE_FOR_SCANS_CHANGED_TOPIC, self._on_instrument_reference_changed)
 
     def set_output_port(self, output_port: IScanOutputPort) -> None:
         self._output_port = output_port
@@ -382,6 +393,7 @@ class ScanApplicationService:
                 logger.warning("ScanApplicationService: scan refused — %s", taken.error)
                 return False
             self._control_releases = taken.value
+            self._prepare_useful_signal()
 
             self._acquired_count = 0
             self._pause_epoch = 0
@@ -1353,6 +1365,8 @@ class ScanApplicationService:
                 "start_y": start.y,
                 "end_x": end.x,
                 "end_y": end.y,
+                "instrument_reference": self._useful_signal_note,
+                "useful_signal": self._useful_signal_conditions is not None,
             })
 
         elif isinstance(event, ScanStarted):
@@ -1365,6 +1379,8 @@ class ScanApplicationService:
                 "y_min": event.config.scan_zone.y_min,
                 "y_max": event.config.scan_zone.y_max,
                 "y_nb_points": event.config.y_nb_points,
+                "instrument_reference": self._useful_signal_note,
+                "useful_signal": self._useful_signal_conditions is not None,
             })
 
         elif isinstance(event, AefiLinePreviewPointAcquired):
@@ -1383,6 +1399,7 @@ class ScanApplicationService:
 
         elif isinstance(event, ScanPointAcquired):
             value = self._voltage_value(event.measurement)
+            value.update(self._useful_signal(value))
             b = event.baseline_measurement
             if b is not None:
                 # Differential mode only — exposed as its own channel so the
@@ -1448,6 +1465,51 @@ class ScanApplicationService:
             "z_in_phase": m.voltage_z_in_phase,
             "z_quadrature": m.voltage_z_quadrature,
         }
+
+    # -- instrument reference subtracted from the live display ---------------------
+
+    def _on_instrument_reference_changed(self, event) -> None:
+        """The reference chosen in the frequency sweep tab applies from the next scan on."""
+        self._instrument_reference = event.reference
+        logger.info(
+            "ScanApplicationService: instrument reference for the next scans: %s",
+            event.reference.describe() if event.reference is not None else "none",
+        )
+
+    def _prepare_useful_signal(self) -> None:
+        """At scan start (excitation held, frozen for the scan): does the
+        chosen reference apply to this scan's frequency, mode and levels?
+        The answer, in clear, goes with ScanStarted."""
+        self._useful_signal_conditions = None
+        self._useful_signal_note = None
+        reference = self._instrument_reference
+        if reference is None:
+            return
+        if self._excitation_service is None:
+            self._useful_signal_note = "référence instrument NON soustraite : excitation inconnue"
+            return
+        parameters = self._excitation_service.get_current_parameters()
+        applied = self._excitation_service.get_applied_excitation()
+        conditions = (
+            parameters.frequency, parameters.mode, applied.level_s1_s2_percent, applied.level_s3_s4_percent,
+        )
+        try:
+            reference.expected_at(*conditions)
+        except ValueError as error:
+            self._useful_signal_note = f"référence instrument NON soustraite : {getattr(error, 'reason', error)}"
+            logger.warning("ScanApplicationService: %s", self._useful_signal_note)
+            return
+        self._useful_signal_conditions = (reference, conditions)
+        self._useful_signal_note = f"signal utile = mesure − {reference.describe()}, à {parameters.frequency:g} Hz"
+        logger.info("ScanApplicationService: %s", self._useful_signal_note)
+
+    def _useful_signal(self, measured: Dict[str, float]) -> Dict[str, float]:
+        """The `useful_*` channels of a point, or nothing when no reference applies."""
+        if self._useful_signal_conditions is None:
+            return {}
+        reference, conditions = self._useful_signal_conditions  # frozen at scan start
+        useful = reference.useful_signal(measured, *conditions)
+        return {USEFUL_CHANNEL_PREFIX + channel: value for channel, value in useful.items()}
 
     def _on_scan_completed(self, event: ScanCompleted) -> None:
         """The thin Scan completed: the step/line StepScan follows (no event of its own)."""
