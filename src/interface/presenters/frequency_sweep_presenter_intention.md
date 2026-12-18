@@ -11,7 +11,9 @@ Le panneau de balayage ne doit connaître ni le service ni les DTOs de mesure : 
 - Port de sortie : étape en cours, point mesuré (converti en `FrequencyPointViewModel` : amplitude √(I²+Q²) et phase atan2(Q, I) par axe, déroulée d'un point au suivant), fin (statut, nombre de fréquences, dossier d'export), échec.
 - La phase affichée est continue au long d'un balayage : atan2 la replie dans ]−180°, 180°], et une phase proche de ±180° sautait de 360° d'un point à l'autre. Chaque point reçoit le multiple de 360° qui le place à moins de 180° du point précédent du même axe ; le premier point d'un balayage garde sa valeur repliée.
 
-- Référence pour les scans : traduit l'état (référence proposée, référence soustraite) en une ligne de texte et en disponibilité des boutons « Soustraire aux scans suivants » et « Ne plus soustraire » (`InstrumentReferenceViewModel`), et relaie ces deux boutons au service.
+- Référence pour les scans et le tracé : traduit l'état (référence proposée — dernier balayage terminé, quel que soit son rôle —, référence active) en une ligne de texte et en disponibilité des boutons « Utiliser comme référence » et « Ne plus utiliser » (`InstrumentReferenceViewModel`), et relaie ces deux boutons au service. Le texte ne dit « référence instrument » que si c'en est une : la description vient de la référence, qui dit son rôle.
+- Tracé rapporté à la référence : quand le point porte sa variation relative (`relative_to_reference`), le modèle de vue la porte en % par axe (`in_phase_percent` : « en phase avec la référence », `quadrature_percent`), `None` pour un axe faible ; `is_relative` dit au panneau quel tracé faire. Sans variation relative, le point reste en amplitude et phase brutes.
+- Fin du balayage : la note sur la référence (non appliquée et pourquoi, hauteur de table différente) suit le message de fin ; pendant le balayage, elle arrive avec le message d'étape du service.
 
 ## Design
 
