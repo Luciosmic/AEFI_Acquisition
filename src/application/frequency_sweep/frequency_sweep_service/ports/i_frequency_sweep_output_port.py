@@ -40,3 +40,7 @@ class IFrequencySweepOutputPort(ABC):
 
     @abstractmethod
     def present_frequency_sweep_failed(self, reason: str) -> None: ...
+
+    @abstractmethod
+    def present_instrument_reference_state(self, state: InstrumentReferenceStateDTO) -> None:
+        """The reference available for the scans, and the one subtracted from them."""
