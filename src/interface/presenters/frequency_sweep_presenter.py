@@ -56,6 +56,8 @@ def to_view_model(point: FrequencyPointDTO) -> FrequencyPointViewModel:
         frequency_hz=point.frequency_hz,
         amplitude_v=tuple(math.hypot(i, q) for i, q in zip(in_phase, quadrature)),
         phase_deg=tuple(math.degrees(math.atan2(q, i)) for i, q in zip(in_phase, quadrature)),
+        in_phase_percent=_percent(point.relative_to_reference, 0),
+        quadrature_percent=_percent(point.relative_to_reference, 1),
     )
 
 
