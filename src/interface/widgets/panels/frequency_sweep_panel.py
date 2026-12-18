@@ -39,7 +39,16 @@ _EXPLANATION = (
     "la réponse I/Q moyenne par axe à chaque fréquence. Rôle « Référence instrument » : table en position "
     "basse, sans objet. Rôle « Fond » : table à la hauteur de travail, support de l'objet en place, sans objet. "
     "Rôle « Mesure objet » : même hauteur de table que le fond, objet posé sur son support. Excitation et flux "
-    "d'acquisition sont verrouillés pendant le balayage ; la fréquence de l'opérateur est rétablie à la fin."
+    "d'acquisition sont verrouillés pendant le balayage ; la fréquence de l'opérateur est rétablie à la fin. "
+    "Le dernier balayage terminé, quel que soit son rôle, peut servir de référence : le tracé des balayages "
+    "suivants lui est alors rapporté, en % en phase et en quadrature par axe."
+)
+REFERENCE_TOOLTIP = (
+    "Le dernier balayage terminé devient la référence active :\n"
+    "- soustraite aux scans suivants (voies « utiles »), à leur fréquence et leur niveau ;\n"
+    "- le tracé des balayages suivants lui est rapporté : (S_mesure / S_référence − 1) en %, par axe,\n"
+    "  en phase avec la référence en haut, en quadrature en bas. Un axe faible dans la référence n'est pas tracé.\n"
+    "S'applique au même mode et aux niveaux dans le même rapport ; sinon la raison s'affiche."
 )
 TABLE_HEIGHT_TOOLTIP = (
     "Hauteur de la table, en mm, lue sur le panneau de commande de la table.\n"
