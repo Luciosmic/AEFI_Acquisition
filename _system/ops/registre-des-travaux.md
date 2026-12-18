@@ -9,10 +9,6 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : Points 1 et 3 codés (place du banc par configurateur, alerte au montage d'une autre pièce) ; point 2 déjà tenu. Attend l'essai de l'alerte au banc après relance de l'application.
   Éviter : `src/application/shared/hardware_configuration_service/`, `src/infrastructure/acquisition_conditions_reader/`.
 
-- **2026-12-18 19:28 — Compensation en fréquence par table.** Repos : aefi-acquisition. Plan : `AEFI_Acquisition_dev\_system\ops\traces\acquisition-en-frequence\plan - acquisition en frequence.md`. Session : `ab5c74f8-d2ce-44bc-bfa1-a7feb3a9ee11`.
-  État : Soustraction de la référence instrument aux scans livrée sur main (3464cd9b) et dans C:\Users\manip\AEFI_Acquisition ; l'humain la teste au banc.
-  Prochaine action : Retour du banc sur les voies useful_* ; puis noter la référence soustraite dans l'export du scan, et coder la table H(f) de compensation (division, décision du 2026-12-09).
-
 ## En attente
 
 - **2026-11-27 18:20 — Accélérer la boucle d'acquisition logicielle.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-accelerer-la-boucle-d-acquisition/`. Session : `ba41e867-56a6-41db-bf6f-2257fc382482`.
@@ -28,4 +24,8 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : AD9106/ADS131A04 v0.3.1 (ports en unités physiques) ; AEFI branché sur feature/drivers-publies (95929863, poussée), 844 tests verts comme avant. Paquets typés : Arcus et LIDAR v0.1.1. Reste : essai au banc (LIDAR et carte MCU), puis fusion dans develop.
   Éviter : `src/infrastructure/hardware/micro_controller/mcu_serial_communicator.py`, `src/infrastructure/hardware/ad9106/ad9106_controller.py`, `src/infrastructure/hardware/ads131a04/ads131_controller.py`, `src/infrastructure/hardware/micro_controller/fake/fake_micro_controller.py`.
   Prochaine action : Humain : essai au banc depuis AEFI_Acquisition_dev_drivers (LIDAR de la sonde inertielle ; carte MCU : excitation, acquisition continue, coupure). Si bon : fusionner feature/drivers-publies dans develop. Puis LSM9DS1 (noms d'AEFI ?).
+
+- **2026-12-18 19:28 — Compensation en fréquence par table.** Repos : aefi-acquisition. Plan : `AEFI_Acquisition_dev\_system\ops\traces\acquisition-en-frequence\plan - acquisition en frequence.md`. Session : `ab5c74f8-d2ce-44bc-bfa1-a7feb3a9ee11`.
+  État : Soustraction de la référence aux scans livrée (main 3464cd9b, checkout du banc à jour) ; quadrature tracée par défaut en lecture continue sur main 50f3895c, checkout du banc à avancer à la prochaine fermeture de l'appli.
+  Prochaine action : Avancer C:\Users\manip\AEFI_Acquisition sur main (50f3895c) appli fermée ; retour du banc sur useful_* ; puis référence dans l'export du scan et table H(f) de compensation.
 
