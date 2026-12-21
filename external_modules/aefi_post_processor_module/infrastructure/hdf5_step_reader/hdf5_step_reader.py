@@ -11,7 +11,13 @@ import numpy as np
 
 from ...application.field_map_service.dtos.stored_step_dto import StoredStepDTO
 from ...application.field_map_service.ports.i_step_reader import IStepReader
-from ..hdf5_step_format.hdf5_step_format import DATA_DATASET, RAW_SCAN_GROUP, processing_store_path, step_group_name
+from ..hdf5_step_format.hdf5_step_format import (
+    DATA_DATASET,
+    JUMP_COMPENSATION_GROUP,
+    NOT_STEPS,
+    processing_store_path,
+    step_group_name,
+)
 
 logger = logging.getLogger(__name__)
 
