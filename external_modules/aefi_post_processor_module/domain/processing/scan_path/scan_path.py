@@ -62,7 +62,7 @@ def read_scan_path(rank: Optional[np.ndarray]) -> Tuple[Optional[ScanPath], Opti
         return None, MISSING_POINTS
     numbers, order = np.unique(inside, return_inverse=True)
     if len(numbers) != inside.size:
-        return None, REPEATED_POINTS
+        return None, REPEATED_NUMBERS
     order = order.reshape(inside.shape)
 
     for fast_axis, lines in (('x', order), ('y', order.T)):
