@@ -30,6 +30,15 @@ class FakeHdf5StepWriter(IStepWriter):
         self._steps[step_name] = (np.array(data), dict(metadata or {}))
         self._history.append(f"{step_name} @ {datetime.now().isoformat()}")
 
+    def save_jump_compensation(self, record: Dict[str, Any]) -> None:
+        self.jump_compensation = dict(record)
+
+    def save_filled_points(self, step_name: str, mask: np.ndarray) -> None:
+        if step_name not in self._steps:
+            raise KeyError(f"Processing step '{step_name}' not found in HDF5 file.")
+        self.filled_points[step_name] = np.array(mask, dtype=bool)
+        self._steps[step_name][1]['filled_points'] = int(np.count_nonzero(mask))
+
     def load_step(self, step_name: str) -> Tuple[np.ndarray, Dict[str, Any]]:
         if step_name not in self._steps:
             raise KeyError(f"Processing step '{step_name}' not found in HDF5 file.")
