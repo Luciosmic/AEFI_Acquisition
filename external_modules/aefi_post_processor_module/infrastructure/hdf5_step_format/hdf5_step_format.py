@@ -26,6 +26,17 @@ RAW_SCAN_GROUP = "raw_scan"
 RAW_POSITIONS_DATASET = "positions"
 RAW_VALUES_DATASET = "values"
 RAW_CHANNEL_NAMES_ATTR = "channel_names"
+RAW_ORDER_DATASET = "acquisition_order"  # number of each point in time; absent when the CSV does not give it
+
+# What was done about the jumps of the primary field: a group beside the steps, never a step. Scalars are attributes,
+# arrays are datasets, tables are JSON texts in datasets (an attribute holds 64 KB at most).
+JUMP_COMPENSATION_GROUP = "jump_compensation"
+
+# With the interpolated step, when it went over points left empty: which of its points, and how many.
+FILLED_POINTS_DATASET = "filled_points_mask"
+FILLED_POINTS_ATTR = "filled_points"
+
+NOT_STEPS = frozenset({RAW_SCAN_GROUP, JUMP_COMPENSATION_GROUP})
 
 
 def step_group_name(step_name: str) -> str:
