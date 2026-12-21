@@ -108,20 +108,24 @@ class PostProcessingService(IApiPostProcessingService):
             completed.append('preprocess')
 
             step = 'phase_calibration'
-            logger.debug("pipeline.step scan=%s step=%s reference_point=%s", scan, step, reference_point)
-            phase_calibrator = PrimaryFieldPhaseCalibrator(border_width=params.border_width)
-            phase_calibrated, phase_angles = phase_calibrator.calibrate(preprocessed, reference_idx=reference_point)
-            phase_metadata = {'phase_angles': phase_angles, 'reference_point': reference_point}
+            logger.debug("pipeline.step scan=%s step=%s", scan, step)
+            phase_calibrated, calibration = PrimaryFieldPhaseCalibrator(params.border_width).calibrate(preprocessed)
+            reference = {'reference_method': BORDER_REFERENCE_METHOD, 'border_width': calibration.reference.width,
+                         'border_points': calibration.reference.points}
+            logger.info(
+                "pipeline.reference scan=%s method=%s border_width=%s border_width_asked=%s points=%s angles_rad=%s angle_sources=%s",
+                scan, BORDER_REFERENCE_METHOD, calibration.reference.width, params.border_width,
+                calibration.reference.points, calibration.angles, calibration.angle_sources,
+            )
+            phase_metadata = {'phase_angles': calibration.angles, 'phase_angle_sources': calibration.angle_sources, **reference}
             self._step_writer.save_step(PHASE_CALIBRATED, phase_calibrated, phase_metadata)
             completed.append('phase_calibration')
 
             step = 'amplitude_subtraction'
-            logger.debug("pipeline.step scan=%s step=%s reference_point=%s", scan, step, reference_point)
-            amplitude_subtractor = PrimaryFieldAmplitudeSubtractor(border_width=params.border_width)
-            amplitude_subtracted, mean_amplitudes = amplitude_subtractor.subtract_primary_field(
-                phase_calibrated, reference_idx=reference_point
-            )
-            amp_metadata = {'mean_amplitudes': mean_amplitudes.tolist()}
+            logger.debug("pipeline.step scan=%s step=%s", scan, step)
+            amplitude_subtractor = PrimaryFieldAmplitudeSubtractor(params.border_width)
+            amplitude_subtracted, mean_amplitudes = amplitude_subtractor.subtract_primary_field(phase_calibrated)
+            amp_metadata = {'mean_amplitudes': mean_amplitudes.tolist(), **reference}
             self._step_writer.save_step(AMPLITUDE_SUBTRACTED, amplitude_subtracted, amp_metadata)
             completed.append('amplitude_subtraction')
 
