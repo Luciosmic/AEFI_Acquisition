@@ -4,6 +4,7 @@ AefiPostProcessorPort — rotation angles follow the active sensor rotation.
 The real pipeline is never run here: `ProcessingPipeline` is patched with a
 fake that records the `run_full_pipeline` kwargs.
 """
+import inspect
 from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
