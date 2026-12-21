@@ -59,6 +59,23 @@ if __name__ == '__main__':
     unittest.main()
 
 
+def test_the_values_drawn_over_an_empty_point_are_told_from_those_between_measured_points():
+    data, empty = np.ones((5, 5, 6)), np.zeros((5, 5), bool)
+    empty[2, 1] = empty[0, 0] = True
+    data[empty] = np.nan
+    interpolator = DataInterpolator(target_grid_size=9, interpolation_method='linear')  # a node, a middle, a node...
+
+    fine, _, _ = interpolator.interpolate_values(data, [0.0, 4.0, 0.0, 4.0])
+    filled = filled_points(empty, fine)
+
+    expected = np.zeros((9, 9), bool)
+    expected[3:6, 1:4] = True  # the empty node and the middles that touch it
+    expected[0, 1] = expected[1, 0] = expected[1, 1] = True
+    assert np.array_equal(filled, expected & ~np.isnan(fine).any(axis=2))
+    assert np.isnan(fine[0, 0]).all() and not filled[0, 0]  # a corner left empty has nothing around it: no value
+    assert not filled_points(np.zeros((5, 5), bool), np.ones((9, 9, 6))).any()
+
+
 def test_a_rectangular_grid_is_refined_in_proportion_and_a_square_one_as_before():
     interpolator = DataInterpolator(interpolation_method='linear')
     rectangular = np.ones((100, 150, 6))
