@@ -67,14 +67,14 @@ def axis_angles(reference: np.ndarray) -> Tuple[Dict[str, float], Dict[str, str]
     return angles, sources
 
 
-def _turned(data: np.ndarray, angles) -> np.ndarray:
+def turned(data: np.ndarray, angles) -> np.ndarray:
     """Voltages (..., 6) with each axis turned by minus its angle, one for all the points or one per point."""
-    turned = data.copy()
+    result = data.copy()
     for axis, (i, q) in AXIS_CHANNELS.items():
         cos, sin = np.cos(angles[axis]), np.sin(angles[axis])
-        turned[..., i] = data[..., i] * cos + data[..., q] * sin
-        turned[..., q] = data[..., q] * cos - data[..., i] * sin
-    return turned
+        result[..., i] = data[..., i] * cos + data[..., q] * sin
+        result[..., q] = data[..., q] * cos - data[..., i] * sin
+    return result
 
 
 class PrimaryFieldPhaseCalibrator:
