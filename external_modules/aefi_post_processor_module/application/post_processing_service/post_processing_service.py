@@ -57,13 +57,12 @@ class PostProcessingService(IApiPostProcessingService):
     def process_scan(self, request: ProcessScanDTO) -> ProcessingSummaryDTO:
         params = request.parameters
         rotation_angles, rotation_source = self._rotation_angles(request)
-        reference_point = params.reference_point
         scan = os.path.splitext(os.path.basename(request.acquisition_file))[0]
         completed: List[str] = []
         step = 'load_csv'
         logger.info(
-            "pipeline.started scan=%s csv=%s rotation_angles_deg=%s reference_point=%s interpolation=%s",
-            scan, request.csv_path, rotation_angles, reference_point, not request.skip_interpolation,
+            "pipeline.started scan=%s csv=%s rotation_angles_deg=%s border_width=%s interpolation=%s",
+            scan, request.csv_path, rotation_angles, params.border_width, not request.skip_interpolation,
         )
         logger.info("pipeline.rotation_source scan=%s source=%s angles_deg=%s", scan, rotation_source, rotation_angles)
 
