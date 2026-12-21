@@ -35,6 +35,23 @@ def _decoded(value: Any) -> Any:
     return value
 
 
+def _stored_reference(metadata: Dict[str, Any]) -> Optional[PrimaryFieldReferenceDTO]:
+    """The reference as the calibration stored it: the border, or the pixel (`reference_point`) of a file from before it.
+    None when the file does not tell."""
+    if 'reference_method' in metadata:
+        sources = _decoded(metadata.get('phase_angle_sources')) or {}
+        return PrimaryFieldReferenceDTO(
+            method=str(metadata['reference_method']), border_width=int(metadata['border_width']),
+            axes_with_mean_angle=tuple(axis for axis, source in sources.items() if source == MEAN_OF_STRONG_AXES),
+        )
+    if 'reference_point' in metadata:
+        # The calibration moved to the nearest measured point when the pixel asked for had none.
+        angles = _decoded(metadata.get('phase_angles')) or {}
+        row, column = angles.get('reference_used') or _decoded(metadata['reference_point'])
+        return PrimaryFieldReferenceDTO(method='pixel', pixel=(int(row), int(column)))
+    return None
+
+
 class FieldMapService(IApiFieldMapService):
     def __init__(self, step_reader: IStepReader):
         self._step_reader = step_reader
