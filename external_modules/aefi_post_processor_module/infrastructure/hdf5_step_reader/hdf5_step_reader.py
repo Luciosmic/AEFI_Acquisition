@@ -24,7 +24,7 @@ class Hdf5StepReader(IStepReader):
             return []
         try:
             with h5py.File(path, 'r') as h5:
-                return [key for key in h5.keys() if isinstance(h5[key], h5py.Group) and key != RAW_SCAN_GROUP]
+                return [key for key in h5.keys() if isinstance(h5[key], h5py.Group) and key not in NOT_STEPS]
         except Exception as e:
             logger.warning("scan.steps_unreadable path=%s error_type=%s error=%s", path, type(e).__name__, e, exc_info=True)
             return []
