@@ -4,12 +4,14 @@ Field map service — the stored steps of an acquisition, as maps (see field_map
 
 import json
 import logging
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from ...domain.processing.grid_builder.grid_builder import VOLTAGE_CHANNELS
-from ...domain.processing.processing_steps.processing_steps import STEP_NAMES
+from ...domain.processing.phase_calibrator.phase_calibrator import MEAN_OF_STRONG_AXES
+from ...domain.processing.processing_steps.processing_steps import PHASE_CALIBRATED, PREPROCESSED, STEP_NAMES
 from .dtos.field_map_dto import FieldMapDTO
 from .dtos.load_step_dto import LoadStepDTO
+from .dtos.primary_field_reference_dto import PrimaryFieldReferenceDTO
 from .dtos.steps_request_dto import StepsRequestDTO
 from .i_api_field_map_service import IApiFieldMapService
 from .ports.i_step_reader import IStepReader
