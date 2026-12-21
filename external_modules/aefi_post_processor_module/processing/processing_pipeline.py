@@ -45,6 +45,7 @@ class ProcessingPipeline:
             acquisition_file=str(self.output_path),
             parameters=ProcessingParameters(
                 border_width=self._border_width,
+                compensate_jumps=self._compensate_jumps,
                 interpolation_method=self._interpolation_method,
                 target_grid_size=self._target_grid_size,
                 rotation_angles=rotation_angles,
