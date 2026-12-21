@@ -58,9 +58,9 @@ class FieldMapPanel(QWidget):
         self.plot_layout.addWidget(canvas)
         canvas.mpl_connect('motion_notify_event', self.cursor_moved.emit)
 
-    def set_frame_info(self, rotation: str, reference_point: str) -> None:
+    def set_frame_info(self, rotation: str, reference: str) -> None:
         self.rotation_label.setText(f"Rotation: {rotation}")
-        self.reference_label.setText(f"Ref Point: {reference_point}")
+        self.reference_label.setText(f"Référence : {reference}")
 
     def set_cursor_text(self, text: str) -> None:
         self.cursor_label.setText(text)
