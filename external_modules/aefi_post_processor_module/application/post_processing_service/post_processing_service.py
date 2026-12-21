@@ -164,6 +164,10 @@ class PostProcessingService(IApiPostProcessingService):
                 if rotation_angles is not None:
                     interp_metadata['rotation_angles'] = rotation_angles
                 self._step_writer.save_step(INTERPOLATED, interpolated, interp_metadata)
+                if jumps.applied:
+                    filled = filled_points(jumps.empty, interpolated)
+                    self._step_writer.save_filled_points(INTERPOLATED, filled)
+                    logger.info("pipeline.filled_points scan=%s step=%s points=%s", scan, step, int(filled.sum()))
                 completed.append('interpolation')
             else:
                 logger.info("pipeline.interpolation_skipped scan=%s reason=requested", scan)
