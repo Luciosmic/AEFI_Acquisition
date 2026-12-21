@@ -22,8 +22,9 @@ def test_step_index_follows_the_order_and_refuses_an_unknown_name():
 def test_default_parameters_are_those_of_the_pipeline():
     params = ProcessingParameters()
 
-    assert (params.border_width, params.interpolation_method, params.target_grid_size) == (1, 'cubic', None)
-    assert params.reference_point == (0, 0) and params.rotation_angles is None
+    assert (params.border_width, params.interpolation_method, params.target_grid_size) == (5, 'cubic', None)
+    assert params.rotation_angles is None
+    assert not hasattr(params, 'reference_point')  # the reference is the border, no pixel to choose
 
 
 def test_parameters_are_frozen():
