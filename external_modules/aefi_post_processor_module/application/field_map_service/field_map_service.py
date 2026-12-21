@@ -83,6 +83,19 @@ class FieldMapService(IApiFieldMapService):
         return FieldMapDTO(
             step_name=request.step_name, grids=grids, extent=(left, right, bottom, top), metadata=dict(metadata),
             primary_field_reference=self._reference(request, metadata),
+            jump_compensation=self._jumps(request, metadata),
+        )
+
+    def _jumps(self, request: LoadStepDTO, metadata: Dict[str, Any]) -> Optional[JumpCompensationDTO]:
+        if request.step_name == PREPROCESSED:
+            return None
+        record = self._step_reader.read_jump_compensation(request.acquisition_file)
+        if record is None:
+            return None
+        return JumpCompensationDTO(
+            applied=bool(record['applied']), reason=str(record['reason']),
+            compensated_jumps=int(record['compensated_jumps']), empty_points=int(record['empty_points']),
+            filled_points=int(metadata.get('filled_points', 0)),
         )
 
     def _reference(self, request: LoadStepDTO, metadata: Dict[str, Any]) -> Optional[PrimaryFieldReferenceDTO]:
