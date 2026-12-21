@@ -67,7 +67,6 @@ def run_scan(name: str, workdir: Path) -> tuple[dict[str, np.ndarray], dict]:
             metadata[step] = {k: _plain(v) for k, v in group.attrs.items() if k not in _VOLATILE_ATTRS}
     meta = {
         "rotation_angles": list(rotation_angles),
-        "reference_point": [0, 0],
         "steps_completed": summary["steps_completed"],
         "history_steps": [entry.split(" @ ")[0] for entry in history],
         "metadata": metadata,
