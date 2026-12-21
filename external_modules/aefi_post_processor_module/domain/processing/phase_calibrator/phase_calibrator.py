@@ -97,6 +97,6 @@ class PrimaryFieldPhaseCalibrator:
         distinct, which = np.unique(references[known], axis=0, return_inverse=True)
         per_reference = [axis_angles(reference)[0] for reference in distinct]
         angles = {axis: np.array([a[axis] for a in per_reference])[which.ravel()] for axis in AXIS_CHANNELS}
-        calibrated, turned = np.full(data.shape, np.nan), np.full(data.shape, np.nan)
-        calibrated[known], turned[known] = _turned(data[known], angles), _turned(references[known], angles)
-        return calibrated, turned
+        calibrated, primary_field = np.full(data.shape, np.nan), np.full(data.shape, np.nan)
+        calibrated[known], primary_field[known] = turned(data[known], angles), turned(references[known], angles)
+        return calibrated, primary_field
