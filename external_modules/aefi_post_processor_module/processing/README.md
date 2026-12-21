@@ -2,7 +2,7 @@
 
 Ce dossier ne tient plus que `processing_pipeline.py`, un raccord temporaire.
 L'adaptateur de l'acquisition (`src/infrastructure/aefi_post_processor_port`) importe encore `ProcessingPipeline`, et son test patche ce nom.
-Le raccord garde la signature d'origine et délègue à `PostProcessingService`, câblé sans Qt par `interface/shell/headless_wiring.py`. Il sera retiré en tranche 6, quand l'adaptateur appellera le service directement.
+Le raccord garde la signature d'origine, sauf `reference_point`, retiré le 2026-12-21 : la phase et le champ primaire se lisent sur le bord du scan, dont `ProcessingPipeline(…, border_width=5)` règle le nombre d'anneaux. Il délègue à `PostProcessingService`, câblé sans Qt par `interface/shell/headless_wiring.py`. Il sera retiré en tranche 6, quand l'adaptateur appellera le service directement.
 
 ```python
 from processing import ProcessingPipeline
