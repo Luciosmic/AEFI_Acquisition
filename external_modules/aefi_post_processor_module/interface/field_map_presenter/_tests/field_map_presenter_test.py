@@ -49,8 +49,8 @@ class FakeFieldMapView:
     def show_figure(self, figure):
         self.figures.append(figure)
 
-    def set_frame_info(self, rotation, reference_point):
-        self.frame_info = (rotation, reference_point)
+    def set_frame_info(self, rotation, reference):
+        self.frame_info = (rotation, reference)
 
     def set_cursor_text(self, text):
         self.cursor_text = text
