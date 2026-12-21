@@ -87,7 +87,7 @@ class PrimaryFieldPhaseCalibrator:
         """The scan (H, W, 6) with each axis turned by minus its angle, and the calibration."""
         reference = border_reference(data, self.border_width)
         angles, sources = axis_angles(reference.vector)
-        return _turned(data, angles), PhaseCalibration(angles=angles, angle_sources=sources, reference=reference)
+        return turned(data, angles), PhaseCalibration(angles=angles, angle_sources=sources, reference=reference)
 
     @staticmethod
     def calibrate_point_by_point(data: np.ndarray, references: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
