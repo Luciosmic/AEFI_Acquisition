@@ -229,6 +229,95 @@ def test_the_journal_says_where_the_angles_come_from(caplog):
     assert "angles_deg=(34.9, 45.7, -5.3)" in sources[0]
 
 
+# -- les sauts du champ primaire pendant le scan : compensés par raccord au bord -----------------------------------
+
+STEPS_AFTER_CALIBRATION = ('phase_calibrated', 'amplitude_subtracted', 'rotated_frame', 'interpolated')
+FIRST_POINT = 30 * POINTS + 20  # the jump falls inside line 30
+
+
+def _process_grid(data, rank, **parameters):
+    """The stored steps of a grid (H, W, 6); without `rank`, the file does not number its points."""
+    rows, columns = np.mgrid[0:data.shape[0], 0:data.shape[1]]
+    reader, writer = FakeCsvScanReader(), FakeHdf5StepWriter()
+    reader.add_file(CSV, ScanSamplesDTO(
+        x=columns.ravel() * 2.0, y=rows.ravel() * 2.0, values=data.reshape(-1, 6),
+        channel_names=_samples().channel_names, acquisition_order=None if rank is None else rank.ravel()))
+    PostProcessingService(reader, writer).process_scan(
+        ProcessScanDTO(CSV, STORE, ProcessingParameters(rotation_angles=IDEAL, **parameters)))
+    return writer
+
+
+def _same_steps(one, other):
+    return all(
+        np.array_equal(one.load_step(name)[0], other.load_step(name)[0], equal_nan=True)
+        and str(one.load_step(name)[1]) == str(other.load_step(name)[1])
+        for name in STEP_NAMES)
+
+
+@pytest.mark.parametrize("case, reason", [
+    ("without a jump", "no_jump"), ("too few lines", "too_small"), ("one point missing", "missing_points"),
+    ("points not numbered", "no_acquisition_order")])
+def test_without_a_jump_to_compensate_the_steps_are_those_of_the_single_border_reference(case, reason):
+    data, rank = scan(lines=18 if case == "too few lines" else LINES, seed=1)
+    if case == "one point missing":
+        data[3, 4], rank[3, 4] = np.nan, np.nan
+    rank = None if case == "points not numbered" else rank
+
+    compensated, single = _process_grid(data, rank), _process_grid(data, rank, compensate_jumps=False)
+
+    assert _same_steps(compensated, single)
+    assert compensated.load_step('phase_calibrated')[1]['reference_method'] == 'border'
+    assert (compensated.jump_compensation['applied'], compensated.jump_compensation['reason']) == (False, reason)
+    assert compensated.filled_points == {}
+
+
+def test_a_jump_added_to_a_scan_is_compensated_in_the_phase_and_in_the_subtraction():
+    data, rank = scan(seed=1)
+    jumped = with_jump(data, rank, FIRST_POINT)
+    truth, corrected = _process_grid(data, rank), _process_grid(jumped, rank)
+    single = _process_grid(jumped, rank, compensate_jumps=False)
+
+    for name in ('amplitude_subtracted', 'rotated_frame'):
+        wanted, left = truth.load_step(name)[0], corrected.load_step(name)[0]
+        empty = np.isnan(left).any(axis=2)
+        assert 0 < empty.sum() < 20 and np.array_equal(empty, np.isnan(left).all(axis=2))
+        worst = np.abs(left - wanted)[~empty].max()
+        assert worst < 3 * NOISE < 0.1 * np.abs(single.load_step(name)[0] - wanted).max()
+
+
+def test_the_record_tells_the_jump_its_zones_its_settings_and_the_points_left_empty():
+    data, rank = scan(seed=1)
+    writer = _process_grid(with_jump(data, rank, FIRST_POINT), rank)
+    record, calibrated = writer.jump_compensation, writer.load_step('phase_calibrated')
+
+    assert (record['applied'], record['reason'], record['compensated_jumps'], record['fast_axis']) == (True, '', 1, 'y')
+    assert record['settings'] == {'window_lines': 5, 'threshold': 5.0, 'border_agreement': 0.5, 'window_points': 8,
+                                  'rupture_window': 4, 'max_rupture_fraction': 0.01}
+    period, (jump,) = record['periods'][0], record['jumps']
+    assert period['last_before'] < FIRST_POINT <= period['first_after'] and period['score'] > 5
+    assert np.allclose(jump['step'], JUMP, atol=3 * NOISE) and jump['ruptures'][0]['line'] == 30
+    first, second = record['zones']
+    assert np.allclose(np.subtract(second['reference'], first['reference']), JUMP, atol=3 * NOISE)
+    assert set(first['phase_angles']) == {'x', 'y', 'z'} and first['border_points'] > 0
+    empty = np.isnan(calibrated[0]).any(axis=2)
+    assert record['empty_points'] == empty.sum() == len(record['empty_points_xy'])
+    assert np.array_equal(record['empty_points_row_column'], np.argwhere(empty))
+    assert np.array_equal(record['empty_points_xy'], np.argwhere(empty)[:, ::-1] * 2.0)
+    main = record['zones'][record['main_zone']]
+    assert calibrated[1]['reference_method'] == 'border_by_zone' and calibrated[1]['phase_angles'] == main['phase_angles']
+    json.dumps([record[key] for key in ('settings', 'zones', 'periods', 'jumps', 'flips')])  # as the file stores them
+
+
+def test_the_interpolated_step_says_which_of_its_points_were_drawn_over_empty_ones():
+    data, rank = scan(seed=1)
+    writer = _process_grid(with_jump(data, rank, FIRST_POINT), rank)
+    interpolated, metadata = writer.load_step('interpolated')
+    filled = writer.filled_points['interpolated']
+
+    assert filled.shape == interpolated.shape[:2] and metadata['filled_points'] == filled.sum() > 0
+    assert not np.isnan(interpolated[filled]).any()
+
+
 # -- la source du traitement : empreinte du CSV relu, activité et empreinte déclarées par l'acquisition ---------------
 
 SHA = "ab" * 32
