@@ -19,10 +19,10 @@ class TestCsvScanReader(CsvScanReaderContract):
 
     def reader_holding(self, name, samples):
         header = ['x', 'y', *samples.channel_names]
-        rows = [
-            ",".join(repr(float(v)) for v in (x, y, *vals))
-            for x, y, vals in zip(samples.x, samples.y, samples.values)
-        ]
+        values = samples.values
+        if samples.acquisition_order is not None:
+            header, values = [*header, 'point_index'], np.column_stack([values, samples.acquisition_order])
+        rows = [",".join(repr(float(v)) for v in (x, y, *vals)) for x, y, vals in zip(samples.x, samples.y, values)]
         (self.folder / name).write_text("\n".join([",".join(header), *rows]) + "\n", encoding="utf-8")
         return CsvScanReader()
 
