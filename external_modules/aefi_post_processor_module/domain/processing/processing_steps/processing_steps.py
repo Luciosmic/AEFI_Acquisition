@@ -36,6 +36,7 @@ class ProcessingParameters:
     """Parameters of one processing run. Frozen: a run is replayed with the values it was given."""
 
     border_width: int = DEFAULT_BORDER_WIDTH  # outer rings whose mean is the reference of the phase and of the primary field
+    compensate_jumps: bool = True  # False: one border reference for the whole scan, even if the primary field jumped
     interpolation_method: str = 'cubic'
     target_grid_size: Optional[int] = None
     rotation_angles: Optional[Tuple[float, float, float]] = None  # degrees (theta_x, theta_y, theta_z)
