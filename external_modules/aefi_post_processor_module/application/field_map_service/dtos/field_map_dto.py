@@ -11,4 +11,5 @@ class FieldMapDTO:
     step_name: str
     grids: Dict[str, np.ndarray]
     extent: Tuple[float, float, float, float]
-    metadata: Dict[str, Any] = field(default_factory=dict)  # as stored: rotation angles and reference point among others
+    metadata: Dict[str, Any] = field(default_factory=dict)  # as stored: rotation angles among others
+    primary_field_reference: Optional[PrimaryFieldReferenceDTO] = None  # None before the calibration, or not stored
