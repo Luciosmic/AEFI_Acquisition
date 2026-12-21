@@ -35,6 +35,16 @@ class IStepWriter(ABC):
         """Store a step: its array and its metadata. Replaces a step of the same name."""
 
     @abstractmethod
+    def save_jump_compensation(self, record: Dict[str, Any]) -> None:
+        """Store, next to the steps and never as one of them, whether the jumps of the primary field were compensated,
+        why and how: scalars, tables (lists or dictionaries) and arrays. Replaces the previous record."""
+
+    @abstractmethod
+    def save_filled_points(self, step_name: str, mask: np.ndarray) -> None:
+        """Store with a saved step which of its points were interpolated over points left empty, and how many (the
+        `filled_points` metadata). KeyError if the step was never saved."""
+
+    @abstractmethod
     def load_step(self, step_name: str) -> Tuple[np.ndarray, Dict[str, Any]]:
         """The stored array and metadata of a step. KeyError if the step was never saved."""
 
