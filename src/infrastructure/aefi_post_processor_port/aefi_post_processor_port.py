@@ -110,11 +110,7 @@ class AefiPostProcessorPort(IPostProcessingPort):
             )
 
         with ProcessingPipeline(output_path=hdf5_path) as pipeline:
-            pipeline.run_full_pipeline(
-                csv_path,
-                rotation_angles=self._rotation_angles,
-                reference_point=self._REFERENCE_POINT,
-            )
+            pipeline.run_full_pipeline(csv_path, rotation_angles=self._rotation_angles)
 
     @staticmethod
     def _launch_visualizer(acquisition_dir: Path) -> None:
