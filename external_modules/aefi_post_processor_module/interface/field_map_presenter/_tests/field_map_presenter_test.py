@@ -101,7 +101,32 @@ def test_choosing_a_step_draws_the_map_of_that_step_with_its_extent_and_rotation
     assert title == "20261112_stepScan_a : rotated_frame" and extent == [0.0, 30.0, 0.0, 20.0]
     assert list(grids) == CHANNELS and np.all(grids["voltage_x_in_phase"] == 2.0)
     assert view.figures == ["figure of 20261112_stepScan_a : rotated_frame"]
-    assert view.frame_info == ("[1.00, 2.00, 3.00]", "pixel (0, 0)")  # a file from before the border reference
+    assert view.frame_info == ("[1.00, 2.00, 3.00]", "pixel (0, 0)", "N/A")  # a file from before the border reference
+
+
+def _jumps_shown(step="2 - rotated_frame", filled=0, **record):
+    presenter, view, _, reader = _parts(steps=("preprocessed", "rotated_frame"))
+    reader.add_step(ACQUISITION_FILE, "interpolated", _data(1), _metadata(filled_points=filled))
+    reader.set_jump_compensation(ACQUISITION_FILE, {"reason": "", "compensated_jumps": 0, "empty_points": 0, **record})
+    presenter.show_acquisition("20261112_stepScan_a", ACQUISITION_FILE)
+    view.step_selected.emit(step)
+    return view.frame_info[2]
+
+
+def test_the_window_says_how_many_jumps_were_compensated_and_never_passes_an_empty_point_for_a_measured_one():
+    two = dict(applied=True, compensated_jumps=2, empty_points=32)
+
+    assert _jumps_shown(**two) == "2 sauts compensés ; 32 points laissés vides"
+    assert _jumps_shown(step="3 - interpolated", filled=90, **two) == (
+        "2 sauts compensés ; 32 points laissés vides, remplis ici par interpolation")
+    assert _jumps_shown(applied=True, compensated_jumps=1) == "1 saut compensé"
+    assert _jumps_shown(step="1 - preprocessed", **two) == "N/A"
+
+
+def test_the_window_says_why_no_jump_was_compensated():
+    assert _jumps_shown(applied=False, reason="no_jump") == "aucun saut"
+    assert _jumps_shown(applied=False, reason="missing_points") == "non recherchés, scan incomplet"
+    assert _jumps_shown(applied=False, reason="un_code_futur") == "non compensés (un_code_futur)"
 
 
 def _reference_shown(step="3 - rotated_frame", **phase_metadata):
