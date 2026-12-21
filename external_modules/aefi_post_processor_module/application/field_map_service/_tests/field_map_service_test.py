@@ -100,6 +100,20 @@ def test_no_reference_is_said_before_the_calibration_or_when_the_file_does_not_t
     assert FieldMapService(_only_interpolated()).load_step(LoadStepDTO(FILE, "interpolated")).primary_field_reference is None
 
 
+def test_every_step_after_the_calibration_says_what_was_done_about_the_jumps():
+    reader = _reader_calibrated_with(reference_method='border_by_zone', border_width=5)
+    reader.add_step(FILE, "interpolated", DATA, {'filled_points': np.int64(7)})
+    service = FieldMapService(reader)
+    assert service.load_step(LoadStepDTO(FILE, "rotated_frame")).jump_compensation is None  # an older file
+
+    reader.set_jump_compensation(FILE, {'applied': np.True_, 'reason': '', 'compensated_jumps': np.int64(1), 'empty_points': np.int64(3)})
+
+    assert service.load_step(LoadStepDTO(FILE, "rotated_frame")).jump_compensation == JumpCompensationDTO(True, '', 1, 3)
+    assert service.load_step(LoadStepDTO(FILE, "interpolated")).jump_compensation == JumpCompensationDTO(True, '', 1, 3, 7)
+    assert service.load_step(LoadStepDTO(FILE, "preprocessed")).jump_compensation is None
+    assert service.load_step(LoadStepDTO(FILE, "rotated_frame")).primary_field_reference.method == 'border_by_zone'
+
+
 def _only_interpolated():
     reader = FakeHdf5StepReader()
     reader.add_step(FILE, "interpolated", DATA, {})
