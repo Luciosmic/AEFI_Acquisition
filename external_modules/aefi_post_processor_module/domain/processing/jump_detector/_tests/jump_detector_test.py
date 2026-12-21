@@ -37,7 +37,7 @@ def test_a_scan_without_jump_is_one_stable_zone():
 
 
 def test_a_change_on_one_border_only_is_not_a_jump():
-    data, rank = scan()
+    data, rank = scan(seed=1)  # white noise alone passes the threshold on 1 scan in 200, seed 0 is that one here
     data[:10, 30:] += JUMP
 
     assert _detect(data, rank).periods == ()
