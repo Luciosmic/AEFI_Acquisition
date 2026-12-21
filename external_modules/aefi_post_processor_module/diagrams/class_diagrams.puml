@@ -38,8 +38,11 @@ package "domain" {
     interface IAcquisitionRepository
     class ProcessingParameters <<frozen>>
     class GridBuilder
+    class BorderReference <<frozen>>
     class PhaseCalibrator
     class AmplitudeSubtractor
+    PhaseCalibrator ..> BorderReference
+    AmplitudeSubtractor ..> BorderReference
     class FrameRotator
     class Interpolator
 }
