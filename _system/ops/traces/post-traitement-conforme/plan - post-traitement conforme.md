@@ -97,5 +97,5 @@ On le remet au niveau de l'acquisition : même fenêtre à panneaux, mêmes couc
 
 ## Constats à ne pas perdre
 
-- Deux tests de calcul échouent depuis avant ce plan : la calibration de phase (écart de 180° sur deux axes) et la soustraction d'amplitude. Tranche 5.
+- Deux tests de calcul échouent depuis avant ce plan : la calibration de phase (écart de 180° sur deux axes) et la soustraction d'amplitude. Levé le 2026-12-21 par la référence du bord : les deux passent.
 - Un retraitement par lot remplaçait, dans le `.h5`, les angles de la calibration active par les angles idéaux : corrigé en tranche 2 (partie 1), les angles du fichier des paramètres l'emportent.
