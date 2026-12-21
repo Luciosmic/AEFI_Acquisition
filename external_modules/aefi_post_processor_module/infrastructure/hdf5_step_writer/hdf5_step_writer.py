@@ -40,6 +40,8 @@ from ..hdf5_step_format.hdf5_step_format import (
 
 logger = logging.getLogger(__name__)
 
+_COMPRESSED = {'compression': 'gzip', 'compression_opts': 4}
+
 
 class Hdf5StepWriter(IStepWriter):
     def __init__(self, acquisition_file: str):
