@@ -71,6 +71,8 @@ class Hdf5StepWriter(IStepWriter):
                              compression='gzip', compression_opts=4)
         group.create_dataset(RAW_VALUES_DATASET, data=np.asarray(samples.values, dtype=float),
                              compression='gzip', compression_opts=4)
+        if samples.acquisition_order is not None:
+            group.create_dataset(RAW_ORDER_DATASET, data=np.asarray(samples.acquisition_order), **_COMPRESSED)
         group.attrs[RAW_CHANNEL_NAMES_ATTR] = json.dumps(list(samples.channel_names))
         self._file.flush()
 
