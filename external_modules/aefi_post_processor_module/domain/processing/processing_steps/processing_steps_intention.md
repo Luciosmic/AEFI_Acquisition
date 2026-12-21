@@ -14,7 +14,7 @@ Les noms d'étapes étaient des chaînes écrites à la main dans le pipeline, l
 
 - Nommer les cinq étapes (`preprocessed`, `phase_calibrated`, `amplitude_subtracted`, `rotated_frame`, `interpolated`) et leur ordre, liste fermée.
 - Refuser un nom inconnu (`step_index`).
-- Porter les paramètres d'un traitement dans un objet gelé : largeur de bord, méthode d'interpolation, taille de grille, point de référence, angles de rotation.
+- Porter les paramètres d'un traitement dans un objet gelé : largeur du bord qui sert de référence, méthode d'interpolation, taille de grille, angles de rotation.
 
 ## Design
 
