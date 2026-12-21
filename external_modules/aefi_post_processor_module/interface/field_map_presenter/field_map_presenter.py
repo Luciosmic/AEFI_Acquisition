@@ -151,7 +151,9 @@ class FieldMapPresenter:
             rotation_text = f"[{rotation[0]:.2f}, {rotation[1]:.2f}, {rotation[2]:.2f}]"
         else:
             rotation_text = str(rotation)
-        self._view.set_frame_info(rotation_text, _reference_text(field_map.primary_field_reference))
+        self._view.set_frame_info(
+            rotation_text, _reference_text(field_map.primary_field_reference), _jumps_text(field_map.jump_compensation)
+        )
 
         figure = self._figure_factory.create_figure(
             field_map.grids, list(field_map.extent), field_map.metadata, f"{self._acquisition_name} : {self._step_name}"
