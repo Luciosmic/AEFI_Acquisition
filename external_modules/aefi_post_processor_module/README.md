@@ -33,7 +33,7 @@ Le service d'acquisition appelle le post-traitement à la fin d'un scan (`src/in
 Depuis la racine du dépôt :
 
 ```bash
-uv run pytest external_modules/aefi_post_processor_module -q                       # le module (deux échecs connus : 180° sur x et y)
+uv run pytest external_modules/aefi_post_processor_module -q                       # le module
 ~/.venvs/solidai-verify/bin/solidai verify --entry . --target external_modules/aefi_post_processor_module
 ```
 
