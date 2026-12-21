@@ -2,7 +2,7 @@
 ProcessingPipeline - Raccord vers le service de traitement.
 
 # ponytail: raccord temporaire. L'adaptateur de l'acquisition (src/infrastructure/aefi_post_processor_port) importe encore
-# ce nom, et son test le patche. Le raccord garde la signature d'origine et délègue à PostProcessingService, câblé sans Qt.
+# ce nom, et son test le patche. Le raccord garde la signature d'origine, sans le pixel de référence, et délègue à PostProcessingService, câblé sans Qt.
 # Retrait : tranche 6, quand l'adaptateur appelle le service directement.
 """
 
