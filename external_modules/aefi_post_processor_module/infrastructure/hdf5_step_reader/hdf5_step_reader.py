@@ -29,6 +29,17 @@ class Hdf5StepReader(IStepReader):
             logger.warning("scan.steps_unreadable path=%s error_type=%s error=%s", path, type(e).__name__, e, exc_info=True)
             return []
 
+    def read_jump_compensation(self, acquisition_file: str) -> Optional[Dict[str, Any]]:
+        path = processing_store_path(acquisition_file)
+        if not os.path.exists(path):
+            return None
+        try:
+            with h5py.File(path, 'r') as h5:
+                return dict(h5[JUMP_COMPENSATION_GROUP].attrs) if JUMP_COMPENSATION_GROUP in h5 else None
+        except OSError as e:
+            logger.warning("scan.jumps_unreadable path=%s error_type=%s error=%s", path, type(e).__name__, e)
+            return None
+
     def read_step(self, acquisition_file: str, step_name: str) -> StoredStepDTO:
         path = processing_store_path(acquisition_file)
         if not os.path.exists(path):
