@@ -43,6 +43,19 @@ class StepReaderContract:
         with pytest.raises(KeyError):
             reader.read_step(self.acquisition_file, 'interpolated')
 
+    def test_the_scalar_facts_about_the_jumps_are_read_and_the_steps_listed_stay_the_same(self):
+        """La classe de test fournit aussi `record_jumps(record)`, qui consigne la compensation dans ce fichier."""
+        reader = self.reader_holding({'preprocessed': (CHANNEL_DATA, {})})
+        assert reader.read_jump_compensation(self.acquisition_file) is None  # a file from before the compensation
+
+        self.record_jumps(reader, {'applied': True, 'compensated_jumps': 2, 'zones': [{'number': 0}], 'cut_times': np.arange(3.0)})
+
+        assert reader.read_jump_compensation(self.acquisition_file) == {'applied': True, 'compensated_jumps': 2}
+        assert reader.list_steps(self.acquisition_file) == ['preprocessed']
+
+    def test_a_missing_file_says_nothing_about_the_jumps(self):
+        assert self.reader_holding({}).read_jump_compensation(self.acquisition_file) is None
+
     def test_a_step_of_a_missing_file_is_refused(self):
         reader = self.reader_holding({})
 
