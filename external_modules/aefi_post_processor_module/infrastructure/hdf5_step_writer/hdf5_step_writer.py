@@ -114,6 +114,32 @@ class Hdf5StepWriter(IStepWriter):
         self._file.attrs[PROCESSING_HISTORY_ATTR] = self._history
         self._file.flush()
 
+    def save_jump_compensation(self, record: Dict[str, Any]) -> None:
+        if self._file is None:
+            raise RuntimeError("HDF5 file not open. Cannot save the jump compensation.")
+        if JUMP_COMPENSATION_GROUP in self._file:
+            del self._file[JUMP_COMPENSATION_GROUP]
+        group = self._file.create_group(JUMP_COMPENSATION_GROUP)
+        for key, value in record.items():
+            if isinstance(value, np.ndarray):
+                group.create_dataset(key, data=value, **(_COMPRESSED if value.size else {}))
+            elif isinstance(value, (list, dict)):
+                group.create_dataset(key, data=json.dumps(value))
+            else:
+                group.attrs[key] = value
+        self._file.flush()
+
+    def save_filled_points(self, step_name: str, mask: np.ndarray) -> None:
+        if self._file is None:
+            raise RuntimeError("HDF5 file not open. Cannot save the filled points.")
+        group_name = step_group_name(step_name)
+        if group_name not in self._file:
+            raise KeyError(f"Processing step '{step_name}' not found in HDF5 file.")
+        group = self._file[group_name]
+        group.create_dataset(FILLED_POINTS_DATASET, data=np.asarray(mask, dtype=bool), **_COMPRESSED)
+        group.attrs[FILLED_POINTS_ATTR] = int(np.count_nonzero(mask))
+        self._file.flush()
+
     def load_step(self, step_name: str) -> Tuple[np.ndarray, Dict[str, Any]]:
         if self._file is None:
             raise RuntimeError("HDF5 file not open. Cannot load step.")
