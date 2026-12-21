@@ -50,7 +50,6 @@ def run_campaign():
         # Let's upsample slightly to test interpolation, e.g. 100
         pipeline = ProcessingPipeline(
             output_path=output_h5,
-            border_width=1,
             interpolation_method='cubic',
             target_grid_size=100
         )
