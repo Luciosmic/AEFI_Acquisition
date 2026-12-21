@@ -129,8 +129,6 @@ Les six canaux sont les tensions en phase et en quadrature de x, y et z.
 - **Le `.h5` naît du CSV seul** (`_tests/h5_created_from_the_csv_alone_test.py`) : un dossier avec le CSV et son fichier de paramètres, sans `.h5`, donne le `.h5` complet (cinq étapes, points bruts, source), avec une empreinte égale à celle du fichier des paramètres.
 - **Côté acquisition** : `src/infrastructure/aefi_post_processor_port`, `scan_export_with_post_processing_integration_test.py` (un scan simulé exporté, un seul CSV, aucun `.h5` avant le traitement, puis le `.h5` du traitement avec la provenance) et `external_modules_panel_test.py` figent l'appel de l'adaptateur et le fichier produit.
 
-Deux tests de calcul échouent depuis avant la refonte (écart de 180° sur x et y : `test_phase_recovery`, `test_offset_removal`) ; ils attendent la tranche 5.
-
 ## Diagrammes
 
 `diagrams/class_diagrams.puml` (classes des couches), `diagrams/test_*.puml` (stratégie de test analytique). `diagrams/sequence_diagrams.puml` décrit l'analyse du bruit, pas le post-traitement.
