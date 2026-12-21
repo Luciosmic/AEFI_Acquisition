@@ -30,6 +30,7 @@ class ProcessingPipeline:
         self._border_width = border_width
         self._interpolation_method = interpolation_method
         self._target_grid_size = target_grid_size
+        self._compensate_jumps = compensate_jumps
         self._service, self.data_handler = build_post_processing_service(str(output_path))
 
     def run_full_pipeline(
