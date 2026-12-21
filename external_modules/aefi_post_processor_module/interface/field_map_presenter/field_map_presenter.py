@@ -26,6 +26,36 @@ def _reference_text(reference) -> str:
     return text
 
 
+_WHY_NO_COMPENSATION = {
+    'no_jump': "aucun saut",
+    'disabled': "non recherchés, compensation désactivée",
+    'no_acquisition_order': "non recherchés, le fichier ne numérote pas les points",
+    'missing_points': "non recherchés, scan incomplet",
+    'repeated_numbers': "non recherchés, numéros de points répétés",
+    'not_line_by_line': "non recherchés, scan non acquis ligne par ligne",
+    'too_small': "non recherchés, scan trop petit",
+    'no_stable_zone': "non compensés, niveau jamais stable",
+}
+
+
+def _jumps_text(jumps) -> str:
+    """What was done about the jumps of the primary field, in words. An older file does not tell."""
+    if jumps is None:
+        return "N/A"
+    if not jumps.applied:
+        return _WHY_NO_COMPENSATION.get(jumps.reason, f"non compensés ({jumps.reason})")
+
+    def counted(number: int, one: str, several: str) -> str:
+        return f"{number} {several if number > 1 else one}"
+
+    text = counted(jumps.compensated_jumps, "saut compensé", "sauts compensés")
+    if jumps.empty_points:
+        text += " ; " + counted(jumps.empty_points, "point laissé vide", "points laissés vides")
+    if jumps.filled_points:
+        text += ", remplis ici par interpolation" if jumps.empty_points > 1 else ", rempli ici par interpolation"
+    return text
+
+
 class FieldMapPresenter:
     def __init__(self, view, field_map_service, figure_factory):
         self._view = view
