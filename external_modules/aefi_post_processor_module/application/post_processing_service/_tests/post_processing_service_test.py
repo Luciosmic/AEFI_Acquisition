@@ -62,6 +62,42 @@ def test_each_step_is_stored_with_the_shape_its_calculation_gives(parts):
     assert np.allclose(writer.load_step('preprocessed')[1]['extent'][:2], [-5.4545, 5.4545], atol=1e-3)
 
 
+def _scan_with_a_weak_y():
+    """20 x 20 points: x at 1 V and 10 deg, y at 50 mV and 40 deg, z at -0.9 V and 20 deg (I negative)."""
+    x, y = np.meshgrid(np.arange(20.0), np.arange(20.0))
+    voltages = [v for modulus, degrees in ((1.0, 10.0), (0.05, 40.0), (-0.9, 20.0))
+                for v in (modulus * np.cos(np.deg2rad(degrees)), modulus * np.sin(np.deg2rad(degrees)))]
+    return ScanSamplesDTO(x=x.ravel(), y=y.ravel(), values=np.tile(voltages, (400, 1)),
+                          channel_names=_samples().channel_names)
+
+
+def test_the_steps_say_the_reference_the_angles_and_the_vector_that_served():
+    reader, writer = FakeCsvScanReader(), FakeHdf5StepWriter()
+    reader.add_file(CSV, _scan_with_a_weak_y())
+
+    PostProcessingService(reader, writer).process_scan(ProcessScanDTO(CSV, STORE))
+
+    _, phase = writer.load_step('phase_calibrated')
+    assert (phase['reference_method'], phase['border_width'], phase['border_points']) == ('border', 5, 300)
+    assert {k: round(np.rad2deg(v), 6) for k, v in phase['phase_angles'].items()} == {'x': 10.0, 'y': 15.0, 'z': 20.0}
+    assert phase['phase_angle_sources'] == {'x': 'own', 'y': 'mean_of_strong_axes', 'z': 'own'}
+    subtracted, amplitude = writer.load_step('amplitude_subtracted')
+    left = 0.05 * np.sin(np.deg2rad(25.0))
+    assert np.allclose(amplitude['mean_amplitudes'], [1.0, 0.0, 0.05 * np.cos(np.deg2rad(25.0)), left, -0.9, 0.0])
+    assert (amplitude['reference_method'], amplitude['border_width']) == ('border', 5)
+    assert np.allclose(subtracted, 0.0)
+
+
+def test_the_border_width_asked_for_is_the_one_used():
+    reader, writer = FakeCsvScanReader(), FakeHdf5StepWriter()
+    reader.add_file(CSV, _scan_with_a_weak_y())
+
+    PostProcessingService(reader, writer).process_scan(ProcessScanDTO(CSV, STORE, ProcessingParameters(border_width=2)))
+
+    assert writer.load_step('phase_calibrated')[1]['border_width'] == 2
+    assert writer.load_step('phase_calibrated')[1]['border_points'] == 400 - 16 * 16
+
+
 def test_without_angles_no_rotated_frame_is_stored_and_the_other_steps_still_are(parts):
     service, writer = parts
 
