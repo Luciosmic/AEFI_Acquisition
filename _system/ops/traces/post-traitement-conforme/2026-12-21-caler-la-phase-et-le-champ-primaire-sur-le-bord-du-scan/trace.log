@@ -1,3 +1,8 @@
 17:48 | depart | quoi=caler la phase et soustraire le champ primaire sur la moyenne du bord du scan (correction E), au lieu du pixel (0,0) | session=2483a189-4eb3-4e2a-acee-b248b1849eac
 17:51 | jalon | base relevee sur f782bf2e : 252 reussis, 5 echecs = 2 connus (test_phase_recovery, test_offset_removal) + 3 de single_instance dus a un TMPDIR trop long pour un socket local (reussis avec TMPDIR=/tmp)
 17:51 | decision | reference_point retire du contrat ; le script du depot de donnees qui le passe reste epingle a son commit, il n'est pas touche
+17:55 | jalon | tests ecrits d'abord (4 erreurs de collecte), puis code : 293 reussis, 3 echecs = les 3 cas de l'etalon ; les 2 echecs connus (180 deg) passent
+17:59 | jalon | etalon : pretraitement identique ; phase_calibrated ecart 1e-16 ; amplitude_subtracted, rotated_frame, interpolated changent ; en remettant le pixel (0,0) et en coupant la regle de la voie faible, l'ancien etalon revient a 1,2e-16 pres
+17:59 | jalon | controle sur vraies donnees, copie du scratchpad : metal 0,1936 mV (attendu 0,194 ; ancienne chaine 0,2762), Teflon 0,1171 mV (attendu 0,117 ; ancienne chaine 0,1889) ; 5 anneaux ; y prend l'angle moyen de x et z
+17:59 | jalon | etalon rebase, commit a635832e ; outils, intentions et architecture mis a jour ; ancien .h5 lisible, la fenetre dit « pixel (0, 0) »
+17:59 | fin | module et adaptateur : 296 reussis, 0 echec ; appelants src/ : 36 reussis
