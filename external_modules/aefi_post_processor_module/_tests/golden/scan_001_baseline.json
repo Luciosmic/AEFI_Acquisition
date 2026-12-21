@@ -8,6 +8,8 @@
  ],
  "metadata": {
   "amplitude_subtracted": {
+   "border_points": 900,
+   "border_width": 5,
    "data_dtype": "float64",
    "data_shape": [
     50,
@@ -15,13 +17,14 @@
     6
    ],
    "mean_amplitudes": [
-    -6.123233995736766e-17,
-    -7.498798913309288e-33,
-    -6.123233995736766e-17,
-    -7.498798913309288e-33,
-    1.0,
+    6.41462192005646e-18,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
     0.0
    ],
+   "reference_method": "border",
    "step_name": "amplitude_subtracted"
   },
   "interpolated": {
@@ -48,7 +51,7 @@
     50,
     6
    ],
-   "quality_metrics": "{\"original_valid_points\": 15000, \"interpolated_valid_points\": 240000, \"original_mean\": -0.07003675398435327, \"original_std\": 0.5370395886319758, \"interpolated_mean\": -0.07003672327043384, \"interpolated_std\": 0.5358825364902263, \"mean_difference\": 3.0713919435543247e-08, \"std_difference\": 0.0011570521417494373}",
+   "quality_metrics": "{\"original_valid_points\": 15000, \"interpolated_valid_points\": 240000, \"original_mean\": 5.684341886080802e-18, \"original_std\": 0.3558791929854848, \"interpolated_mean\": 3.0713919447104366e-08, \"interpolated_std\": 0.35413075210685174, \"mean_difference\": 3.071391944142003e-08, \"std_difference\": 0.001748440878633073}",
    "rotation_angles": [
     10.0,
     -20.0,
@@ -57,17 +60,17 @@
    "step_name": "interpolated"
   },
   "phase_calibrated": {
+   "border_points": 900,
+   "border_width": 5,
    "data_dtype": "float64",
    "data_shape": [
     50,
     50,
     6
    ],
-   "phase_angles": "{\"x\": 3.141592653589793, \"y\": 3.141592653589793, \"z\": 0.0, \"reference_used\": [0, 0]}",
-   "reference_point": [
-    0,
-    0
-   ],
+   "phase_angle_sources": "{\"x\": \"own\", \"y\": \"mean_of_strong_axes\", \"z\": \"mean_of_strong_axes\"}",
+   "phase_angles": "{\"x\": 0.0, \"y\": 0.0, \"z\": 0.0}",
+   "reference_method": "border",
    "step_name": "phase_calibrated"
   },
   "preprocessed": {
@@ -237,10 +240,6 @@
    "step_name": "rotated_frame"
   }
  },
- "reference_point": [
-  0,
-  0
- ],
  "rotation_angles": [
   10.0,
   -20.0,

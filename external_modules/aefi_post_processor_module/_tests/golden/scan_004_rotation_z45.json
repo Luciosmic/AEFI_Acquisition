@@ -8,6 +8,8 @@
  ],
  "metadata": {
   "amplitude_subtracted": {
+   "border_points": 900,
+   "border_width": 5,
    "data_dtype": "float64",
    "data_shape": [
     50,
@@ -15,13 +17,14 @@
     6
    ],
    "mean_amplitudes": [
-    9.813891058269856e-33,
+    1.578983857244667e-17,
     0.0,
-    -8.659560562354933e-17,
-    -1.0604903124710623e-32,
-    1.0,
+    0.0,
+    0.0,
+    0.0,
     0.0
    ],
+   "reference_method": "border",
    "step_name": "amplitude_subtracted"
   },
   "interpolated": {
@@ -48,7 +51,7 @@
     50,
     6
    ],
-   "quality_metrics": "{\"original_valid_points\": 15000, \"interpolated_valid_points\": 240000, \"original_mean\": -0.16666666666666666, \"original_std\": 0.5153046563819202, \"interpolated_mean\": -0.16666665003372455, \"interpolated_std\": 0.5140986902181516, \"mean_difference\": 1.663294210696442e-08, \"std_difference\": 0.001205966163768668}",
+   "quality_metrics": "{\"original_valid_points\": 15000, \"interpolated_valid_points\": 240000, \"original_mean\": -3.789561257387201e-18, \"original_std\": 0.3558791929854849, \"interpolated_mean\": 1.6632942125246092e-08, \"interpolated_std\": 0.3541307521034206, \"mean_difference\": 1.6632942129035655e-08, \"std_difference\": 0.0017484408820643282}",
    "rotation_angles": [
     0.0,
     0.0,
@@ -57,17 +60,17 @@
    "step_name": "interpolated"
   },
   "phase_calibrated": {
+   "border_points": 900,
+   "border_width": 5,
    "data_dtype": "float64",
    "data_shape": [
     50,
     50,
     6
    ],
-   "phase_angles": "{\"x\": 0.0, \"y\": 3.141592653589793, \"z\": 0.0, \"reference_used\": [0, 0]}",
-   "reference_point": [
-    0,
-    0
-   ],
+   "phase_angle_sources": "{\"x\": \"own\", \"y\": \"mean_of_strong_axes\", \"z\": \"mean_of_strong_axes\"}",
+   "phase_angles": "{\"x\": 0.0, \"y\": 0.0, \"z\": 0.0}",
+   "reference_method": "border",
    "step_name": "phase_calibrated"
   },
   "preprocessed": {
@@ -237,10 +240,6 @@
    "step_name": "rotated_frame"
   }
  },
- "reference_point": [
-  0,
-  0
- ],
  "rotation_angles": [
   0.0,
   0.0,
