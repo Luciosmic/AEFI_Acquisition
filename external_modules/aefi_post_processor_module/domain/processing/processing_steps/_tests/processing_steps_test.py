@@ -23,7 +23,7 @@ def test_default_parameters_are_those_of_the_pipeline():
     params = ProcessingParameters()
 
     assert (params.border_width, params.interpolation_method, params.target_grid_size) == (5, 'cubic', None)
-    assert params.rotation_angles is None
+    assert params.rotation_angles is None and params.compensate_jumps is True
     assert not hasattr(params, 'reference_point')  # the reference is the border, no pixel to choose
 
 
