@@ -8,6 +8,29 @@ import numpy as np
 from scipy.interpolate import griddata, RectBivariateSpline
 
 
+def filled_points(empty: np.ndarray, interpolated: np.ndarray) -> np.ndarray:
+    """
+    Which points of the finer grid hold a value drawn over a point left empty, instead of between measured ones.
+
+    Args:
+        empty: points of the original grid measured but left empty, shape (H, W)
+        interpolated: what `DataInterpolator` made of that grid, shape (h, w, C)
+
+    Returns:
+        (h, w): True where a corner of the original cell around the point is empty and a value was drawn.
+    """
+    def around(fine: int, coarse: int):
+        position = np.linspace(0, coarse - 1, fine)  # both grids share their ends
+        return np.floor(position + 1e-9).astype(int), np.ceil(position - 1e-9).astype(int)
+
+    rows, columns = around(interpolated.shape[0], empty.shape[0]), around(interpolated.shape[1], empty.shape[1])
+    near = np.zeros(interpolated.shape[:2], bool)
+    for row in rows:
+        for column in columns:
+            near |= empty[np.ix_(row, column)]
+    return near & ~np.isnan(interpolated).any(axis=2)
+
+
 class DataInterpolator:
     """
     Interpolates scan data onto finer grids.
