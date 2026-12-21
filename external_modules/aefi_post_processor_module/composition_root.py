@@ -62,7 +62,7 @@ from aefi_post_processor_module.interface.single_instance.single_instance import
 
 def _processing_parameters() -> ProcessingParameters:
     """Parameters of one processing: the default ones, with the ideal rotation angles of the device template."""
-    return ProcessingParameters(rotation_angles=_ideal_rotation_angles(), reference_point=(0, 0))
+    return ProcessingParameters(rotation_angles=_ideal_rotation_angles())
 
 
 def _show_in_this_window(shell, folder: str) -> bool:
