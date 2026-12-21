@@ -13,6 +13,7 @@ from ....application.field_map_service.ports.i_step_reader import IStepReader
 class FakeHdf5StepReader(IStepReader):
     def __init__(self) -> None:
         self._files: Dict[str, Dict[str, Tuple[np.ndarray, Dict[str, Any]]]] = {}
+        self._jumps: Dict[str, Dict[str, Any]] = {}
 
     def add_step(self, acquisition_file: str, step_name: str, data: np.ndarray, metadata: Dict[str, Any]) -> None:
         self._files.setdefault(acquisition_file, {})[step_name] = (np.array(data), dict(metadata))
