@@ -97,8 +97,10 @@ Le catalogue liste ces états à l'ouverture et n'écrit aucun fichier : c'est c
 ```
 <acquisition>.h5
 ├── /preprocessed          data [N×N×6], attrs : extent, grid_size, channel_names, timestamp
-├── /phase_calibrated      data [N×N×6], attrs : phase_angles, timestamp
-├── /amplitude_subtracted  data [N×N×6], attrs : mean_amplitudes, timestamp
+├── /phase_calibrated      data [N×N×6], attrs : phase_angles (rad, par voie), phase_angle_sources (own | mean_of_strong_axes | none),
+│                                                reference_method (border), border_width (anneaux utilisés), border_points, timestamp
+├── /amplitude_subtracted  data [N×N×6], attrs : mean_amplitudes (vecteur soustrait, 6 canaux), reference_method, border_width,
+│                                                border_points, timestamp
 ├── /rotated_frame         data [N×N×6], attrs : rotation_angles, quaternion, rotation_matrix, timestamp
 └── /interpolated          data [M×M×6], attrs : interpolation_method, quality_metrics, timestamp
 ```
