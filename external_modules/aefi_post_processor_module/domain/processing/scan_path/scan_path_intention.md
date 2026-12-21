@@ -14,7 +14,7 @@ Un saut du champ primaire est un événement dans le temps, pas dans l'espace. U
 
 - Rendre les lignes dans l'ordre du temps, à partir du numéro d'acquisition de chaque nœud de la grille, quels que soient l'axe rapide, le sens du parcours et les lignes vides autour du rectangle mesuré.
 - Faire l'aller et le retour entre la grille et ces lignes sans perdre de valeur.
-- Refuser, avec sa raison, un scan sans numéro d'acquisition, incomplet, à nœuds répétés, ou qui n'a pas été acquis ligne après ligne.
+- Refuser, avec sa raison, un scan sans numéro d'acquisition, incomplet, où deux points portent le même numéro, ou qui n'a pas été acquis ligne après ligne.
 
 ## Design
 
