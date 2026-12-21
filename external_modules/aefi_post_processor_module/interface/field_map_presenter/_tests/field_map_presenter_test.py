@@ -101,7 +101,26 @@ def test_choosing_a_step_draws_the_map_of_that_step_with_its_extent_and_rotation
     assert title == "20261112_stepScan_a : rotated_frame" and extent == [0.0, 30.0, 0.0, 20.0]
     assert list(grids) == CHANNELS and np.all(grids["voltage_x_in_phase"] == 2.0)
     assert view.figures == ["figure of 20261112_stepScan_a : rotated_frame"]
-    assert view.frame_info == ("[1.00, 2.00, 3.00]", "[0, 0]")
+    assert view.frame_info == ("[1.00, 2.00, 3.00]", "pixel (0, 0)")  # a file from before the border reference
+
+
+def _reference_shown(step="3 - rotated_frame", **phase_metadata):
+    presenter, view, _, reader = _parts(steps=("preprocessed", "rotated_frame"))
+    reader.add_step(ACQUISITION_FILE, "phase_calibrated", _data(1), _metadata(**phase_metadata))
+    presenter.show_acquisition("20261112_stepScan_a", ACQUISITION_FILE)
+    view.step_selected.emit(step)
+    return view.frame_info[1]
+
+
+def test_the_reference_shown_says_border_or_pixel_and_which_axes_took_the_angle_of_the_others():
+    weak_y = '{"x": "own", "y": "mean_of_strong_axes", "z": "own"}'
+
+    assert _reference_shown(reference_method="border", border_width=5, phase_angle_sources=weak_y) == (
+        "bord du scan, 5 anneaux ; angle moyen des autres voies pour y")
+    assert _reference_shown(reference_method="border", border_width=1) == "bord du scan, 1 anneau"
+    assert _reference_shown(reference_point="[3, 4]") == "pixel (3, 4)"
+    assert _reference_shown() == "N/A"
+    assert _reference_shown(step="1 - preprocessed", reference_method="border", border_width=5) == "N/A"
 
 
 def test_a_step_read_twice_comes_from_memory_until_the_acquisition_is_refreshed():
