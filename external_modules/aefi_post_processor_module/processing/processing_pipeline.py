@@ -34,7 +34,6 @@ class ProcessingPipeline:
         self,
         csv_path: Path,
         rotation_angles: Optional[Tuple[float, float, float]] = None,
-        reference_point: Tuple[int, int] = (0, 0),
         skip_interpolation: bool = False,
     ) -> Dict:
         """Process one scan. Rotation angles are degrees (theta_x, theta_y, theta_z) of the mounting rotation P."""
