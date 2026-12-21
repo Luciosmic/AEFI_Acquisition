@@ -1,7 +1,9 @@
 from dataclasses import dataclass, field
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 import numpy as np
+
+from .primary_field_reference_dto import PrimaryFieldReferenceDTO
 
 
 @dataclass(frozen=True, eq=False)
