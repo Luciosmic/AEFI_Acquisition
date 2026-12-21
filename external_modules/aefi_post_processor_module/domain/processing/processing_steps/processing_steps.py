@@ -6,6 +6,8 @@ See processing_steps_intention.md.
 from dataclasses import dataclass
 from typing import Optional, Tuple
 
+from ..border_reference.border_reference import DEFAULT_BORDER_WIDTH
+
 PREPROCESSED = 'preprocessed'
 PHASE_CALIBRATED = 'phase_calibrated'
 AMPLITUDE_SUBTRACTED = 'amplitude_subtracted'
