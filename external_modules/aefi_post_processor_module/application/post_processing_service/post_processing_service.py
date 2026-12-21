@@ -110,22 +110,35 @@ class PostProcessingService(IApiPostProcessingService):
 
             step = 'phase_calibration'
             logger.debug("pipeline.step scan=%s step=%s", scan, step)
-            phase_calibrated, calibration = PrimaryFieldPhaseCalibrator(params.border_width).calibrate(preprocessed)
-            reference = {'reference_method': BORDER_REFERENCE_METHOD, 'border_width': calibration.reference.width,
-                         'border_points': calibration.reference.points}
+            jumps = self._jump_compensation(scan, samples, preprocessed, planned, params)
+            self._step_writer.save_jump_compensation(jump_compensation_record(jumps, metadata))
+            if jumps.applied:
+                method, width, points = ZONE_REFERENCE_METHOD, jumps.border_width, jumps.zone_points[jumps.main_zone]
+                main_reference = jumps.zone_references[jumps.main_zone]
+                angles, angle_sources = axis_angles(main_reference)
+                phase_calibrated, primary_field = PrimaryFieldPhaseCalibrator.calibrate_point_by_point(
+                    preprocessed, jumps.references)
+            else:
+                phase_calibrated, calibration = PrimaryFieldPhaseCalibrator(params.border_width).calibrate(preprocessed)
+                method, width, points = BORDER_REFERENCE_METHOD, calibration.reference.width, calibration.reference.points
+                angles, angle_sources = calibration.angles, calibration.angle_sources
+            reference = {'reference_method': method, 'border_width': width, 'border_points': points}
             logger.info(
                 "pipeline.reference scan=%s method=%s border_width=%s border_width_asked=%s points=%s angles_rad=%s angle_sources=%s",
-                scan, BORDER_REFERENCE_METHOD, calibration.reference.width, params.border_width,
-                calibration.reference.points, calibration.angles, calibration.angle_sources,
+                scan, method, width, params.border_width, points, angles, angle_sources,
             )
-            phase_metadata = {'phase_angles': calibration.angles, 'phase_angle_sources': calibration.angle_sources, **reference}
+            phase_metadata = {'phase_angles': angles, 'phase_angle_sources': angle_sources, **reference}
             self._step_writer.save_step(PHASE_CALIBRATED, phase_calibrated, phase_metadata)
             completed.append('phase_calibration')
 
             step = 'amplitude_subtraction'
             logger.debug("pipeline.step scan=%s step=%s", scan, step)
-            amplitude_subtractor = PrimaryFieldAmplitudeSubtractor(params.border_width)
-            amplitude_subtracted, mean_amplitudes = amplitude_subtractor.subtract_primary_field(phase_calibrated)
+            if jumps.applied:
+                amplitude_subtracted = phase_calibrated - primary_field
+                mean_amplitudes = turned(main_reference, angles)
+            else:
+                amplitude_subtractor = PrimaryFieldAmplitudeSubtractor(params.border_width)
+                amplitude_subtracted, mean_amplitudes = amplitude_subtractor.subtract_primary_field(phase_calibrated)
             amp_metadata = {'mean_amplitudes': mean_amplitudes.tolist(), **reference}
             self._step_writer.save_step(AMPLITUDE_SUBTRACTED, amplitude_subtracted, amp_metadata)
             completed.append('amplitude_subtraction')
