@@ -49,7 +49,9 @@ Le sens des dépendances : l'interface et l'infrastructure importent l'applicati
 | `rotated_frame` | `frame_rotator` | rotation par quaternion du repère du capteur au repère des sources, angles de montage P = Rx·Ry·Rz ; les angles sont ceux que l'acquisition a appliqués (fichier des paramètres), à défaut les angles idéaux du gabarit |
 | `interpolated` | `interpolator` | grille plus fine, `linear`, `cubic` ou `nearest`, NaN respectés |
 
-Les noms et l'ordre sont fermés dans `processing_steps` ; les paramètres (largeur du bord, méthode, taille de grille, point de référence, angles) y sont gelés.
+Les noms et l'ordre sont fermés dans `processing_steps` ; les paramètres (largeur du bord, méthode, taille de grille, angles) y sont gelés.
+
+**La référence du bord** (`border_reference`) est la moyenne, voie par voie, des points mesurés des 5 anneaux extérieurs (`border_width`), comptés sur le rectangle réellement mesuré. Elle sert à la phase et à la soustraction. Du 2026-01-23 au 2026-12-21, la chaîne prenait à la place le seul pixel (0, 0) : les `.h5` de cette période portent `reference_point`, et la fenêtre dit « pixel (0, 0) ».
 
 ## Traiter une acquisition
 
