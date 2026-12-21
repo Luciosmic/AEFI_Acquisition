@@ -14,6 +14,7 @@ class ICsvScanReader(ABC):
     Design:
     - Outbound port, pure ABC. A missing file raises FileNotFoundError("CSV file not found: <path>").
     - Channels are those of voltage_x/y/z_in_phase/quadrature present in the file, in that order; none present gives an empty channel list.
+    - `acquisition_order` numbers the points in time when the file does; None otherwise, never the order of the rows.
     """
 
     @abstractmethod
