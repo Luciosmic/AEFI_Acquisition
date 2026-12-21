@@ -20,7 +20,7 @@ class ProcessingPipeline:
     def __init__(
         self,
         output_path: Path,
-        border_width: int = 1,
+        border_width: int = DEFAULT_BORDER_WIDTH,
         interpolation_method: str = 'cubic',
         target_grid_size: Optional[int] = None,
     ):
