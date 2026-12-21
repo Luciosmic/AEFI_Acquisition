@@ -2,7 +2,7 @@
 FakeHdf5StepReader - Steps held in memory (see fake_hdf5_step_reader_intention.md).
 """
 
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
