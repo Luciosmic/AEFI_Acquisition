@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from ....infrastructure.hdf5_step_reader.fake.fake_hdf5_step_reader import FakeHdf5StepReader
+from ..dtos.jump_compensation_dto import JumpCompensationDTO
 from ..dtos.load_step_dto import LoadStepDTO
 from ..dtos.primary_field_reference_dto import PrimaryFieldReferenceDTO
 from ..dtos.steps_request_dto import StepsRequestDTO
