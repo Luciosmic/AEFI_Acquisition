@@ -14,6 +14,18 @@ from ...application.field_map_service.dtos.steps_request_dto import StepsRequest
 logger = logging.getLogger(__name__)
 
 
+def _reference_text(reference) -> str:
+    """Where the primary field was read, in words: the border of the scan, or the pixel of an older file."""
+    if reference is None:
+        return "N/A"
+    if reference.method == 'pixel':
+        return f"pixel ({reference.pixel[0]}, {reference.pixel[1]})"
+    text = f"bord du scan, {reference.border_width} anneau{'x' if reference.border_width > 1 else ''}"
+    if reference.axes_with_mean_angle:
+        text += f" ; angle moyen des autres voies pour {', '.join(reference.axes_with_mean_angle)}"
+    return text
+
+
 class FieldMapPresenter:
     def __init__(self, view, field_map_service, figure_factory):
         self._view = view
