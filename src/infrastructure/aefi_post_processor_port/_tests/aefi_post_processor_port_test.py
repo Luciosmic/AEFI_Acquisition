@@ -88,8 +88,21 @@ def test_process_passes_the_active_angles_to_the_pipeline():
     ):
         port._process(Path("scan_aefi.csv"), Path("scan.h5"))
 
-    assert len(_FakePipeline.calls) == 1
-    assert _FakePipeline.calls[0]["rotation_angles"] == (35.3, 45.0, 0.0)
+    assert _FakePipeline.calls == [{"rotation_angles": (35.3, 45.0, 0.0)}]
+
+
+def test_the_call_of_the_adapter_fits_the_real_pipeline():
+    """The fake takes any keyword: only the real signature says a parameter the pipeline no longer has."""
+    from aefi_post_processor_module.processing.processing_pipeline import ProcessingPipeline
+
+    port = _make_port(InMemoryEventBus())
+    _FakePipeline.calls = []
+    with patch("aefi_post_processor_module.processing.processing_pipeline.ProcessingPipeline", _FakePipeline):
+        port._process(Path("scan_aefi.csv"), Path("scan.h5"))
+
+    inspect.signature(ProcessingPipeline.run_full_pipeline).bind(None, "scan_aefi.csv", **_FakePipeline.calls[0])
+    assert "reference_point" not in inspect.signature(ProcessingPipeline.run_full_pipeline).parameters
+    assert inspect.signature(ProcessingPipeline).parameters["border_width"].default == 5
 
 
 def test_run_creates_the_h5_next_to_the_csv_under_the_name_of_the_acquisition_folder():
