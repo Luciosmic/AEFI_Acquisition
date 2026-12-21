@@ -94,6 +94,30 @@ class TestHdf5StepWriter(StepWriterContract):
             assert np.array_equal(group["values"][...], samples.values)
             assert json.loads(group.attrs["channel_names"]) == ['voltage_x_in_phase', 'voltage_x_quadrature']
 
+    def test_the_record_of_the_jumps_holds_attributes_tables_and_arrays_and_nothing_of_the_previous_one(self):
+        path = str(self.folder / "acquisition.h5")
+        writer = Hdf5StepWriter(path)
+        writer.save_jump_compensation({'old': 1})
+        writer.save_jump_compensation({'applied': True, 'zones': [{'number': 0, 'points': 12}],
+                                       'cut_times': np.arange(3.0), 'empty_points_grid': np.zeros((0, 2), int)})
+        writer.close()
+
+        with h5py.File(path, "r") as h5:
+            group = h5["jump_compensation"]
+            assert dict(group.attrs) == {'applied': True}
+            assert json.loads(group["zones"][()]) == [{'number': 0, 'points': 12}]
+            assert np.array_equal(group["cut_times"][...], [0.0, 1.0, 2.0]) and group["empty_points_grid"].shape == (0, 2)
+
+    def test_the_mask_of_the_filled_points_is_stored_with_the_step(self):
+        path = str(self.folder / "acquisition.h5")
+        writer = Hdf5StepWriter(path)
+        writer.save_step('interpolated', np.ones((1, 2, 1)), {})
+        writer.save_filled_points('interpolated', np.array([[True, False]]))
+        writer.close()
+
+        with h5py.File(path, "r") as h5:
+            assert h5["interpolated/filled_points_mask"][...].tolist() == [[True, False]]
+
     def test_a_file_the_acquisition_did_not_create_is_created_by_the_writer(self):
         path = self.folder / "new_acquisition.h5"
 
