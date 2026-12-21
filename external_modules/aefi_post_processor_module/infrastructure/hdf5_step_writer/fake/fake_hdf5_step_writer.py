@@ -16,6 +16,8 @@ class FakeHdf5StepWriter(IStepWriter):
     def __init__(self) -> None:
         self.source: Optional[SourceRecordDTO] = None
         self.raw_scan: Optional[ScanSamplesDTO] = None
+        self.jump_compensation: Optional[Dict[str, Any]] = None
+        self.filled_points: Dict[str, np.ndarray] = {}
         self.closed = False
         self._steps: Dict[str, Tuple[np.ndarray, Dict[str, Any]]] = {}
         self._history: List[str] = []
