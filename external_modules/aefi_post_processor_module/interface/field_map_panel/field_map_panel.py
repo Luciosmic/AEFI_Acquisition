@@ -24,7 +24,8 @@ class FieldMapPanel(QWidget):
         self.steps.currentTextChanged.connect(self.step_selected.emit)
         side_layout.addWidget(self.steps)
         self.rotation_label = QLabel("Rotation: N/A")
-        self.reference_label = QLabel("Ref Point: N/A")
+        self.reference_label = QLabel("Référence : N/A")
+        self.reference_label.setWordWrap(True)
         self.cursor_label = QLabel("Cursor: Out of axes")
         self.cursor_label.setStyleSheet("color: #00FFFF; font-weight: bold; font-size: 10pt;")
         for label in (self.rotation_label, self.reference_label, self.cursor_label):
