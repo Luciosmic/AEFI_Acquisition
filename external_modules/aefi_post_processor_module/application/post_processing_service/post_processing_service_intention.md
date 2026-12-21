@@ -38,7 +38,7 @@ Le traitement d'un scan vivait dans une classe qui lisait le CSV avec pandas, ap
 
 ## Responsibility
 
-- `process_scan(ProcessScanDTO)` : lire le scan, construire la grille (celle que l'acquisition a prévue quand sa description la donne, sinon la grille carrée), calibrer la phase, soustraire l'amplitude, tourner le repère si des angles sont donnés (de préférence ceux que l'acquisition a appliqués), interpoler sauf demande contraire, ranger chaque étape.
+- `process_scan(ProcessScanDTO)` : lire le scan, construire la grille (celle que l'acquisition a prévue quand sa description la donne, sinon la grille carrée), calibrer la phase et soustraire le champ primaire, tous deux lus sur les `border_width` anneaux du bord, tourner le repère si des angles sont donnés (de préférence ceux que l'acquisition a appliqués), interpoler sauf demande contraire, ranger chaque étape.
 - Consigner dans le fichier d'étapes sa source : le CSV relu, son SHA-256 (que le lecteur de CSV calcule sur les octets lus), l'identifiant de l'activité et l'empreinte du CSV que l'acquisition a consignées dans son fichier de paramètres, et si les deux empreintes sont égales ; ranger avec elles les points bruts relus du CSV, une fois la grille construite. Un CSV qui n'est plus celui que l'acquisition a haché est traité quand même, avec un avertissement (`pipeline.source_changed`) et `source_sha256_matches` à faux dans le fichier.
 - Rendre un `ProcessingSummaryDTO` : étapes faites, erreurs, succès, fichier, historique.
 - Journaliser chaque étape dans les mêmes événements que l'ancien pipeline (`pipeline.started`, `pipeline.step`, `pipeline.finished`, `pipeline.failed`), et l'origine de la grille (`pipeline.grid`, en avertissement quand un point tombe hors de la grille prévue).
