@@ -32,6 +32,8 @@ from .ports.i_step_writer import IStepWriter
 logger = logging.getLogger(__name__)
 
 BORDER_REFERENCE_METHOD = 'border'  # stored with the steps; files from before it hold a `reference_point` instead
+ZONE_REFERENCE_METHOD = 'border_by_zone'  # the primary field jumped: one reference per stable zone, the main one stored with the steps
+DISABLED = 'disabled'  # why the jumps were not looked for: the caller asked not to
 
 
 class PostProcessingService(IApiPostProcessingService):
