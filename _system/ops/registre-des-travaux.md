@@ -13,10 +13,6 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : Sous-agent en cours : onglet Balayage trace mesure/référence − 1 (en phase, quadrature) ; tout balayage terminé peut servir de référence ; avertissement si la hauteur de table diffère. Livraison sur main après retour.
   Éviter : `src/domain/frequency_sweep`, `src/application/frequency_sweep`, `src/interface/presenters/frequency_sweep_presenter.py`, `src/interface/widgets/panels/frequency_sweep_panel.py`.
 
-- **2026-12-21 17:51 — Caler le post-traitement sur le bord.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition/_system/ops/traces/post-traitement-conforme/2026-12-21-caler-la-phase-et-le-champ-primaire-sur-le-bord-du-scan/`. Session : `2483a189-4eb3-4e2a-acee-b248b1849eac`.
-  État : Sous-agent en cours : phase et champ primaire calés sur la moyenne des 5 anneaux du bord au lieu du pixel (0,0) ; reference_point retiré du contrat.
-  Éviter : `external_modules/aefi_post_processor_module/`, `src/infrastructure/aefi_post_processor_port/`.
-
 ## En attente
 
 - **2026-11-27 18:20 — Accélérer la boucle d'acquisition logicielle.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-accelerer-la-boucle-d-acquisition/`. Session : `ba41e867-56a6-41db-bf6f-2257fc382482`.
