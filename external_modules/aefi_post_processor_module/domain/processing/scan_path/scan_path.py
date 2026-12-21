@@ -11,7 +11,7 @@ import numpy as np
 # Why a scan cannot be read line by line.
 NO_ACQUISITION_ORDER = 'no_acquisition_order'  # the scan file does not number its points
 MISSING_POINTS = 'missing_points'  # interrupted scan, or a hole in the measured rectangle
-REPEATED_POINTS = 'repeated_points'  # a node measured several times
+REPEATED_NUMBERS = 'repeated_numbers'  # two points carry the same acquisition number
 NOT_LINE_BY_LINE = 'not_line_by_line'  # the points of a line were not acquired one after the other
 
 
