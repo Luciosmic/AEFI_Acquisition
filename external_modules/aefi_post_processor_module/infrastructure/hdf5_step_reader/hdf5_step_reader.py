@@ -4,7 +4,7 @@ Hdf5StepReader - Reads the processing steps stored in an HDF5 file (see hdf5_ste
 
 import logging
 import os
-from typing import List
+from typing import Any, Dict, List, Optional
 
 import h5py
 import numpy as np
