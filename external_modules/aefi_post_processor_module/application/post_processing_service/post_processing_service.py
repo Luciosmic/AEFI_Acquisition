@@ -31,6 +31,8 @@ from .ports.i_step_writer import IStepWriter
 
 logger = logging.getLogger(__name__)
 
+BORDER_REFERENCE_METHOD = 'border'  # stored with the steps; files from before it hold a `reference_point` instead
+
 
 class PostProcessingService(IApiPostProcessingService):
     def __init__(
