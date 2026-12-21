@@ -44,7 +44,6 @@ class ProcessingPipeline:
                 border_width=self._border_width,
                 interpolation_method=self._interpolation_method,
                 target_grid_size=self._target_grid_size,
-                reference_point=reference_point,
                 rotation_angles=rotation_angles,
             ),
             skip_interpolation=skip_interpolation,
