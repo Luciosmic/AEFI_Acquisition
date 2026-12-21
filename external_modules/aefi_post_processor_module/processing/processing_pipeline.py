@@ -24,6 +24,7 @@ class ProcessingPipeline:
         border_width: int = DEFAULT_BORDER_WIDTH,
         interpolation_method: str = 'cubic',
         target_grid_size: Optional[int] = None,
+        compensate_jumps: bool = True,
     ):
         self.output_path = Path(output_path)
         self._border_width = border_width
