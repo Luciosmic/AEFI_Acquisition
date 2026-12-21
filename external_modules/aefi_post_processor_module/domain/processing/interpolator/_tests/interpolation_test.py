@@ -2,7 +2,7 @@ import unittest
 import numpy as np
 
 from ..._tests.analytic_test_case import AnalyticTestCase
-from ...interpolator.interpolator import DataInterpolator
+from ...interpolator.interpolator import DataInterpolator, filled_points
 
 class TestInterpolation(AnalyticTestCase):
     
