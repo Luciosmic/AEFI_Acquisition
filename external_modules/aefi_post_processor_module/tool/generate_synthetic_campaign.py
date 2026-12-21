@@ -114,8 +114,9 @@ def generate_campaign():
     )
 
     # Case 7: Negative Reference (Testing Sign Preservation)
-    # We create a signal where the reference point (0,0) has negative In-Phase components.
-    # The calibrator should preserve this negative sign.
+    # We create a signal whose corner (0,0) has negative In-Phase components (the reference when this batch was made).
+    # The calibrator reads the border now: its mean is about 0 on this symmetric signal, so its sign is not tested here
+    # but in phase_calibration_test.py.
     data_neg = generator.generate_base_signal() * -1.0 # Invert everything
     # Add some phase offset to force rotation
     data_neg_phase = generator.add_phase_offset(data_neg, (np.deg2rad(10), np.deg2rad(10), np.deg2rad(10)))
