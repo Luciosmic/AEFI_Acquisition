@@ -20,6 +20,11 @@ class TestHdf5StepReader(StepReaderContract):
             writer.close()
         return Hdf5StepReader()
 
+    def record_jumps(self, _reader, record):
+        writer = Hdf5StepWriter(self.acquisition_file)
+        writer.save_jump_compensation(record)
+        writer.close()
+
     def test_what_the_step_writer_stored_is_read_back_with_its_decoded_metadata_forms(self):
         reader = self.reader_holding({'preprocessed': (np.zeros((2, 2, 2)),
                                                        {'extent': [0.0, 1.0, 2.0, 3.0], 'channel_names': ['a', 'b']})})
