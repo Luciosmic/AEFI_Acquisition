@@ -17,6 +17,13 @@ class FakeHdf5StepReader(IStepReader):
     def add_step(self, acquisition_file: str, step_name: str, data: np.ndarray, metadata: Dict[str, Any]) -> None:
         self._files.setdefault(acquisition_file, {})[step_name] = (np.array(data), dict(metadata))
 
+    def set_jump_compensation(self, acquisition_file: str, record: Dict[str, Any]) -> None:
+        self._jumps[acquisition_file] = dict(record)
+
+    def read_jump_compensation(self, acquisition_file: str) -> Optional[Dict[str, Any]]:
+        record = self._jumps.get(acquisition_file)
+        return None if record is None else {k: v for k, v in record.items() if not isinstance(v, (list, dict, np.ndarray))}
+
     def list_steps(self, acquisition_file: str) -> List[str]:
         return list(self._files.get(acquisition_file, {}))
 
