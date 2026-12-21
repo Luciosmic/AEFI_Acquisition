@@ -56,6 +56,24 @@ class PostProcessingService(IApiPostProcessingService):
             return request.parameters.rotation_angles, 'request'
         return None, 'none'
 
+    @staticmethod
+    def _jump_compensation(scan: str, samples: ScanSamplesDTO, preprocessed, planned, params) -> JumpCompensation:
+        """The reference of each point when the primary field jumped during the scan, or why the single one stays."""
+        if params.compensate_jumps:
+            rank = None
+            if samples.acquisition_order is not None:
+                order = samples.acquisition_order[:, None]
+                rank = build_scan_grid(samples.x, samples.y, order, ('acquisition_order',), planned)[0][:, :, 0]
+            jumps = compensate_jumps(preprocessed, rank, params.border_width)
+        else:
+            jumps = JumpCompensation(JumpSettings(), DISABLED)
+        logger.info(
+            "pipeline.jumps scan=%s compensated=%s reason=%s empty_points=%s periods=%s",
+            scan, len(jumps.jumps), jumps.reason, int(jumps.empty.sum()) if jumps.applied else 0,
+            [(p.last_before, p.first_after, round(p.score, 1)) for p in jumps.detection.periods] if jumps.detection else [],
+        )
+        return jumps
+
     def process_scan(self, request: ProcessScanDTO) -> ProcessingSummaryDTO:
         params = request.parameters
         rotation_angles, rotation_source = self._rotation_angles(request)
