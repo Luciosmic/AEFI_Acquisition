@@ -15,7 +15,7 @@ Une étape calculée n'a de sens que dessinée : l'opérateur veut choisir une a
 ## Responsibility
 
 - Quand une acquisition est choisie : lister ses étapes dans l'ordre du traitement, numérotées, sans rien dessiner avant que l'opérateur en choisisse une.
-- Quand une étape est choisie : charger la carte par `IApiFieldMapService`, la dessiner par `FigureFactory`, afficher les angles de rotation et le point de référence stockés avec l'étape.
+- Quand une étape est choisie : charger la carte par `IApiFieldMapService`, la dessiner par `FigureFactory`, afficher les angles de rotation stockés avec l'étape et la référence du champ primaire : « bord du scan, 5 anneaux », avec les voies qui ont pris l'angle des autres, ou « pixel (0, 0) » pour un fichier plus ancien.
 - Garder en mémoire les cartes déjà lues, jusqu'à ce que l'acquisition soit retraitée (`refresh`).
 - Dire la valeur et la position sous la souris (`Cursor: x=… | z=…`).
 - Un échec de lecture d'une étape est noté dans le journal et laisse la carte précédente.
