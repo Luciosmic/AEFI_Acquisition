@@ -15,3 +15,4 @@ class FieldMapDTO:
     extent: Tuple[float, float, float, float]
     metadata: Dict[str, Any] = field(default_factory=dict)  # as stored: rotation angles among others
     primary_field_reference: Optional[PrimaryFieldReferenceDTO] = None  # None before the calibration, or not stored
+    jump_compensation: Optional[JumpCompensationDTO] = None  # None before the calibration, or for an older file
