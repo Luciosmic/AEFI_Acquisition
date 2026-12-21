@@ -54,7 +54,7 @@ def run_scan(name: str, workdir: Path) -> tuple[dict[str, np.ndarray], dict]:
     csv_path, rotation_angles = SCANS[name]
     output = workdir / f"{name}.h5"
     pipeline = ProcessingPipeline(output)
-    summary = pipeline.run_full_pipeline(csv_path, rotation_angles=rotation_angles, reference_point=(0, 0))
+    summary = pipeline.run_full_pipeline(csv_path, rotation_angles=rotation_angles)
     pipeline.data_handler.close()
 
     arrays: dict[str, np.ndarray] = {}
