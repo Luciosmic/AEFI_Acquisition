@@ -25,6 +25,7 @@ La fenêtre à panneaux montre une étape calculée comme une carte. Le modèle 
 
 - `list_steps(StepsRequestDTO)` : les étapes rangées, dans l'ordre du traitement, aucune si le fichier manque ou est illisible.
 - `load_step(LoadStepDTO)` : une `FieldMapDTO`, une grille 2D par canal et l'étendue `[gauche, droite, bas, haut]`.
+- Dire avec la carte où le champ primaire a été lu (`PrimaryFieldReferenceDTO`) : le bord et sa largeur, ou le pixel d'un fichier antérieur au 2026-12-21, qui porte `reference_point`. L'information se lit dans l'étape `phase_calibrated`, pour elle et les suivantes ; rien avant la calibration, ni quand le fichier ne le dit pas.
 - Retomber sur les six canaux de tension quand les noms manquent ou ne correspondent pas aux données, et sur l'étendue `[0, 1, 0, 1]` sans étendue, en le journalisant.
 
 ## Design
