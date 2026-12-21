@@ -61,4 +61,18 @@ class FieldMapService(IApiFieldMapService):
             )
             extent = _DEFAULT_EXTENT
         left, right, bottom, top = (float(v) for v in extent)
-        return FieldMapDTO(step_name=request.step_name, grids=grids, extent=(left, right, bottom, top), metadata=dict(metadata))
+        return FieldMapDTO(
+            step_name=request.step_name, grids=grids, extent=(left, right, bottom, top), metadata=dict(metadata),
+            primary_field_reference=self._reference(request, metadata),
+        )
+
+    def _reference(self, request: LoadStepDTO, metadata: Dict[str, Any]) -> Optional[PrimaryFieldReferenceDTO]:
+        """The reference the shown step rests on. It is read where the calibration stored it: the later steps of an
+        older file do not repeat it."""
+        if request.step_name == PREPROCESSED:
+            return None
+        if request.step_name != PHASE_CALIBRATED:
+            if PHASE_CALIBRATED not in self._step_reader.list_steps(request.acquisition_file):
+                return None
+            metadata = self._step_reader.read_step(request.acquisition_file, PHASE_CALIBRATED).metadata
+        return _stored_reference(metadata)
