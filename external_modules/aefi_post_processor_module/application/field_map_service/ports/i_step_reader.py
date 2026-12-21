@@ -25,3 +25,8 @@ class IStepReader(ABC):
     @abstractmethod
     def read_step(self, acquisition_file: str, step_name: str) -> StoredStepDTO:
         """The array and the metadata of a stored step, as stored."""
+
+    @abstractmethod
+    def read_jump_compensation(self, acquisition_file: str) -> Optional[Dict[str, Any]]:
+        """The scalar facts recorded about the jumps of the primary field; None for a file from before their
+        compensation, missing or unreadable."""
