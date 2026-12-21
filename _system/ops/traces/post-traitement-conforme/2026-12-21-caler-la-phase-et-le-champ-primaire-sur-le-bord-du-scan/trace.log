@@ -1,0 +1,3 @@
+17:48 | depart | quoi=caler la phase et soustraire le champ primaire sur la moyenne du bord du scan (correction E), au lieu du pixel (0,0) | session=2483a189-4eb3-4e2a-acee-b248b1849eac
+17:51 | jalon | base relevee sur f782bf2e : 252 reussis, 5 echecs = 2 connus (test_phase_recovery, test_offset_removal) + 3 de single_instance dus a un TMPDIR trop long pour un socket local (reussis avec TMPDIR=/tmp)
+17:51 | decision | reference_point retire du contrat ; le script du depot de donnees qui le passe reste epingle a son commit, il n'est pas touche
