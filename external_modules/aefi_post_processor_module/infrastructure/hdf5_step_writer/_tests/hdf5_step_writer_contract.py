@@ -46,6 +46,25 @@ class StepWriterContract:
 
         assert [entry.split(' @ ')[0] for entry in writer.processing_history()] == list(STEPS)
 
+    def test_the_points_filled_in_a_step_are_counted_with_it_and_its_values_stay(self):
+        writer = self.make_writer()
+        writer.save_step('interpolated', np.ones((2, 2, 1)), {})
+
+        writer.save_filled_points('interpolated', np.array([[True, False], [True, False]]))
+        read, metadata = writer.load_step('interpolated')
+
+        assert metadata['filled_points'] == 2 and read.sum() == 4.0
+        with pytest.raises(KeyError):
+            writer.save_filled_points('preprocessed', np.zeros((2, 2), bool))
+
+    def test_the_record_of_the_jumps_is_not_a_step(self):
+        writer = self.make_writer()
+
+        writer.save_jump_compensation({'applied': True, 'zones': [{'number': 0}], 'cut_times': np.arange(3.0)})
+        writer.save_jump_compensation({'applied': False, 'reason': 'no_jump'})
+
+        assert writer.processing_history() == []
+
     def test_a_step_never_saved_is_refused(self):
         writer = self.make_writer()
 
