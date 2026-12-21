@@ -10,6 +10,7 @@ from ...domain.processing.grid_builder.grid_builder import VOLTAGE_CHANNELS
 from ...domain.processing.phase_calibrator.phase_calibrator import MEAN_OF_STRONG_AXES
 from ...domain.processing.processing_steps.processing_steps import PHASE_CALIBRATED, PREPROCESSED, STEP_NAMES
 from .dtos.field_map_dto import FieldMapDTO
+from .dtos.jump_compensation_dto import JumpCompensationDTO
 from .dtos.load_step_dto import LoadStepDTO
 from .dtos.primary_field_reference_dto import PrimaryFieldReferenceDTO
 from .dtos.steps_request_dto import StepsRequestDTO
