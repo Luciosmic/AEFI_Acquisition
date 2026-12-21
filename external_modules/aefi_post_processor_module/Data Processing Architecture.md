@@ -18,7 +18,7 @@ flowchart TB
     end
     subgraph domain["domain/"]
         record["acquisition_record : l'état d'une acquisition"]
-        calc["processing/ : grid_builder, phase_calibrator, amplitude_subtractor, frame_rotator, interpolator, processing_steps"]
+        calc["processing/ : grid_builder, border_reference, phase_calibrator, amplitude_subtractor, frame_rotator, interpolator, processing_steps"]
     end
     subgraph infra["infrastructure/"]
         repo["export_folder_repository"]
