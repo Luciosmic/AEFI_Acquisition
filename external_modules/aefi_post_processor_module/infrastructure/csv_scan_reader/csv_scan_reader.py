@@ -13,6 +13,9 @@ from ...application.post_processing_service.dtos.scan_samples_dto import ScanSam
 from ...application.post_processing_service.ports.i_csv_scan_reader import ICsvScanReader
 
 
+ORDER_COLUMN = 'point_index'  # the acquisition numbers its points as it measures them
+
+
 class CsvScanReader(ICsvScanReader):
     def read(self, csv_path: str) -> ScanSamplesDTO:
         if not os.path.exists(csv_path):
