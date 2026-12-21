@@ -29,4 +29,5 @@ class CsvScanReader(ICsvScanReader):
             values=df[list(channels)].to_numpy(dtype=float),
             channel_names=channels,
             sha256=hashlib.sha256(content).hexdigest(),
+            acquisition_order=df[ORDER_COLUMN].to_numpy(dtype=float) if ORDER_COLUMN in df.columns else None,
         )
