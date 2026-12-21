@@ -57,8 +57,6 @@ def rotation_origin(is_trial: bool, is_calibrated: bool, recorded_at: Optional[d
 class AefiPostProcessorPort(IPostProcessingPort):
     """Runs the AEFI post-processing pipeline, then opens its visualizer."""
 
-    _REFERENCE_POINT = (0, 0)
-
     def __init__(
         self,
         event_bus: IDomainEventBus,
