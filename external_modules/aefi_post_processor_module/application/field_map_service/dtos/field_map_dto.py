@@ -3,6 +3,7 @@ from typing import Any, Dict, Optional, Tuple
 
 import numpy as np
 
+from .jump_compensation_dto import JumpCompensationDTO
 from .primary_field_reference_dto import PrimaryFieldReferenceDTO
 
 
