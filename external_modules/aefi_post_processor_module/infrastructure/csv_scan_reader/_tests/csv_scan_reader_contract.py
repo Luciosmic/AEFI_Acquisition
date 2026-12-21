@@ -31,6 +31,14 @@ class CsvScanReaderContract:
         assert np.array_equal(read.values, VALUES)
         assert tuple(read.channel_names) == CHANNELS
 
+    @pytest.mark.parametrize("order", [np.array([3.0, 0.0, 2.0, 1.0]), None])
+    def test_the_number_of_each_point_in_time_is_read_when_the_file_gives_it(self, order):
+        samples = ScanSamplesDTO(x=X, y=Y, values=VALUES, channel_names=CHANNELS, acquisition_order=order)
+
+        read = self.reader_holding("scan.csv", samples).read(self.path_of("scan.csv"))
+
+        assert np.array_equal(read.acquisition_order, order) if order is not None else read.acquisition_order is None
+
     def test_a_file_without_voltage_columns_has_no_channel(self):
         samples = ScanSamplesDTO(x=X, y=Y, values=np.empty((4, 0)), channel_names=())
 
