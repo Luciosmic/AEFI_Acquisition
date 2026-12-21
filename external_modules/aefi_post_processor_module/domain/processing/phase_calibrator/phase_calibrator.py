@@ -46,39 +46,57 @@ def _mean_modulo_180(angles) -> float:
     return float(np.angle(np.sum(np.exp(2j * np.asarray(angles)))) / 2)
 
 
+def axis_angles(reference: np.ndarray) -> Tuple[Dict[str, float], Dict[str, str]]:
+    """The angle (rad) to remove from each axis for a reference vector (6,), and where each comes from."""
+    voltages = {axis: complex(reference[i], reference[q]) for axis, (i, q) in AXIS_CHANNELS.items()}
+    read = {axis: voltage for axis, voltage in voltages.items() if not np.isnan(voltage)}
+    strongest = max((abs(voltage) for voltage in read.values()), default=0.0)
+    strong = {
+        axis: _keeping_the_sign(float(np.angle(voltage)), voltage)
+        for axis, voltage in read.items() if abs(voltage) >= WEAK_AXIS_FRACTION * strongest
+    }
+    angles, sources = {}, {}
+    for axis in AXIS_CHANNELS:
+        if axis in strong:
+            angles[axis], sources[axis] = strong[axis], OWN_ANGLE
+        elif axis in read:
+            mean = _mean_modulo_180(list(strong.values()))
+            angles[axis], sources[axis] = _keeping_the_sign(mean, read[axis]), MEAN_OF_STRONG_AXES
+        else:
+            angles[axis], sources[axis] = 0.0, NO_ANGLE
+    return angles, sources
+
+
+def _turned(data: np.ndarray, angles) -> np.ndarray:
+    """Voltages (..., 6) with each axis turned by minus its angle, one for all the points or one per point."""
+    turned = data.copy()
+    for axis, (i, q) in AXIS_CHANNELS.items():
+        cos, sin = np.cos(angles[axis]), np.sin(angles[axis])
+        turned[..., i] = data[..., i] * cos + data[..., q] * sin
+        turned[..., q] = data[..., q] * cos - data[..., i] * sin
+    return turned
+
+
 class PrimaryFieldPhaseCalibrator:
     """Removes from each axis the angle that zeroes the quadrature of its border reference, the sign of I being kept."""
 
     def __init__(self, border_width: int = DEFAULT_BORDER_WIDTH):
         self.border_width = border_width
 
-    @staticmethod
-    def _angles(reference: np.ndarray) -> Tuple[Dict[str, float], Dict[str, str]]:
-        voltages = {axis: complex(reference[i], reference[q]) for axis, (i, q) in AXIS_CHANNELS.items()}
-        read = {axis: voltage for axis, voltage in voltages.items() if not np.isnan(voltage)}
-        strongest = max((abs(voltage) for voltage in read.values()), default=0.0)
-        strong = {
-            axis: _keeping_the_sign(float(np.angle(voltage)), voltage)
-            for axis, voltage in read.items() if abs(voltage) >= WEAK_AXIS_FRACTION * strongest
-        }
-        angles, sources = {}, {}
-        for axis in AXIS_CHANNELS:
-            if axis in strong:
-                angles[axis], sources[axis] = strong[axis], OWN_ANGLE
-            elif axis in read:
-                mean = _mean_modulo_180(list(strong.values()))
-                angles[axis], sources[axis] = _keeping_the_sign(mean, read[axis]), MEAN_OF_STRONG_AXES
-            else:
-                angles[axis], sources[axis] = 0.0, NO_ANGLE
-        return angles, sources
-
     def calibrate(self, data: np.ndarray) -> Tuple[np.ndarray, PhaseCalibration]:
         """The scan (H, W, 6) with each axis turned by minus its angle, and the calibration."""
         reference = border_reference(data, self.border_width)
-        angles, sources = self._angles(reference.vector)
-        calibrated = data.copy()
-        for axis, (i, q) in AXIS_CHANNELS.items():
-            cos, sin = np.cos(angles[axis]), np.sin(angles[axis])
-            calibrated[:, :, i] = data[:, :, i] * cos + data[:, :, q] * sin
-            calibrated[:, :, q] = data[:, :, q] * cos - data[:, :, i] * sin
-        return calibrated, PhaseCalibration(angles=angles, angle_sources=sources, reference=reference)
+        angles, sources = axis_angles(reference.vector)
+        return _turned(data, angles), PhaseCalibration(angles=angles, angle_sources=sources, reference=reference)
+
+    @staticmethod
+    def calibrate_point_by_point(data: np.ndarray, references: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        """The scan and the reference of each of its points (H, W, 6), both turned by the angles of that reference.
+        A point without a reference (NaN) is left empty."""
+        known = ~np.isnan(references).any(axis=2)
+        distinct, which = np.unique(references[known], axis=0, return_inverse=True)
+        per_reference = [axis_angles(reference)[0] for reference in distinct]
+        angles = {axis: np.array([a[axis] for a in per_reference])[which.ravel()] for axis in AXIS_CHANNELS}
+        calibrated, turned = np.full(data.shape, np.nan), np.full(data.shape, np.nan)
+        calibrated[known], turned[known] = _turned(data[known], angles), _turned(references[known], angles)
+        return calibrated, turned
