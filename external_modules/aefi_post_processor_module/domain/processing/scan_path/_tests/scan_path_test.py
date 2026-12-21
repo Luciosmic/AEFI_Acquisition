@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from ..scan_path import MISSING_POINTS, NOT_LINE_BY_LINE, NO_ACQUISITION_ORDER, REPEATED_POINTS, read_scan_path
+from ..scan_path import MISSING_POINTS, NOT_LINE_BY_LINE, NO_ACQUISITION_ORDER, REPEATED_NUMBERS, read_scan_path
 
 
 def _serpentine(lines, points):
@@ -50,6 +50,6 @@ def test_a_scan_whose_time_order_cannot_be_read_line_by_line_says_why():
     assert read_scan_path(None) == (None, NO_ACQUISITION_ORDER)
     assert read_scan_path(np.full((3, 3), np.nan)) == (None, MISSING_POINTS)
     assert read_scan_path(holed) == (None, MISSING_POINTS)
-    assert read_scan_path(twice) == (None, REPEATED_POINTS)
+    assert read_scan_path(twice) == (None, REPEATED_NUMBERS)
     assert read_scan_path(np.random.default_rng(0).permutation(16).reshape(4, 4).astype(float)) == (None, NOT_LINE_BY_LINE)
     assert read_scan_path(diagonal)[0] is None
