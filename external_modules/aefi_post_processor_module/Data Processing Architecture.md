@@ -39,7 +39,7 @@ flowchart TB
 Le sens des dépendances : l'interface et l'infrastructure importent l'application, l'application importe le domaine, le domaine n'importe que la bibliothèque standard et numpy/scipy. `_tests/architecture_test.py` le vérifie (ni `PySide6`, `pandas`, `h5py`, `pathlib`, ni l'acquisition dans `domain/` et `application/`).
 `aefi_acquisition_upstream/` est le seul endroit qui emprunte du code à `src/` (fenêtre à panneaux, barre de tâches) : il règle `sys.path` et liste ce qu'il emprunte.
 
-## Les cinq étapes
+## Les six étapes
 
 | Étape | Atome (`domain/processing/`) | Ce qu'il fait |
 |---|---|---|
