@@ -88,6 +88,28 @@ class PostProcessingService(IApiPostProcessingService):
         )
         return jumps
 
+    @staticmethod
+    def _line_compensation(scan: str, samples: ScanSamplesDTO, subtracted, calibrated, planned, metadata,
+                           params) -> LineCompensation:
+        """Each line of scan set on its ends, in the sensor frame, or why the lines stay as they are."""
+        if params.compensate_lines:
+            rank = PostProcessingService._acquisition_rank(samples, planned)
+            lines = compensate_lines(subtracted, calibrated, rank, metadata['x_coords'], metadata['y_coords'],
+                                     params.line_end_points)
+        else:
+            lines = LineCompensation(params.line_end_points, DISABLED)
+        logger.info(
+            "pipeline.lines scan=%s applied=%s reason=%s end_points=%s lines=%s uncompensated=%s",
+            scan, lines.applied, lines.reason, lines.end_points,
+            lines.line_compensated.size if lines.applied else 0, list(lines.uncompensated_lines),
+        )
+        if lines.applied and lines.uncompensated_lines.size:
+            logger.warning(
+                "pipeline.lines_left_as_they_are scan=%s lines=%s reason=an end of the line has no valid point",
+                scan, list(lines.uncompensated_lines),
+            )
+        return lines
+
     def process_scan(self, request: ProcessScanDTO) -> ProcessingSummaryDTO:
         params = request.parameters
         rotation_angles, rotation_source = self._rotation_angles(request)
