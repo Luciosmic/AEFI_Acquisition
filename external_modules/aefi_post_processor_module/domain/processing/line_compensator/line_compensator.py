@@ -69,6 +69,13 @@ def _mean(values: np.ndarray, valid: np.ndarray):
     return np.where(count.reshape(count.shape + (1,) * (total.ndim - 1)) > 0, mean, np.nan), count
 
 
+def _axis(coords: Sequence[float], size: int) -> np.ndarray:
+    """The coordinates of the `size` nodes of a grid axis: the square grid pads the measured ones, step after step."""
+    coords = np.asarray(coords, float)
+    step = np.mean(np.diff(coords)) if coords.size > 1 else 1.0
+    return np.concatenate([coords, coords[-1] + step * np.arange(1, size - coords.size + 1)])[:size]
+
+
 def compensate_lines(data: np.ndarray, primary: np.ndarray, rank: Optional[np.ndarray], x_coords: Sequence[float],
                      y_coords: Sequence[float], end_points: int = DEFAULT_LINE_END_POINTS) -> LineCompensation:
     """
