@@ -66,13 +66,18 @@ class PostProcessingService(IApiPostProcessingService):
         return None, 'none'
 
     @staticmethod
+    def _acquisition_rank(samples: ScanSamplesDTO, planned):
+        """The acquisition number of each node of the grid, NaN where nothing was measured; None when not numbered."""
+        if samples.acquisition_order is None:
+            return None
+        order = samples.acquisition_order[:, None]
+        return build_scan_grid(samples.x, samples.y, order, ('acquisition_order',), planned)[0][:, :, 0]
+
+    @staticmethod
     def _jump_compensation(scan: str, samples: ScanSamplesDTO, preprocessed, planned, params) -> JumpCompensation:
         """The reference of each point when the primary field jumped during the scan, or why the single one stays."""
         if params.compensate_jumps:
-            rank = None
-            if samples.acquisition_order is not None:
-                order = samples.acquisition_order[:, None]
-                rank = build_scan_grid(samples.x, samples.y, order, ('acquisition_order',), planned)[0][:, :, 0]
+            rank = PostProcessingService._acquisition_rank(samples, planned)
             jumps = compensate_jumps(preprocessed, rank, params.border_width)
         else:
             jumps = JumpCompensation(JumpSettings(), DISABLED)
