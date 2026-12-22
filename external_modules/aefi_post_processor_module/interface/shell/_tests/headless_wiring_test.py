@@ -3,7 +3,7 @@ import numpy as np
 
 from ....domain.processing._tests.synthetic_scan_generator import SyntheticScanGenerator
 from ....application.post_processing_service.dtos.process_scan_dto import ProcessScanDTO
-from ....domain.processing.processing_steps.processing_steps import STEP_NAMES, ProcessingParameters
+from ....domain.processing.processing_steps.processing_steps import LINE_COMPENSATED, STEP_NAMES, ProcessingParameters
 from ..headless_wiring import build_post_processing_service
 
 
