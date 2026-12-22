@@ -16,7 +16,7 @@ from aefi_post_processor_module.application.acquisition_catalog_service.dtos.lis
 from aefi_post_processor_module.application.field_map_service.dtos.load_step_dto import LoadStepDTO
 from aefi_post_processor_module.application.field_map_service.dtos.steps_request_dto import StepsRequestDTO
 from aefi_post_processor_module.application.post_processing_service.dtos.process_scan_dto import ProcessScanDTO
-from aefi_post_processor_module.domain.processing.processing_steps.processing_steps import STEP_NAMES, ProcessingParameters
+from aefi_post_processor_module.domain.processing.processing_steps.processing_steps import LINE_COMPENSATED, STEP_NAMES, ProcessingParameters
 from aefi_post_processor_module.interface.shell.headless_wiring import (
     build_acquisition_catalog_service,
     build_field_map_service,
