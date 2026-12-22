@@ -7,7 +7,7 @@ from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from ....domain.processing.processing_steps.processing_steps import STEP_NAMES, ProcessingParameters
+from ....domain.processing.processing_steps.processing_steps import LINE_COMPENSATED, STEP_NAMES, ProcessingParameters
 from ....infrastructure.logging.logging_setup import FeedbackLogHandler
 from ..shell_wiring import build_shell
 
