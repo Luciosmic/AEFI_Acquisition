@@ -3,9 +3,10 @@ import json
 import numpy as np
 import pytest
 
-from ....domain.processing._tests.jumping_scan import JUMP, LINES, NOISE, POINTS, scan, with_jump
+from ....domain.processing._tests.jumping_scan import JUMP, LINES, NOISE, POINTS, PRIMARY, scan, with_jump
 from ....domain.processing._tests.synthetic_scan_generator import SyntheticScanGenerator
-from ....domain.processing.processing_steps.processing_steps import STEP_NAMES, ProcessingParameters
+from ....domain.processing.frame_rotator.frame_rotator import SensorToEFSourcesFrameRotator
+from ....domain.processing.processing_steps.processing_steps import LINE_COMPENSATED, STEP_NAMES, ProcessingParameters
 from ....domain.processing.planned_scan_grid.planned_scan_grid import PlannedAxis, PlannedScanGrid
 from ....infrastructure.acquisition_parameters_scan_plan_reader.fake.fake_acquisition_parameters_scan_plan_reader import (
     FakeAcquisitionParametersScanPlanReader,
