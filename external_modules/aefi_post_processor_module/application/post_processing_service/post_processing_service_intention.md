@@ -6,7 +6,7 @@ cause_de_changement: orchestration
 ports:
   - ^: i-api-post-processing-service
     type: port::solidai-hexagonal
-    tldr: "process_scan(ProcessScanDTO) : traiter un scan et ranger ses cinq étapes."
+    tldr: "process_scan(ProcessScanDTO) : traiter un scan et ranger ses six étapes."
     sens: entrant
     code: "[[external_modules/aefi_post_processor_module/application/post_processing_service/i_api_post_processing_service.py]]"
   - ^: i-csv-scan-reader
