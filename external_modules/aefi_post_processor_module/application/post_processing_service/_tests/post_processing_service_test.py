@@ -303,7 +303,7 @@ def test_the_record_tells_the_jump_its_zones_its_settings_and_the_points_left_em
     first, second = record['zones']
     assert np.allclose(np.subtract(second['reference'], first['reference']), JUMP, atol=3 * NOISE)
     assert set(first['phase_angles']) == {'x', 'y', 'z'} and first['border_points'] > 0
-    empty = np.isnan(calibrated[0]).any(axis=2)
+    empty = np.isnan(calibrated[0]).any(axis=2) & ~np.isnan(writer.load_step('preprocessed')[0]).any(axis=2)
     assert record['empty_points'] == empty.sum() == len(record['empty_points_xy'])
     assert np.array_equal(record['empty_points_row_column'], np.argwhere(empty))
     assert np.array_equal(record['empty_points_xy'], np.argwhere(empty)[:, ::-1] * 2.0)
