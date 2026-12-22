@@ -60,7 +60,7 @@ def test_the_h5_is_created_by_the_processing_from_the_csv_alone(acquisition):
 
     assert h5.exists()
     steps = build_field_map_service().list_steps(StepsRequestDTO(str(h5)))
-    assert steps == tuple(STEP_NAMES)
+    assert steps == tuple(s for s in STEP_NAMES if s != LINE_COMPENSATED)  # its CSV does not number its points
 
 
 def test_the_raw_points_are_re_read_from_the_csv(acquisition):
