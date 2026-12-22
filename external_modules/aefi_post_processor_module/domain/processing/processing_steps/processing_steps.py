@@ -40,6 +40,8 @@ class ProcessingParameters:
 
     border_width: int = DEFAULT_BORDER_WIDTH  # outer rings whose mean is the reference of the phase and of the primary field
     compensate_jumps: bool = True  # False: one border reference for the whole scan, even if the primary field jumped
+    compensate_lines: bool = True  # False: no baseline is removed from the lines, the steps are those of before
+    line_end_points: int = DEFAULT_LINE_END_POINTS  # points of each end of a line whose mean sets its baseline
     interpolation_method: str = 'cubic'
     target_grid_size: Optional[int] = None
     rotation_angles: Optional[Tuple[float, float, float]] = None  # degrees (theta_x, theta_y, theta_z)
