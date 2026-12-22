@@ -12,6 +12,7 @@ L'écriture des étapes et leur lecture par la carte reposent sur les mêmes nom
 
 ## Responsibility
 
+- Nommer les groupes rangés à côté des étapes sans en être (`raw_scan`, `jump_compensation`, `line_compensation` : `NOT_STEPS`).
 - Nommer le groupe d'une étape, son jeu de données et les attributs d'un groupe et de la racine, dont ceux de la source (`source_csv`, `source_sha256`, `source_activity_id`, `source_declared_sha256`, `source_sha256_matches`), et le groupe `raw_scan` des points bruts relus du CSV.
 - Donner le chemin du fichier d'étapes d'une acquisition, `processing_store_path`.
 
