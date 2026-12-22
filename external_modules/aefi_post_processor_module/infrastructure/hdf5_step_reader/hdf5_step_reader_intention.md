@@ -20,3 +20,4 @@ Les étapes écrites par le traitement doivent se relire telles que rangées, sa
 
 - Ouvre le fichier en lecture seule à chaque appel ; les noms viennent de `hdf5_step_format`, comme pour l'écrivain.
 - Passe la suite de contrat de `IStepReader`, et relit ce que `Hdf5StepWriter` a écrit.
+- `read_jump_compensation` rend les seuls attributs du groupe `/jump_compensation`, `None` pour un fichier d'avant ; `list_steps` n'y voit pas une étape (`NOT_STEPS`).
