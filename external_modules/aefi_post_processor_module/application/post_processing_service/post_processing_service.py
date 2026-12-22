@@ -28,6 +28,7 @@ from .dtos.source_record_dto import SourceRecordDTO
 from .dtos.processing_summary_dto import ProcessingSummaryDTO
 from .i_api_post_processing_service import IApiPostProcessingService
 from .jump_compensation_record import jump_compensation_record
+from .line_compensation_record import line_compensation_record
 from .no_acquisition_provenance_reader import NO_ACQUISITION_PROVENANCE
 from .no_scan_plan_reader import NO_SCAN_PLAN
 from .ports.i_acquisition_provenance_reader import IAcquisitionProvenanceReader
