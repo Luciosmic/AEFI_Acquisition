@@ -32,6 +32,10 @@ RAW_ORDER_DATASET = "acquisition_order"  # number of each point in time; absent 
 # arrays are datasets, tables are JSON texts in datasets (an attribute holds 64 KB at most).
 JUMP_COMPENSATION_GROUP = "jump_compensation"
 
+# What was done line by line: the baseline removed from each line of scan and the primary field read at its ends. A group
+# beside the steps, never a step; per-line values are datasets, one row per line in time order, complex I + iQ per axis.
+LINE_COMPENSATION_GROUP = "line_compensation"
+
 # With the interpolated step, when it went over points left empty: which of its points, and how many.
 FILLED_POINTS_DATASET = "filled_points_mask"
 FILLED_POINTS_ATTR = "filled_points"
