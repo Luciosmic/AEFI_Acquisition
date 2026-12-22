@@ -7,10 +7,12 @@ from dataclasses import dataclass
 from typing import Optional, Tuple
 
 from ..border_reference.border_reference import DEFAULT_BORDER_WIDTH
+from ..line_compensator.line_compensator import DEFAULT_LINE_END_POINTS
 
 PREPROCESSED = 'preprocessed'
 PHASE_CALIBRATED = 'phase_calibrated'
 AMPLITUDE_SUBTRACTED = 'amplitude_subtracted'
+LINE_COMPENSATED = 'line_compensated'  # stored only when the lines were compensated
 ROTATED_FRAME = 'rotated_frame'
 INTERPOLATED = 'interpolated'
 
@@ -19,6 +21,7 @@ STEP_NAMES: Tuple[str, ...] = (
     PREPROCESSED,
     PHASE_CALIBRATED,
     AMPLITUDE_SUBTRACTED,
+    LINE_COMPENSATED,
     ROTATED_FRAME,
     INTERPOLATED,
 )
