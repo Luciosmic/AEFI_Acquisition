@@ -22,3 +22,4 @@ Le traitement doit laisser ses étapes, les points bruts relus du CSV et leur pr
 - Les noms viennent de `hdf5_step_format` ; le chemin du fichier sort de `processing_store_path`.
 - Une source consignée de nouveau ne garde rien de la précédente : un attribut absent de la nouvelle est retiré.
 - Les listes, tuples et dictionnaires de métadonnées sont écrits en tableau ou en JSON, comme avant.
+- `save_jump_compensation` remplace le groupe `/jump_compensation`, à côté des étapes, jamais compté parmi elles : scalaires en attributs, tableaux en datasets, tables en texte JSON dans un dataset (un attribut ne tient que 64 Ko). `save_filled_points` range avec une étape le masque `filled_points_mask` et le nombre `filled_points`. `save_raw_scan` range aussi `acquisition_order` quand le CSV le donne.
