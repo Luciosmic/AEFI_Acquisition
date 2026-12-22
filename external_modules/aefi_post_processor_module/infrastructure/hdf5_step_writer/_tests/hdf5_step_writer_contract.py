@@ -65,6 +65,16 @@ class StepWriterContract:
 
         assert writer.processing_history() == []
 
+    def test_the_record_of_the_lines_is_not_a_step(self):
+        writer = self.make_writer()
+
+        writer.save_line_compensation({'applied': True, 'end_points': 3, 'start_baseline': np.zeros((2, 3), complex)})
+        writer.save_line_compensation({'applied': False, 'reason': 'no_acquisition_order'})
+
+        assert writer.processing_history() == []
+        with pytest.raises(KeyError):
+            writer.load_step('line_compensated')
+
     def test_a_step_never_saved_is_refused(self):
         writer = self.make_writer()
 
