@@ -119,6 +119,24 @@ Chaque `.h5` créé par le post-traitement porte aussi, en plus des étapes :
 
 Les six canaux sont les tensions en phase et en quadrature de x, y et z.
 
+### Les sauts du champ primaire
+
+```
+├── /jump_compensation     (pas une étape ; réécrit à chaque traitement, appliqué ou non)
+│     attrs    : applied, reason (vide si appliqué ; no_jump, disabled, no_acquisition_order, missing_points,
+│                repeated_numbers, not_line_by_line, too_small, no_stable_zone), compensated_jumps, empty_points,
+│                fast_axis, border_width, stable_zones, short_zones, unstable_periods, in_line_flips,
+│                in_line_ruptures, in_line_search, highest_score, main_zone
+│     JSON     : settings, channel_names, zones (référence, angles, points de bord, premier et dernier point),
+│                periods (dernier point avant, premier après, score, voie), jumps (niveaux, marche, ruptures), flips
+│     tableaux : zone_map [N×N], references [N×N×6], empty_points_row_column, empty_points_xy, cut_times,
+│                cut_scores, border_noise, line_noise
+├── /raw_scan/acquisition_order   numéro de chaque point dans le temps (colonne point_index du CSV)
+└── /interpolated/filled_points_mask [M×M], attr filled_points : points tirés d'un point laissé vide
+```
+
+**Les sauts** (`scan_path`, `jump_detector`, `jump_compensator`) : quand le champ primaire saute pendant le scan, les bouts des lignes, lus dans l'ordre réel des points, le montent ensemble des deux côtés. Chaque zone stable reçoit la référence de la zone principale (la plus longue), décalée du saut lu sur le bord ; dans la période instable, la référence suit le niveau ligne par ligne, et les points où il changeait restent vides (NaN) jusqu'à l'interpolation, qui les remplit et le dit. Les étapes portent alors `reference_method: border_by_zone` et les angles de la zone principale. Méthode et réglages : étude `sauts-au-cours-d-un-scan-et-correction-par-zone-de-bord-stable` d'AEFI-THESIS-DATA-EXPERIMENTAL (2026-12-21). Active par défaut ; `ProcessingPipeline(compensate_jumps=False)` la coupe. Sans saut, sans `point_index`, scan incomplet ou de 20 lignes ou moins : le calcul d'avant, au bit près. Un `.h5` d'avant n'a pas le groupe, et la fenêtre dit « N/A ».
+
 ## Tests
 
 - **Étalon** (`_tests/golden_master_test.py`) : trois scans synthétiques traités par le service, chaque étape comparée octet pour octet à `_tests/golden/` (`np.array_equal`, NaN égaux). Il ne change qu'avec une décision sur les chiffres.
