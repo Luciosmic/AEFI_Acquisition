@@ -26,7 +26,7 @@ ports:
     code: "[[external_modules/aefi_post_processor_module/application/post_processing_service/ports/i_acquisition_provenance_reader.py]]"
   - ^: i-step-writer
     type: port::solidai-hexagonal
-    tldr: "save_step, load_step, record_source, save_raw_scan, processing_history, close : créer le fichier d'une acquisition au besoin, y ranger les points bruts relus du CSV, les étapes et la provenance, et les relire."
+    tldr: "save_step, load_step, record_source, save_raw_scan, save_jump_compensation, save_line_compensation, save_filled_points, processing_history, close : créer le fichier d'une acquisition au besoin, y ranger les points bruts relus du CSV, les étapes, la trace des sauts et des lignes et la provenance, et les relire."
     sens: sortant
     code: "[[external_modules/aefi_post_processor_module/application/post_processing_service/ports/i_step_writer.py]]"
 ---
