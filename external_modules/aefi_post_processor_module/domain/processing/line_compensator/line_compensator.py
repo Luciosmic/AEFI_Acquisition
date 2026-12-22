@@ -92,7 +92,7 @@ def compensate_lines(data: np.ndarray, primary: np.ndarray, rank: Optional[np.nd
     if path.order.shape[1] < 2 * end_points:
         return LineCompensation(end_points, LINES_TOO_SHORT, path)
 
-    columns, rows = np.meshgrid(np.asarray(x_coords, float), np.asarray(y_coords, float))
+    columns, rows = np.meshgrid(_axis(x_coords, data.shape[1]), _axis(y_coords, data.shape[0]))
     fast, slow = (columns, rows) if path.fast_axis == 'x' else (rows, columns)
     lines, before = path.lines(data), path.lines(primary)
     along, numbers = path.lines(fast), path.lines(rank)
