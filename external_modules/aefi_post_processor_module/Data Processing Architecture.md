@@ -72,7 +72,7 @@ sequenceDiagram
         S->>R: lire le CSV (points et SHA-256)
         S->>A: activité et empreinte du CSV déclarées
         S->>W: créer le .h5, consigner la source, ranger les points bruts
-        loop cinq étapes
+        loop six étapes
             S->>S: calcul du domaine
             S->>W: ranger l'étape
         end
