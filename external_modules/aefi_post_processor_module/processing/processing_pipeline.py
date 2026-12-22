@@ -11,6 +11,7 @@ from typing import Dict, Optional, Tuple
 
 from aefi_post_processor_module.application.post_processing_service.dtos.process_scan_dto import ProcessScanDTO
 from aefi_post_processor_module.domain.processing.border_reference.border_reference import DEFAULT_BORDER_WIDTH
+from aefi_post_processor_module.domain.processing.line_compensator.line_compensator import DEFAULT_LINE_END_POINTS
 from aefi_post_processor_module.domain.processing.processing_steps.processing_steps import ProcessingParameters
 from aefi_post_processor_module.interface.shell.headless_wiring import build_post_processing_service
 
