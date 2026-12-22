@@ -17,6 +17,7 @@ class FakeHdf5StepWriter(IStepWriter):
         self.source: Optional[SourceRecordDTO] = None
         self.raw_scan: Optional[ScanSamplesDTO] = None
         self.jump_compensation: Optional[Dict[str, Any]] = None
+        self.line_compensation: Optional[Dict[str, Any]] = None
         self.filled_points: Dict[str, np.ndarray] = {}
         self.closed = False
         self._steps: Dict[str, Tuple[np.ndarray, Dict[str, Any]]] = {}
