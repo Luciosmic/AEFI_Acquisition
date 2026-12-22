@@ -286,7 +286,7 @@ def test_a_jump_added_to_a_scan_is_compensated_in_the_phase_and_in_the_subtracti
         empty = np.isnan(left).any(axis=2) & measured
         assert 0 < empty.sum() < 20 and np.array_equal(np.isnan(left).any(axis=2), np.isnan(left).all(axis=2))
         worst = np.abs(left - wanted)[measured & ~empty].max()
-        assert worst < 3 * NOISE < 0.1 * np.abs(single.load_step(name)[0] - wanted).max()
+        assert worst < 3 * NOISE < 0.1 * np.nanmax(np.abs(single.load_step(name)[0] - wanted))
 
 
 def test_the_record_tells_the_jump_its_zones_its_settings_and_the_points_left_empty():
