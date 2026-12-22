@@ -40,7 +40,7 @@ LINE_COMPENSATION_GROUP = "line_compensation"
 FILLED_POINTS_DATASET = "filled_points_mask"
 FILLED_POINTS_ATTR = "filled_points"
 
-NOT_STEPS = frozenset({RAW_SCAN_GROUP, JUMP_COMPENSATION_GROUP})
+NOT_STEPS = frozenset({RAW_SCAN_GROUP, JUMP_COMPENSATION_GROUP, LINE_COMPENSATION_GROUP})
 
 
 def step_group_name(step_name: str) -> str:
