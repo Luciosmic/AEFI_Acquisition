@@ -241,7 +241,9 @@ FIRST_POINT = 30 * POINTS + 20  # the jump falls inside line 30
 
 
 def _process_grid(data, rank, **parameters):
-    """The stored steps of a grid (H, W, 6); without `rank`, the file does not number its points."""
+    """The stored steps of a grid (H, W, 6); without `rank`, the file does not number its points. The lines of scan are
+    not compensated unless asked: the jump tests see the jumps alone."""
+    parameters.setdefault('compensate_lines', False)
     rows, columns = np.mgrid[0:data.shape[0], 0:data.shape[1]]
     reader, writer = FakeCsvScanReader(), FakeHdf5StepWriter()
     reader.add_file(CSV, ScanSamplesDTO(
