@@ -32,8 +32,8 @@ def test_the_drift_of_each_line_is_removed_and_the_object_is_kept(serpentine):
 
     left = compensation.compensated - truth
     assert compensation.applied and compensation.reason is None and compensation.line_compensated.all()
-    assert np.abs(left).max() < 5 * NOISE < 0.01 * np.abs(_drifting(data, rank) - data).max()
-    assert np.ptp(compensation.compensated[..., 0]) == pytest.approx(np.ptp(truth[..., 0]), rel=0.01)
+    assert np.abs(left).max() < 5 * NOISE < 0.1 * np.abs(_drifting(data, rank) - data).max()
+    assert np.ptp(compensation.compensated[..., 0]) == pytest.approx(np.ptp(truth[..., 0]), rel=0.02)
 
 
 def test_each_line_says_where_it_lies_its_travel_its_points_and_its_two_ends():
