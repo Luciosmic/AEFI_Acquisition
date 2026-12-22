@@ -1,6 +1,6 @@
 # Architecture du post-traitement AEFI
 
-Le post-traitement transforme le CSV d'un scan en cinq étapes calculées, rangées dans un `.h5` qu'il crée à côté du CSV de l'acquisition (qui n'exporte que des CSV), et les montre dans une fenêtre à panneaux.
+Le post-traitement transforme le CSV d'un scan en six étapes calculées, rangées dans un `.h5` qu'il crée à côté du CSV de l'acquisition (qui n'exporte que des CSV), et les montre dans une fenêtre à panneaux.
 Il suit les couches de l'acquisition. Le détail de chaque atome est dans son `<nom>_intention.md`, à côté de son code.
 
 ## Couches
