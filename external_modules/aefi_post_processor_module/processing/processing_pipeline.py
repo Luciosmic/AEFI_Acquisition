@@ -25,12 +25,16 @@ class ProcessingPipeline:
         interpolation_method: str = 'cubic',
         target_grid_size: Optional[int] = None,
         compensate_jumps: bool = True,
+        compensate_lines: bool = True,
+        line_end_points: int = DEFAULT_LINE_END_POINTS,
     ):
         self.output_path = Path(output_path)
         self._border_width = border_width
         self._interpolation_method = interpolation_method
         self._target_grid_size = target_grid_size
         self._compensate_jumps = compensate_jumps
+        self._compensate_lines = compensate_lines
+        self._line_end_points = line_end_points
         self._service, self.data_handler = build_post_processing_service(str(output_path))
 
     def run_full_pipeline(
