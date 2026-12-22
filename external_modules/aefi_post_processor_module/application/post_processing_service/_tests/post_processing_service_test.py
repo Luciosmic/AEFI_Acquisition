@@ -280,11 +280,12 @@ def test_a_jump_added_to_a_scan_is_compensated_in_the_phase_and_in_the_subtracti
     truth, corrected = _process_grid(data, rank), _process_grid(jumped, rank)
     single = _process_grid(jumped, rank, compensate_jumps=False)
 
+    measured = ~np.isnan(truth.load_step('preprocessed')[0]).any(axis=2)  # the square grid has 10 lines more than the scan
     for name in ('amplitude_subtracted', 'rotated_frame'):
         wanted, left = truth.load_step(name)[0], corrected.load_step(name)[0]
-        empty = np.isnan(left).any(axis=2)
-        assert 0 < empty.sum() < 20 and np.array_equal(empty, np.isnan(left).all(axis=2))
-        worst = np.abs(left - wanted)[~empty].max()
+        empty = np.isnan(left).any(axis=2) & measured
+        assert 0 < empty.sum() < 20 and np.array_equal(np.isnan(left).any(axis=2), np.isnan(left).all(axis=2))
+        worst = np.abs(left - wanted)[measured & ~empty].max()
         assert worst < 3 * NOISE < 0.1 * np.abs(single.load_step(name)[0] - wanted).max()
 
 
