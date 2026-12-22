@@ -1,6 +1,6 @@
 ---
 type: atome::solidai-atome
-tldr: "Fixer les noms, l'ordre et les paramètres gelés des cinq étapes du traitement, pour que tous les couches parlent des mêmes."
+tldr: "Fixer les noms, l'ordre et les paramètres gelés des six étapes du traitement, pour que tous les couches parlent des mêmes."
 code: ["[[external_modules/aefi_post_processor_module/domain/processing/processing_steps/processing_steps.py]]"]
 cause_de_changement: regle-metier
 ---
