@@ -40,6 +40,12 @@ class IStepWriter(ABC):
         why and how: scalars, tables (lists or dictionaries) and arrays. Replaces the previous record."""
 
     @abstractmethod
+    def save_line_compensation(self, record: Dict[str, Any]) -> None:
+        """Store, next to the steps and never as one of them, whether each line of scan was set on its ends, why, and
+        line by line the baseline removed and the primary field read at its ends: scalars, tables (lists or
+        dictionaries) and arrays, complex ones included. Replaces the previous record."""
+
+    @abstractmethod
     def save_filled_points(self, step_name: str, mask: np.ndarray) -> None:
         """Store with a saved step which of its points were interpolated over points left empty, and how many (the
         `filled_points` metadata). KeyError if the step was never saved."""
