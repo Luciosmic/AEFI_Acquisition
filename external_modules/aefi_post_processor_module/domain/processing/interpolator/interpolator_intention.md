@@ -20,3 +20,4 @@ La carte mesurée est grossière et trouée aux bords d'un scan incomplet. Sans 
 
 - Classe `DataInterpolator` (scipy `griddata` et `RectBivariateSpline`).
 - La méthode et la taille cible sont des paramètres de `ProcessingParameters`.
+- `griddata` remplit les points laissés vides près d'un saut (NaN) à partir de leurs voisins mesurés. Les valeurs restent remplies, pour une carte lisible, mais `filled_points` dit lesquelles : un point fin dont la cellule d'origine a un coin vide et qui porte une valeur. La chaîne range ce masque avec l'étape `interpolated`, pour qu'aucune valeur tirée d'un point vide ne passe pour mesurée.
