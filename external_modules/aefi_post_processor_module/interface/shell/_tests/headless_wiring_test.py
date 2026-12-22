@@ -30,5 +30,6 @@ def test_the_wired_service_writes_the_five_steps_in_the_acquisition_file(tmp_pat
 
     assert summary.success is True
     with h5py.File(acquisition, "r") as h5:
-        assert sorted(h5.keys()) == sorted([*STEP_NAMES, "raw_scan", "jump_compensation"])  # the steps, the points re-read from the CSV, the jumps
+        steps = [s for s in STEP_NAMES if s != LINE_COMPENSATED]  # the CSV does not number its points
+        assert sorted(h5.keys()) == sorted([*steps, "raw_scan", "jump_compensation", "line_compensation"])  # the steps, the points re-read from the CSV, the jumps, the lines
         assert np.asarray(h5["interpolated"]["data"]).shape[:2] == (200, 200)
