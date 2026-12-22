@@ -254,11 +254,15 @@ def _process_grid(data, rank, **parameters):
     return writer
 
 
+def _stored(writer):
+    return [entry.split(' @ ')[0] for entry in writer.processing_history()]
+
+
 def _same_steps(one, other):
-    return all(
+    return _stored(one) == _stored(other) and all(
         np.array_equal(one.load_step(name)[0], other.load_step(name)[0], equal_nan=True)
         and str(one.load_step(name)[1]) == str(other.load_step(name)[1])
-        for name in STEP_NAMES)
+        for name in _stored(one))
 
 
 @pytest.mark.parametrize("case, reason", [
