@@ -12,9 +12,9 @@ Les noms d'étapes étaient des chaînes écrites à la main dans le pipeline, l
 
 ## Responsibility
 
-- Nommer les cinq étapes (`preprocessed`, `phase_calibrated`, `amplitude_subtracted`, `rotated_frame`, `interpolated`) et leur ordre, liste fermée.
+- Nommer les six étapes (`preprocessed`, `phase_calibrated`, `amplitude_subtracted`, `line_compensated`, `rotated_frame`, `interpolated`) et leur ordre, liste fermée. `line_compensated` n'est rangée que si les lignes ont été compensées, comme `rotated_frame` que si des angles sont donnés.
 - Refuser un nom inconnu (`step_index`).
-- Porter les paramètres d'un traitement dans un objet gelé : largeur du bord qui sert de référence, méthode d'interpolation, taille de grille, angles de rotation.
+- Porter les paramètres d'un traitement dans un objet gelé : largeur du bord qui sert de référence, compensation des sauts, compensation par ligne de scan et nombre de points de chaque bout, méthode d'interpolation, taille de grille, angles de rotation.
 
 ## Design
 
