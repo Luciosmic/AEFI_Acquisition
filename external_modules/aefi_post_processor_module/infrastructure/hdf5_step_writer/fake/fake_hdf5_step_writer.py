@@ -35,6 +35,9 @@ class FakeHdf5StepWriter(IStepWriter):
     def save_jump_compensation(self, record: Dict[str, Any]) -> None:
         self.jump_compensation = dict(record)
 
+    def save_line_compensation(self, record: Dict[str, Any]) -> None:
+        self.line_compensation = dict(record)
+
     def save_filled_points(self, step_name: str, mask: np.ndarray) -> None:
         if step_name not in self._steps:
             raise KeyError(f"Processing step '{step_name}' not found in HDF5 file.")
