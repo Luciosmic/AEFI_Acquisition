@@ -19,3 +19,4 @@ Le CSV d'un scan est le format d'export de l'acquisition. Sans lecteur dédié, 
 ## Design
 
 - Une classe, pandas pour lire, numpy pour rendre ; la même suite de contrat que son Fake.
+- La colonne `point_index` donne `acquisition_order`, le numéro de chaque point dans le temps ; sans elle, `None`. L'ordre des lignes du fichier n'est jamais pris pour l'ordre d'acquisition.
