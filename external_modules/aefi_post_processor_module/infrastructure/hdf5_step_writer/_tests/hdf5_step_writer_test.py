@@ -108,6 +108,21 @@ class TestHdf5StepWriter(StepWriterContract):
             assert json.loads(group["zones"][()]) == [{'number': 0, 'points': 12}]
             assert np.array_equal(group["cut_times"][...], [0.0, 1.0, 2.0]) and group["empty_points_grid"].shape == (0, 2)
 
+    def test_the_record_of_the_lines_keeps_complex_values_beside_the_steps_and_nothing_of_the_previous_one(self):
+        path = str(self.folder / "acquisition.h5")
+        writer = Hdf5StepWriter(path)
+        writer.save_line_compensation({'old': 1})
+        writer.save_line_compensation({'applied': True, 'frame': 'sensor', 'end_points': 3,
+                                       'start_baseline': np.array([[1 + 2j, 3 - 1j, 0j]]), 'uncompensated_lines': []})
+        writer.close()
+
+        with h5py.File(path, "r") as h5:
+            group = h5["line_compensation"]
+            assert dict(group.attrs) == {'applied': True, 'frame': 'sensor', 'end_points': 3}
+            assert np.array_equal(group["start_baseline"][...], [[1 + 2j, 3 - 1j, 0j]])
+            assert json.loads(group["uncompensated_lines"][()]) == []
+            assert "jump_compensation" not in h5
+
     def test_the_mask_of_the_filled_points_is_stored_with_the_step(self):
         path = str(self.folder / "acquisition.h5")
         writer = Hdf5StepWriter(path)
