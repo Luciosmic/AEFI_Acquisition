@@ -123,11 +123,18 @@ class Hdf5StepWriter(IStepWriter):
         self._file.flush()
 
     def save_jump_compensation(self, record: Dict[str, Any]) -> None:
+        self._save_record(JUMP_COMPENSATION_GROUP, record, "the jump compensation")
+
+    def save_line_compensation(self, record: Dict[str, Any]) -> None:
+        self._save_record(LINE_COMPENSATION_GROUP, record, "the line compensation")
+
+    def _save_record(self, group_name: str, record: Dict[str, Any], what: str) -> None:
+        """A record beside the steps: scalars as attributes, arrays as datasets, tables as JSON texts."""
         if self._file is None:
-            raise RuntimeError("HDF5 file not open. Cannot save the jump compensation.")
-        if JUMP_COMPENSATION_GROUP in self._file:
-            del self._file[JUMP_COMPENSATION_GROUP]
-        group = self._file.create_group(JUMP_COMPENSATION_GROUP)
+            raise RuntimeError(f"HDF5 file not open. Cannot save {what}.")
+        if group_name in self._file:
+            del self._file[group_name]
+        group = self._file.create_group(group_name)
         for key, value in record.items():
             if isinstance(value, np.ndarray):
                 group.create_dataset(key, data=value, **(_COMPRESSED if value.size else {}))
