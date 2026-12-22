@@ -9,12 +9,13 @@ from ...processing_steps.processing_steps import (
 )
 
 
-def test_steps_are_the_five_closed_names_in_processing_order():
-    assert STEP_NAMES == ('preprocessed', 'phase_calibrated', 'amplitude_subtracted', 'rotated_frame', 'interpolated')
+def test_steps_are_the_six_closed_names_in_processing_order():
+    assert STEP_NAMES == ('preprocessed', 'phase_calibrated', 'amplitude_subtracted', 'line_compensated',
+                          'rotated_frame', 'interpolated')
 
 
 def test_step_index_follows_the_order_and_refuses_an_unknown_name():
-    assert [step_index(name) for name in STEP_NAMES] == [0, 1, 2, 3, 4]
+    assert [step_index(name) for name in STEP_NAMES] == [0, 1, 2, 3, 4, 5]
     with pytest.raises(ValueError):
         step_index('denoised')
 
