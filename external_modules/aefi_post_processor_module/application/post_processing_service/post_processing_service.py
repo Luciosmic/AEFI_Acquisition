@@ -197,15 +197,30 @@ class PostProcessingService(IApiPostProcessingService):
             self._step_writer.save_step(AMPLITUDE_SUBTRACTED, amplitude_subtracted, amp_metadata)
             completed.append('amplitude_subtraction')
 
+            step = 'line_compensation'
+            logger.debug("pipeline.step scan=%s step=%s", scan, step)
+            lines = self._line_compensation(scan, samples, amplitude_subtracted, phase_calibrated, planned, metadata,
+                                            params)
+            self._step_writer.save_line_compensation(line_compensation_record(lines))
+            sensor_frame = amplitude_subtracted
+            if lines.applied:
+                sensor_frame = lines.compensated
+                line_metadata = {
+                    'end_points': lines.end_points, 'frame': 'sensor', 'lines': int(lines.line_compensated.size),
+                    'compensated_lines': int(lines.line_compensated.sum()), **reference,
+                }
+                self._step_writer.save_step(LINE_COMPENSATED, sensor_frame, line_metadata)
+                completed.append('line_compensation')
+
             if rotation_angles is not None:
                 step = 'frame_rotation'
                 logger.debug("pipeline.step scan=%s step=%s rotation_angles_deg=%s", scan, step, rotation_angles)
-                rotated, rot_metadata = SensorToEFSourcesFrameRotator().rotate(amplitude_subtracted, rotation_angles)
+                rotated, rot_metadata = SensorToEFSourcesFrameRotator().rotate(sensor_frame, rotation_angles)
                 self._step_writer.save_step(ROTATED_FRAME, rotated, rot_metadata)
                 completed.append('frame_rotation')
             else:
                 logger.warning("pipeline.frame_rotation_skipped scan=%s reason=no_rotation_angles", scan)
-                rotated = amplitude_subtracted
+                rotated = sensor_frame
 
             if not request.skip_interpolation:
                 step = 'interpolation'
