@@ -31,4 +31,5 @@ La fenêtre à panneaux montre une étape calculée comme une carte. Le modèle 
 ## Design
 
 - Le lecteur d'étapes est un port sortant en lecture seule ; le service décode, l'adaptateur rend les étapes telles que rangées.
+- Chaque étape après le prétraitement porte aussi ce qui a été fait des sauts (`JumpCompensationDTO`) : appliqué ou non, la raison, les sauts compensés, les points laissés vides et, pour l'étape montrée, ceux que l'interpolation a remplis. Un fichier d'avant la compensation n'en dit rien : `None`.
 - Même résultat que `VisualisationModel.get_step_data` de l'ancienne fenêtre, comparé dans `_tests/acquisition_catalog_and_field_map_test.py`.
