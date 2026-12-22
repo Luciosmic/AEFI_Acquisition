@@ -118,7 +118,7 @@ def test_the_map_of_a_processed_step_holds_the_grids_and_the_extent_stored_in_th
     field_map_service = build_field_map_service()
 
     steps = field_map_service.list_steps(StepsRequestDTO(str(acquisition)))
-    assert steps == STEP_NAMES
+    assert steps == tuple(s for s in STEP_NAMES if s != LINE_COMPENSATED)  # its CSV does not number its points
 
     for step in steps:
         new = field_map_service.load_step(LoadStepDTO(str(acquisition), step))
