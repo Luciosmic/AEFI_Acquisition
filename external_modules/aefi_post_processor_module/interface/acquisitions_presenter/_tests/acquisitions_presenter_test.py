@@ -10,7 +10,7 @@ from ....application.post_processing_service.post_processing_service import Post
 from ....domain.acquisition_record.acquisition_record import AcquisitionRecord
 from ....domain.acquisition_record.repositories.i_acquisition_repository import IAcquisitionRepository
 from ....domain.processing._tests.synthetic_scan_generator import SyntheticScanGenerator
-from ....domain.processing.processing_steps.processing_steps import STEP_NAMES, ProcessingParameters
+from ....domain.processing.processing_steps.processing_steps import LINE_COMPENSATED, STEP_NAMES, ProcessingParameters
 from ....infrastructure.csv_scan_reader.fake.fake_csv_scan_reader import FakeCsvScanReader
 from ....infrastructure.hdf5_step_writer.fake.fake_hdf5_step_writer import FakeHdf5StepWriter
 from ..acquisitions_presenter import AcquisitionsPresenter
