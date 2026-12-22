@@ -7,3 +7,4 @@
 17:59 | jalon | etalon rebase, commit a635832e ; outils, intentions et architecture mis a jour ; ancien .h5 lisible, la fenetre dit « pixel (0, 0) »
 17:59 | fin | module et adaptateur : 296 reussis, 0 echec ; appelants src/ : 36 reussis
 17:59 | fin | resultat=Phase et champ primaire lus sur les 5 anneaux du bord : 0,1936 mV (métal) et 0,1171 mV (Téflon) ; 296 tests du module réussis, étalon rebasé., entree=Caler le post-traitement sur le bord, session=2483a189
+14:09 | fin | resultat=Chaîne calée sur le bord, sauts compensés par raccord (ACQ 8aa8f3dd, non poussé) ; études et cartes annoncées, tissées au graphe ; reste la relecture des extractions métal., entree=Caler le post-traitement sur le bord, session=2483a189
