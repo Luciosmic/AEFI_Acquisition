@@ -50,6 +50,8 @@ class ProcessingPipeline:
             parameters=ProcessingParameters(
                 border_width=self._border_width,
                 compensate_jumps=self._compensate_jumps,
+                compensate_lines=self._compensate_lines,
+                line_end_points=self._line_end_points,
                 interpolation_method=self._interpolation_method,
                 target_grid_size=self._target_grid_size,
                 rotation_angles=rotation_angles,
