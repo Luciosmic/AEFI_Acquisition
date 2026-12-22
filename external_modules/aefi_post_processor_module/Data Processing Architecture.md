@@ -138,6 +138,25 @@ Les six canaux sont les tensions en phase et en quadrature de x, y et z.
 
 **Les sauts** (`scan_path`, `jump_detector`, `jump_compensator`) : quand le champ primaire saute pendant le scan, les bouts des lignes, lus dans l'ordre réel des points, le montent ensemble des deux côtés. Chaque zone stable reçoit la référence de la zone principale (la plus longue), décalée du saut lu sur le bord ; dans la période instable, la référence suit le niveau ligne par ligne, et les points où il changeait restent vides (NaN) jusqu'à l'interpolation, qui les remplit et le dit. Les étapes portent alors `reference_method: border_by_zone` et les angles de la zone principale. Méthode et réglages : étude `sauts-au-cours-d-un-scan-et-correction-par-zone-de-bord-stable` d'AEFI-THESIS-DATA-EXPERIMENTAL (2026-12-21). Active par défaut ; `ProcessingPipeline(compensate_jumps=False)` la coupe. Sans saut, sans `point_index`, scan incomplet ou de 20 lignes ou moins : le calcul d'avant, au bit près. Un `.h5` d'avant n'a pas le groupe, et la fenêtre dit « N/A ».
 
+### Les lignes de scan
+
+La ligne de scan est un concept central : un passage de l'axe rapide, dans l'ordre de mesure, avec ses facteurs de correction et le champ primaire lu à ses bouts (décision de l'auteur de la thèse, 2026-12-22).
+
+```
+├── /line_compensation     (pas une étape ; réécrit à chaque traitement, appliqué ou non)
+│     attrs    : applied, reason (vide si appliqué ; disabled, no_acquisition_order, missing_points, repeated_numbers,
+│                not_line_by_line, lines_too_short), end_points, frame (sensor), hypothesis, fast_axis, lines,
+│                compensated_lines
+│     JSON     : axes (x, y, z), uncompensated_lines (rangs des lignes laissées telles quelles)
+│     tableaux : une ligne par ligne de scan, dans l'ordre du temps : line_rank, line_coordinate, direction (+1/−1),
+│                first_point_index, last_point_index, line_compensated, start_/end_coordinate,
+│                start_/end_valid_points, start_/end_primary_field [L×3 complexe], start_/end_primary_phase [L×3],
+│                start_/end_baseline [L×3 complexe]
+└── /line_compensated      l'étape, seulement quand les lignes ont été compensées
+```
+
+**Les lignes** (`scan_path`, `line_compensator`) : après la soustraction de la référence (sauts compris), chaque ligne perd la ligne de base droite, selon la coordonnée de parcours, qui passe par la moyenne de ses `line_end_points` premiers points et par celle de ses derniers, points vides exclus. L'hypothèse, écrite dans le fichier : ces points sont hors du champ de l'objet. Le champ primaire de chaque bout est lu après la calibration de phase, avant la soustraction ; son angle par voie est un diagnostic, jamais appliqué. Une ligne dont un bout n'a aucun point valide reste telle quelle et la trace la nomme. Méthode : étude `corrections-du-scan-independantes-de-l-objet` d'AEFI-THESIS-DATA-EXPERIMENTAL (2026-12-22), qui ramène la quadrature efficace totale du Téflon de 0,0721 à 0,0515 mV. Active par défaut ; `ProcessingPipeline(compensate_lines=False)` la coupe, et alors, comme sans `point_index`, les étapes sont celles d'avant au bit près.
+
 ## Tests
 
 - **Étalon** (`_tests/golden_master_test.py`) : trois scans synthétiques traités par le service, chaque étape comparée octet pour octet à `_tests/golden/` (`np.array_equal`, NaN égaux). Il ne change qu'avec une décision sur les chiffres.
