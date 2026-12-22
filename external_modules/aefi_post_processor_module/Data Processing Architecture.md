@@ -164,7 +164,7 @@ La ligne de scan est un concept central : un passage de l'axe rapide, dans l'ord
 - **Adaptateurs** : chaque adaptateur a son Fake et une suite de contrat que le réel et le Fake passent.
 - **Presenters** : testés avec une vue Fake, le vrai catalogue et le vrai service sur des Fakes.
 - **Lancement** (`_tests/launch_test.py`) : `composition_root.py` en sous-processus, Qt hors écran.
-- **Le `.h5` naît du CSV seul** (`_tests/h5_created_from_the_csv_alone_test.py`) : un dossier avec le CSV et son fichier de paramètres, sans `.h5`, donne le `.h5` complet (cinq étapes, points bruts, source), avec une empreinte égale à celle du fichier des paramètres.
+- **Le `.h5` naît du CSV seul** (`_tests/h5_created_from_the_csv_alone_test.py`) : un dossier avec le CSV et son fichier de paramètres, sans `.h5`, donne le `.h5` complet (les étapes, points bruts, source), avec une empreinte égale à celle du fichier des paramètres.
 - **Côté acquisition** : `src/infrastructure/aefi_post_processor_port`, `scan_export_with_post_processing_integration_test.py` (un scan simulé exporté, un seul CSV, aucun `.h5` avant le traitement, puis le `.h5` du traitement avec la provenance) et `external_modules_panel_test.py` figent l'appel de l'adaptateur et le fichier produit.
 
 ## Diagrammes
