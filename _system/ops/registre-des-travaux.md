@@ -13,10 +13,6 @@ Le serveur du registre est le seul écrivain : ne l'édite pas à la main une fo
   État : Sous-agent en cours : onglet Balayage trace mesure/référence − 1 (en phase, quadrature) ; tout balayage terminé peut servir de référence ; avertissement si la hauteur de table diffère. Livraison sur main après retour.
   Éviter : `src/domain/frequency_sweep`, `src/application/frequency_sweep`, `src/interface/presenters/frequency_sweep_presenter.py`, `src/interface/widgets/panels/frequency_sweep_panel.py`.
 
-- **2026-12-21 18:46 — Compenser les sauts par raccord.** Repos : AEFI_Acquisition. Plan : `AEFI_Acquisition/_system/ops/traces/post-traitement-conforme/plan - post-traitement conforme.md`. Session : `2483a189-4eb3-4e2a-acee-b248b1849eac`.
-  État : Compensation des sauts en cours de scan (raccord au bord) dans le post-traitement ; trace dans 2026-12-21-compenser-les-sauts-en-cours-de-scan-par-raccord-au-bord/
-  Éviter : `external_modules/aefi_post_processor_module/`, `_system/ops/traces/post-traitement-conforme/`.
-
 ## En attente
 
 - **2026-11-27 18:20 — Accélérer la boucle d'acquisition logicielle.** Repos : aefi-acquisition. Trace : `AEFI_Acquisition_dev\_system\ops\traces\2026-11-27-accelerer-la-boucle-d-acquisition/`. Session : `ba41e867-56a6-41db-bf6f-2257fc382482`.
