@@ -47,7 +47,7 @@ def test_processing_from_the_panel_then_choosing_a_step_draws_its_map_and_the_ba
 
         assert _cells(acquisitions)[0][5] == "traitée"
         assert [field_map.steps.item(i).text() for i in range(field_map.steps.count())] == [
-            f"{i} - {step}" for i, step in enumerate(STEP_NAMES, 1)
+            f"{i} - {step}" for i, step in enumerate((s for s in STEP_NAMES if s != LINE_COMPENSATED), 1)
         ]
         field_map.steps.setCurrentRow(4)
         assert field_map.plot_layout.count() == 1 and field_map.plot_layout.itemAt(0).widget() is not field_map.placeholder
