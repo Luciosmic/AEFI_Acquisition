@@ -217,7 +217,8 @@ def test_the_process_button_calls_the_service_once_per_acquisition_to_recompute_
 
     assert sorted(parts.calls) == sorted([OK, OTHER, BROKEN])  # DONE is up to date
     for name in (OK, OTHER):
-        stored = [parts.writers[name].load_step(step) for step in STEP_NAMES]  # read back through the port
+        stored = [parts.writers[name].load_step(step) for step in STEP_NAMES
+                  if step != LINE_COMPENSATED]  # read back through the port; the points are not numbered
         assert len(stored) == 5
     assert parts.view.row(OK).state == "traitée" and parts.view.row(OTHER).state == "traitée"
 
