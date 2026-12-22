@@ -330,6 +330,79 @@ def test_the_interpolated_step_says_which_of_its_points_were_drawn_over_empty_on
     assert not np.isnan(interpolated[filled]).any()
 
 
+# -- la compensation par ligne de scan : chaque ligne recalée sur ses bouts, en repère capteur ------------------------
+
+LINE_DRIFT = np.array([4.0, 1.5, -6.0, 0.8, 9.0, -1.1]) * 1e-3  # V over the whole scan, linear in time
+
+
+def _drifting(data, rank):
+    return data + (rank / np.nanmax(rank))[..., None] * LINE_DRIFT
+
+
+def test_each_line_of_a_drifting_scan_is_set_on_its_ends_before_the_rotation():
+    data, rank = scan(seed=1)
+    truth = _process_grid(data, rank, compensate_jumps=False)
+    lines = _process_grid(_drifting(data, rank), rank, compensate_jumps=False, compensate_lines=True)
+    left = _process_grid(_drifting(data, rank), rank, compensate_jumps=False)
+
+    compensated, metadata = lines.load_step(LINE_COMPENSATED)
+    assert _stored(lines) == list(STEP_NAMES)
+    assert (metadata['frame'], metadata['end_points'], metadata['compensated_lines']) == ('sensor', 3, LINES)
+    rotated = lines.load_step('rotated_frame')[0]
+    assert np.array_equal(rotated, SensorToEFSourcesFrameRotator().rotate(compensated, IDEAL)[0], equal_nan=True)
+    measured = ~np.isnan(truth.load_step('preprocessed')[0]).any(axis=2)
+    wanted = truth.load_step('rotated_frame')[0][measured]
+    error, drifted = np.abs(rotated[measured] - wanted).max(), np.abs(left.load_step('rotated_frame')[0][measured] - wanted).max()
+    assert error < 6 * NOISE < 0.1 * drifted
+
+
+def test_the_record_of_the_lines_gives_each_line_its_place_its_travel_and_what_was_read_at_its_ends():
+    data, rank = scan(seed=1)
+    record = _process_grid(_drifting(data, rank), rank, compensate_jumps=False, compensate_lines=True).line_compensation
+
+    assert (record['applied'], record['reason'], record['end_points'], record['frame']) == (True, '', 3, 'sensor')
+    assert record['hypothesis'] == "les k points de chaque bout sont hors du champ de l'objet"
+    assert (record['fast_axis'], record['lines'], record['compensated_lines'], record['uncompensated_lines']) == (
+        'y', LINES, LINES, [])
+    assert np.array_equal(record['line_rank'], np.arange(LINES))
+    assert np.array_equal(record['line_coordinate'], np.arange(LINES) * 2.0)
+    assert np.array_equal(record['direction'], np.where(np.arange(LINES) % 2, -1, 1))  # serpentine
+    assert np.array_equal(record['first_point_index'], np.arange(LINES) * POINTS)
+    assert np.array_equal(record['last_point_index'], np.arange(LINES) * POINTS + POINTS - 1)
+    assert np.array_equal(record['start_valid_points'], np.full(LINES, 3))
+    assert np.array_equal(record['end_valid_points'], np.full(LINES, 3))
+    primary = np.abs(PRIMARY[0::2] + 1j * PRIMARY[1::2])
+    for end in ('start', 'end'):
+        field = record[f'{end}_primary_field']
+        assert field.shape == (LINES, 3) and np.allclose(np.abs(field), primary, rtol=0.1)  # read before the subtraction
+        assert np.array_equal(record[f'{end}_primary_phase'], np.angle(field))  # read, never applied
+    drift = np.abs(LINE_DRIFT[0::2] + 1j * LINE_DRIFT[1::2])  # the baselines follow the drift, whatever the phase turned
+    assert np.allclose(np.abs(record['end_baseline'][-1] - record['start_baseline'][0]), drift, atol=3 * NOISE)
+
+
+def test_without_compensation_of_the_lines_the_steps_are_those_of_before():
+    data, rank = scan(seed=1)
+    off = _process_grid(_drifting(data, rank), rank)
+    on = _process_grid(_drifting(data, rank), rank, compensate_lines=True)
+
+    assert _stored(off) == [s for s in STEP_NAMES if s != LINE_COMPENSATED]
+    assert (off.line_compensation['applied'], off.line_compensation['reason']) == (False, 'disabled')
+    subtracted = off.load_step('amplitude_subtracted')[0]
+    assert np.array_equal(off.load_step('rotated_frame')[0], SensorToEFSourcesFrameRotator().rotate(subtracted, IDEAL)[0],
+                          equal_nan=True)
+    for name in ('preprocessed', 'phase_calibrated', 'amplitude_subtracted'):  # the lines come after them
+        assert np.array_equal(off.load_step(name)[0], on.load_step(name)[0], equal_nan=True)
+
+
+def test_points_not_numbered_leave_the_lines_as_they_are_and_say_why():
+    data, _ = scan(seed=1)
+
+    asked, off = _process_grid(data, None, compensate_lines=True), _process_grid(data, None)
+
+    assert (asked.line_compensation['applied'], asked.line_compensation['reason']) == (False, 'no_acquisition_order')
+    assert _same_steps(asked, off)
+
+
 # -- la source du traitement : empreinte du CSV relu, activité et empreinte déclarées par l'acquisition ---------------
 
 SHA = "ab" * 32
