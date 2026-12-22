@@ -24,4 +24,5 @@ Une étape calculée n'a de sens que dessinée : l'opérateur veut choisir une a
 
 - Classe Python sans Qt, ni domaine, ni infrastructure ; elle ne connaît de la vue que `set_steps`, `clear_map`, `select_step`, `show_figure(Figure)`, `set_frame_info`, `set_cursor_text` et les signaux `step_selected` et `cursor_moved` (l'événement de souris matplotlib). Les tests la branchent sur une vue Fake et un tracé Fake.
 - Le tracé garde `FigureFactory` en tranche 1 ; il passera au panneau emprunté en tranche 4.
+- `set_frame_info(rotation, référence, sauts)` : la troisième ligne dit les sauts en français, « 1 saut compensé ; 129 points laissés vides », « remplis ici par interpolation » pour l'étape interpolée, « aucun saut », la raison quand ils n'ont pas été cherchés, « N/A » pour un fichier d'avant et pour le prétraitement. Un point vide n'est jamais dit mesuré.
 - La vue est `interface/field_map_panel/field_map_panel.py`, humble : ni type ni intention (A1), ses tests sont ceux de ce presenter.
