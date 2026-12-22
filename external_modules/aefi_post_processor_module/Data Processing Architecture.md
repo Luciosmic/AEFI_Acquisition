@@ -44,8 +44,8 @@ Le sens des dépendances : l'interface et l'infrastructure importent l'applicati
 | Étape | Atome (`domain/processing/`) | Ce qu'il fait |
 |---|---|---|
 | `preprocessed` | `grid_builder` | CSV d'un scan, même incomplet, en grille carrée complétée de NaN, avec l'étendue |
-| `phase_calibrated` | `phase_calibrator` | chaque voie tournée de l'angle qui annule la quadrature de la référence du bord, signe de I conservé ; une voie faible (moins de 20 % de la plus forte) prend l'angle moyen des autres, modulo 180° |
-| `amplitude_subtracted` | `amplitude_subtractor` | référence du bord du champ calé retranchée à tous les points, en phase et en quadrature |
+| `phase_calibrated` | `phase_calibrator` | chaque voie tournée de l'angle qui annule la quadrature de la référence du bord, signe de I conservé ; une voie faible (moins de 20 % de la plus forte) prend l'angle moyen des autres, modulo 180° ; si le champ primaire a sauté, chaque point par la référence de son instant (voir « Les sauts du champ primaire ») |
+| `amplitude_subtracted` | `amplitude_subtractor` | référence du bord du champ calé retranchée à tous les points, en phase et en quadrature ; après un saut, la référence de chaque point |
 | `rotated_frame` | `frame_rotator` | rotation par quaternion du repère du capteur au repère des sources, angles de montage P = Rx·Ry·Rz ; les angles sont ceux que l'acquisition a appliqués (fichier des paramètres), à défaut les angles idéaux du gabarit |
 | `interpolated` | `interpolator` | grille plus fine, `linear`, `cubic` ou `nearest`, NaN respectés |
 
