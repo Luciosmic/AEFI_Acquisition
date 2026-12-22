@@ -50,7 +50,8 @@ def test_a_scan_with_angles_gives_the_five_steps_in_order(parts):
 
     assert summary.steps_completed == ('load_csv', 'preprocess', 'phase_calibration', 'amplitude_subtraction',
                                        'frame_rotation', 'interpolation')
-    assert [e.split(' @ ')[0] for e in summary.processing_history] == list(STEP_NAMES)
+    # the points are not numbered: the lines of scan are not compensated
+    assert [e.split(' @ ')[0] for e in summary.processing_history] == [s for s in STEP_NAMES if s != LINE_COMPENSATED]
     assert summary.success is True and summary.errors == () and summary.output_file == STORE
     assert writer.source.csv_path == CSV
 
