@@ -2,3 +2,7 @@
 18:55 | decision | l'ordre du temps est la colonne point_index du CSV ; sans elle, l'ordre des lignes du fichier n'est pas suppose, la detection ne s'applique pas et le .h5 dit pourquoi
 18:55 | decision | minimum de 4 fenetres de lignes (plus de 20 lignes) : avec le code de l'etude, 60 scans synthetiques par taille, un saut fort n'est jamais vu jusqu'a 20 lignes, toujours a partir de 25 ; faux sauts 0 a 2 sur 60
 18:55 | decision | provenance dans un groupe jump_compensation du .h5, a cote des etapes : les etapes et l'etalon ne changent pas sans saut
+12:40 | jalon | venv ~/.venvs/AEFI_Acquisition = lien vers la carte microSD, demontee pendant la nuit (Bus error en plein test) ; tests et controles refaits avec un venv jetable du scratchpad, versions du uv.lock
+12:50 | jalon | tests module + adaptateur + appelants src : 394 reussis, 0 echec ; etalon inchange (ses scans n'ont pas de point_index)
+13:00 | jalon | controle sur copies : metal 0 saut, toutes les etapes identiques au bit pres a a635832e ; teflon 1 saut, 129 vides, quadrature 0.072125 mV ; bouteille 2 sauts, 32 vides, ecart-type du bord en phase 1.00044/0.5528/1.88055 mV, quadrature 10.7087 mV ; ancien .h5 lu, fenetre « N/A »
+13:05 | fin | resultat=compensation des sauts cablee, active par defaut, chiffres de l'etude retrouves ; intentions, architecture et plan a jour
